@@ -373,43 +373,120 @@ const COURSE_PARTS = [
     shortTitle: "Java-basis & Scanner",
     title: "Deel 1: Java-basis, Datatypes, Operatoren & Scanner",
     examWeight: "Basis voor Examen Deel 1 (CUI + Berekeningen)",
-    summary30s: "Java is streng getypeerd: elke variabele heeft een vast type. De twee grootste puntenvreters aan de start zijn gehele deling (7 / 2 = 3, niet 3.5), tekst vergelijken met .equals() in plaats van ==, en de Scanner-newline die blijft hangen na nextInt().",
+    summary30s: "In Java heeft elke variabele een vast type (geheel getal, kommagetal, tekst, ja/nee). Leer deze 4 bouwstenen rustig vanaf nul: (1) variabelen & rekenen (pas op voor gehele deling!), (2) hoe String echt werkt, (3) netjes afdrukken met printf (%s, %d, %.2f, %n), en (4) gebruikersinvoer lezen met Scanner.",
     sections: [
       {
-        heading: "1. Primitieve types vs. Referentietypes (String)",
-        body: "Primitieve types (<code>int</code>, <code>double</code>, <code>boolean</code>, <code>char</code>) bewaren rechtstreeks een waarde en vergelijk je met <code>==</code>. Een <code>String</code> is een <strong>object</strong> (referentietype) en is <em>immutable</em> (onveranderlijk): methodes zoals <code>toUpperCase()</code> maken een nieuwe String aan zonder de oude te wijzigen.",
-        code: `int aantal = 5;                // geheel getal
-double prijs = 18.99;          // kommagetal (altijd punt!)
-char soortCode = 'A';          // 1 teken, enkele aanhalingstekens
-boolean inVoorraad = true;     // true of false
-String naam = "Rufa";          // dubbele aanhalingstekens
-
-// Deling & rest (modulo)
-int a = 7 / 2;                 // 3  (gehele deling!)
-double b = 7 / 2;              // 3.0 (eerst 7/2 = 3, dan pas naar double!)
-double c = 7.0 / 2;            // 3.5 (of (double) 7 / 2)
-int rest = 7 % 2;              // 1  (handig voor even/oneven)
-
-// Strings vergelijken: ALTIJD .equals(), NOOIT ==
-if (naam.equals("Rufa")) { ... }`
+        heading: "1. Variabelen & de 5 belangrijkste datatypes",
+        body: `<p>Een <strong>variabele</strong> is een doosje in het geheugen met een naam en een vast <strong>datatype</strong>. Je maakt een variabele altijd volgens het patroon: <code>type naam = waarde;</code> (elke Java-opdracht eindigt op een puntkomma <code>;</code>).</p>
+        <p>De eerste 4 types zijn <strong>primitieve types</strong> (kleine letters — ze bewaren rechtstreeks hun waarde). <code>String</code> begint met een <strong>hoofdletter</strong> omdat tekst in Java een <em>object</em> (referentietype) is.</p>`,
+        table: {
+          headers: ["Type", "Wat bewaar je erin?", "Voorbeeld", "Let op!"],
+          rows: [
+            ["int", "Geheel getal (geen komma)", "<code>int aantal = 5;</code>", "Geen decimalen; <code>7 / 2</code> wordt afgekapt naar <code>3</code>!"],
+            ["double", "Kommagetal (reëel getal)", "<code>double prijs = 18.99;</code>", "Gebruik altijd een <strong>punt</strong> (<code>.</code>), nooit een komma!"],
+            ["boolean", "Waar of niet waar", "<code>boolean lid = true;</code>", "Enkel <code>true</code> of <code>false</code> (zonder aanhalingstekens)."],
+            ["char", "Exact één enkel teken", "<code>char code = 'A';</code>", "Altijd tussen <strong>enkele</strong> aanhalingstekens <code>'...'</code>."],
+            ["String", "Tekst (0, 1 of meer tekens)", "<code>String naam = \"Rufa\";</code>", "Altijd tussen <strong>dubbele</strong> aanhalingstekens <code>\"...\"</code>."]
+          ]
+        }
       },
       {
-        heading: "2. Uitvoer met printf & Invoer met Scanner",
-        body: "Op het HOGENT-examen Deel 1 moet je tabellen uitlijnen met <code>System.out.printf</code>. Gebruik <code>%n</code> voor een newline (nooit <code>\\n</code>), <code>%.2f</code> voor 2 decimalen en <code>%20s</code> / <code>%-20s</code> voor rechts/links uitlijnen op 20 posities.",
-        code: `System.out.printf("%20s%20d%n", "kleiner dan 80cm", 12);
-System.out.printf("Verkoopprijs: EUR %.2f%n", 22.9779); // 22.98
+        heading: "2. Rekenen, Gehele Deling, Modulo (%) & Strings",
+        body: `<p>Rekenen in Java lijkt op gewone wiskunde (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>), maar er zitten <strong>twee enorme valkuilen</strong> in waar beginners en examenstudenten punten op verliezen:</p>
+        <p><strong>Valkuil A — Gehele deling:</strong> als je twee <code>int</code>-getallen door elkaar deelt (bv. <code>7 / 2</code> of <code>21 / 100</code>), gooit Java alles achter de komma weg! Zo is <code>7 / 2 = 3</code> en <code>21 / 100 = 0</code>! Zelfs als je het daarna in een <code>double</code> stopt, is het al te laat (<code>double x = 7 / 2;</code> wordt <code>3.0</code>). De oplossing: maak minstens één getal een <code>double</code> met een punt (<code>100.0</code>) of een <em>cast</em> <code>(double) a / b</code>.</p>
+        <p><strong>Valkuil B — Strings zijn <em>immutable</em> (onveranderlijk) & vergelijken met <code>.equals()</code>:</strong> een methode zoals <code>s1.toUpperCase()</code> past <code>s1</code> zelf <em>niet</em> aan — ze geeft een nieuwe tekst terug (die je alleen houdt als je <code>s1 = s1.toUpperCase();</code> schrijft). En om te testen of twee Strings dezelfde tekst bevatten, gebruik je <strong>altijd <code>s1.equals(s2)</code></strong> en nooit <code>==</code> (want <code>==</code> kijkt of ze op exact dezelfde geheugenplek staan, niet of de letters gelijk zijn!).</p>`,
+        code: `// 1. Gehele deling vs. kommagetal-deling
+int a = 7, b = 2;
+double fout = a / b;           // 3.0  (eerst 7 / 2 = 3, dan pas omgezet naar 3.0!)
+double juist1 = (double) a / b;// 3.5  ((double) maakt van a eerst 7.0 -> 7.0 / 2 = 3.5)
+double juist2 = 21 / 100.0;    // 0.21 (100.0 is een double -> gewone deling!)
 
-Scanner input = new Scanner(System.in);
-int keuze = input.nextInt();     // leest enkel het getal, laat Enter (\\n) staan!
-input.nextLine();                // RUIMT de overgebleven Enter op!
-String naam = input.nextLine();  // leest nu correct de volledige regel
-char code = input.next().charAt(0); // neemt enkel de eerste letter`
+// 2. Modulo (%) = de REST na gehele deling
+int rest1 = 7 % 2;             // 1 (2 past 3 keer in 7, rest is 1 -> oneven!)
+int rest2 = 8 % 2;             // 0 (rest is 0 -> even!)
+
+// 3. Korte schrijfwijzen (handig voor tellers en sommen)
+int som = 10;
+som += 5;                      // zelfde als: som = som + 5;  -> 15
+som++;                         // zelfde als: som = som + 1;  -> 16
+
+// 4. String immutability & vergelijken
+String s1 = new String("java");
+String s2 = "java";
+s1.toUpperCase();              // resultaat NIET opgeslagen -> s1 blijft "java"!
+boolean zelfdePlek = (s1 == s2);       // false! (twee aparte objecten in geheugen)
+boolean zelfdeTekst = s1.equals(s2);   // true!  (allebei de letters "java")`,
+        walkthrough: [
+          "<strong>BTW-berekening zonder gehele deling:</strong> als <code>btwPercentage</code> een <code>int</code> is (bv. <code>21</code>), schrijf dan <code>prijs * (btwPercentage / 100.0)</code> of <code>prijs / 100 * btwPercentage</code> (want <code>prijs</code> is al een <code>double</code>!)."
+        ]
+      },
+      {
+        heading: "3. Tekst afdrukken: print, println, printf & escape-tekens (\\n, \\t)",
+        body: `<p>Java heeft 3 manieren om tekst op het scherm te tonen:</p>
+        <ul class="list-disc list-inside space-y-1">
+          <li><code>System.out.print("Hallo");</code> → drukt tekst af en blijft op <strong>dezelfde regel</strong> staan.</li>
+          <li><code>System.out.println("Hallo");</code> → drukt tekst af en springt daarna naar een <strong>nieuwe regel</strong> (<em>ln = line</em>).</li>
+          <li><code>System.out.printf("...", waarde1, waarde2);</code> → <strong>formatted print</strong>! Je schrijft eerst een sjabloon met <em>placeholders</em> (die beginnen met <code>%</code>), en achter de komma geef je de waarden mee die Java in exact die volgorde invult.</li>
+        </ul>
+        <p><strong>Wat zijn <code>\\n</code> en <code>\\t</code>?</strong> Een backslash (<code>\\</code>) in een String vormt een <em>escape-teken</em>: <code>\\n</code> betekent "spring naar een nieuwe regel" (<em>newline</em>) en <code>\\t</code> betekent "voeg een tab-sprong in". In <code>printf</code> raadt HOGENT echter altijd <code>%n</code> aan in plaats van <code>\\n</code>, omdat <code>%n</code> automatisch het juiste regeleinde kiest op zowel Windows als Mac/Linux!</p>`,
+        table: {
+          headers: ["Code", "Betekenis (hoe je het leest)", "Voorbeeld & exacte uitvoer"],
+          rows: [
+            ["%s", "<strong>s</strong>tring (tekst invullen)", "<code>printf(\"Hallo %s\", \"Jan\")</code> → <code>Hallo Jan</code>"],
+            ["%d", "<strong>d</strong>ecimal integer (geheel getal, <code>int</code>)", "<code>printf(\"Aantal: %d\", 12)</code> → <code>Aantal: 12</code>"],
+            ["%f", "<strong>f</strong>loating-point (kommagetal, <code>double</code>)", "<code>printf(\"%f\", 2.5)</code> → <code>2.500000</code> (standaard 6 decimalen)"],
+            ["%.2f", "Kommagetal afgerond op <strong>2 cijfers</strong> na de komma", "<code>printf(\"EUR %.2f\", 22.9779)</code> → <code>EUR 22.98</code>"],
+            ["%c", "<strong>c</strong>haracter (één enkel teken, <code>char</code>)", "<code>printf(\"Code %c\", 'A')</code> → <code>Code A</code>"],
+            ["%n", "Platform-onafhankelijke <strong>nieuwe regel</strong> (gebruik in <code>printf</code>!)", "Springt naar de volgende regel (beter dan <code>\\n</code> in <code>printf</code>)"],
+            ["%20s", "Tekst in een kolom van <strong>20 posities breed, RECHTS</strong> uitgelijnd", "<code>printf(\"%20s\", \"Rufa\")</code> → <code>\"                Rufa\"</code> (16 spaties + 4 letters)"],
+            ["%-20s", "Het min-teken <code>-</code> lijnt de kolom van 20 posities <strong>LINKS</strong> uit", "<code>printf(\"%-20s\", \"Rufa\")</code> → <code>\"Rufa                \"</code>"],
+            ["\\n / \\t", "Escape-tekens in gewone Strings: nieuwe regel / tab", "<code>\"A\\nB\"</code> zet B op een nieuwe regel; <code>\"\\t\"</code> is een tab."]
+          ]
+        },
+        code: `// Zo lees je een echte HOGENT-examenregel uit TuincentrumApplicatie:
+System.out.printf("%20s%20d%n", "kleiner dan 80cm", 12);
+// Uitvoer: "    kleiner dan 80cm                  12" + nieuwe regel!
+
+System.out.printf("Prijs: %.2f EUR%n", 22.9779);
+// Uitvoer: "Prijs: 22.98 EUR" + nieuwe regel!`,
+        walkthrough: [
+          "<strong>Stukje per stukje lezen van <code>\"%20s%.2f%n\"</code>:</strong> <code>%20s</code> = eerste waarde (een <code>String</code>) rechts uitlijnen op 20 tekens breed; meteen daarnaast <code>%.2f</code> = tweede waarde (een <code>double</code>) afronden op 2 decimalen; tot slot <code>%n</code> = nieuwe regel!",
+          "<strong>Let op:</strong> zet de juiste letter bij het juiste type! Een <code>String</code> met <code>%d</code> of een <code>double</code> met <code>%d</code> doet je programma crashen."
+        ]
+      },
+      {
+        heading: "4. Invoer van de gebruiker lezen met Scanner (en de Enter-valkuil!)",
+        body: `<p>Om gegevens in te lezen die iemand op het toetsenbord typt, maak je één keer een <code>Scanner</code> aan: <code>Scanner input = new Scanner(System.in);</code> (met <code>import java.util.Scanner;</code> bovenaan je bestand).</p>`,
+        table: {
+          headers: ["Scanner-methode", "Wat leest dit in?", "Wat blijft er achter in de buffer?"],
+          rows: [
+            ["input.nextInt()", "Leest één geheel getal (bv. <code>3</code>)", "De <strong>Enter (<code>\\n</code>)</strong> blijft achter!"],
+            ["input.nextDouble()", "Leest één kommagetal", "De <strong>Enter (<code>\\n</code>)</strong> blijft achter!"],
+            ["input.next()", "Leest één woord (stopt bij spatie/Enter)", "De spatie of <strong>Enter</strong> blijft achter!"],
+            ["input.next().charAt(0)", "Leest een woord en pakt enkel de 1e letter (positie 0)", "Handig voor <code>char soortCode</code> ('A', 'B', 'C')!"],
+            ["input.nextLine()", "Leest de hele regel TOT de eerstvolgende Enter", "Ruimt de Enter mee op!"]
+          ]
+        },
+        code: `Scanner input = new Scanner(System.in);
+
+System.out.print("Kies een menuoptie: ");
+int keuze = input.nextInt();     // Gebruiker typt: 3 + [Enter]
+                                 // nextInt() pakt '3', maar [Enter] blijft liggen!
+
+input.nextLine();                // <-- CRUCIAAL! Eet de achtergebleven [Enter] op!
+
+System.out.print("Geef de plantnaam: ");
+String naam = input.nextLine();  // Wacht nu wel netjes tot de gebruiker typt!`,
+        walkthrough: [
+          "<strong>Waarom slaat Java anders je naam over?</strong> Zonder de extra <code>input.nextLine();</code> ziet de tweede <code>nextLine()</code> meteen de achtergebleven <code>[Enter]</code> van <code>nextInt()</code> en denkt hij: \"Aha, de gebruiker drukte al op Enter!\" → resultaat: <code>naam</code> wordt gewoon <code>\"\"</code> (leeg)!"
+        ]
       }
     ],
     traps: [
-      "Gehele deling in BTW-formules: <code>21 / 100</code> is in Java gelijk aan <code>0</code>! Schrijf altijd <code>prijs / 100.0 * 21</code> of <code>prijs * (btw / 100.0)</code>.",
-      "<code>nextLine()</code> meteen na <code>nextInt()</code> of <code>nextDouble()</code> leest een lege String in omdat de Enter-toets nog in de buffer zit.",
-      "<code>String</code> vergelijken met <code>==</code> vergelijkt geheugenadressen, niet de inhoud. Gebruik altijd <code>s1.equals(s2)</code>."
+      "<strong>Gehele deling:</strong> <code>21 / 100</code> is in Java gelijk aan <code>0</code>! Gebruik <code>21 / 100.0</code> of <code>(double) btw / 100</code>.",
+      "<strong><code>printf</code>-specifiers:</strong> gebruik <code>%n</code> (niet <code>\\n</code>) voor een nieuwe regel, <code>%d</code> voor <code>int</code>, <code>%.2f</code> voor <code>double</code> op 2 decimalen en <code>%20s</code> voor rechts uitlijnen op 20 posities.",
+      "<strong>Scanner Enter-bug:</strong> zet altijd een lege <code>input.nextLine();</code> tussen <code>nextInt()</code>/<code>nextDouble()</code> en een volgende <code>nextLine()</code>.",
+      "<strong>Strings vergelijken:</strong> gebruik ALTIJD <code>s1.equals(s2)</code> en NOOIT <code>==</code> — en onthoud dat <code>s1.toUpperCase()</code> de originele String niet aanpast tenzij je het resultaat opslaat."
     ],
     questions: [
       {
@@ -508,48 +585,88 @@ System.out.println((s1 == s2) + " " + s1.equals(s2) + " " + s1);`,
     shortTitle: "Selectie & Iteratie",
     title: "Deel 2: Controlestructuren (Selectie, Iteratie & Validatielussen)",
     examWeight: "Examen Deel 1 (Menu's, tellingen) & Deel 2 (Domeinregels)",
-    summary30s: "Kies bewust de juiste lus: for als het aantal herhalingen vaststaat, while als iets 0 keer mag gebeuren, en do-while voor invoervalidatie/menu's die minstens 1 keer getoond moeten worden. Ken ook short-circuit evaluatie bij && en || — die voorkomt crashes op null.",
+    summary30s: "Met selectie (if / switch) laat je je programma beslissingen nemen; met iteratie (for / while / do-while) herhaal je code. Twee dingen zijn super belangrijk op het examen: (1) zet een null-controle altijd LINKS bij || of && (short-circuit), en (2) gebruik do-while met || voor menukeuzes.",
     sections: [
       {
-        heading: "1. Selectie, Logische Operatoren & Short-Circuit",
-        body: "Java evalueert <code>&&</code> (EN) en <code>||</code> (OF) van links naar rechts en stopt zodra het resultaat vaststaat (<strong>short-circuit</strong>). Daarom moet een <code>null</code>-check ALTIJD links staan!",
-        code: `// GOED: als naam null is, wordt naam.isBlank() NOOIT uitgevoerd!
+        heading: "1. Voorwaarden, Logische Operatoren & Short-Circuit",
+        body: `<p>Elke <code>if</code> of lus draait om een <strong>voorwaarde</strong> die <code>true</code> (waar) of <code>false</code> (niet waar) oplevert. Je vergelijkt waarden met <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>==</code> (gelijk aan) en <code>!=</code> (niet gelijk aan), en combineert meerdere voorwaarden met:</p>`,
+        table: {
+          headers: ["Operator", "Betekenis", "Wanneer is het true?", "Voorbeeld"],
+          rows: [
+            ["&&", "EN (AND)", "Alleen als BEIDE kanten waar zijn", "<code>aantal &gt;= 1 &amp;&amp; aantal &lt;= 25</code> (tussen 1 en 25)"],
+            ["||", "OF (OR)", "Zodra MINSTENS ÉÉN kant waar is", "<code>keuze &lt; 1 || keuze &gt; 6</code> (buiten 1 t.e.m. 6)"],
+            ["!", "NIET (NOT)", "Keert true om in false (en omgekeerd)", "<code>!bestaat</code> (= als het nog niet bestaat)"]
+          ]
+        },
+        code: `// SHORT-CIRCUIT: Java leest van LINKS naar RECHTS en stopt zodra het antwoord vaststaat!
+
+// GOED: als naam null is, is de linkerkant (naam == null) al TRUE.
+//       Bij || is 1x true genoeg -> Java VOERT naam.isBlank() NIET MEER UIT!
 if (naam == null || naam.isBlank()) {
     throw new IllegalArgumentException("Ongeldige naam");
 }
 
-// Moderne switch-expressie (Java 14+, standaard op HOGENT)
-switch (keuze) {
-    case 1 -> toonAlles();
-    case 2 -> voegToe();
-    case 3 -> System.out.println("Tot ziens!");
-    default -> System.out.println("Ongeldige keuze");
+// FOUT: als naam null is, probeert Java eerst naam.isBlank() op 'niets' uit te voeren
+//       -> CRASH met NullPointerException!
+if (naam.isBlank() || naam == null) { ... }`,
+        walkthrough: [
+          "<strong>Wat doet <code>isBlank()</code>?</strong> Geeft <code>true</code> als een tekst helemaal leeg is (<code>\"\"</code>) OF alleen maar spaties/tabs bevat (<code>\"   \"</code>, <code>\"\\t\"</code>).",
+          "<strong>Oneven getal checken met <code>%</code>:</strong> een getal is even als <code>getal % 2 == 0</code>, en oneven als <code>getal % 2 != 0</code> (gebruik liefst <code>!= 0</code>, want dat werkt ook correct voor negatieve getallen!)."
+        ]
+      },
+      {
+        heading: "2. if / else if / else & moderne switch",
+        body: `<p>Bij een <code>if / else if / else</code>-keten controleert Java de voorwaarden van boven naar onder en voert hij <strong>hoogstens één tak</strong> uit (de eerste die klopt!). Voor een vast lijstje keuzes (zoals een menu 1, 2, 3...) is de moderne <code>switch</code> met pijltjes (<code>-&gt;</code>) nog properder:</p>`,
+        code: `// Voorbeeld 1: grenzen met if / else if / else
+if (hoogte <= 80) {             // 80 zelf hoort HIER bij ("tot en met 80")
+    cat1++;
+} else if (hoogte <= 100) {     // hier kom je alleen als hoogte > 80 was -> dus ]80, 100]
+    cat2++;
+} else {                        // alles strikt groter dan 100
+    cat3++;
+}
+
+// Voorbeeld 2: moderne switch (elk pijltje stopt vanzelf, geen 'break' nodig!)
+switch (i % 3) {
+    case 0 -> som += i * 2;     // als de rest bij delen door 3 gelijk is aan 0
+    case 1 -> som += i / 2;     // als de rest 1 is (let op gehele deling!)
+    default -> som += 1;        // in alle andere gevallen (hier: rest 2)
 }`
       },
       {
-        heading: "2. Lussen & de HOGENT Menu-validatielus",
-        body: "Op bijna elk examen Deel 1 moet je een <code>maakMenuKeuze()</code> schrijven die herhaalt zolang het ingevoerde getal buiten <code>[1, aantalKeuzes]</code> valt. Let op de grensconditie: ongeldig is <code>keuze < 1 || keuze > max</code> (OF, nooit EN!).",
-        code: `// Validatielus: minstens 1 keer uitvoeren -> do-while!
+        heading: "3. De 3 Lussen (for, while, do-while) & Geneste lussen lezen",
+        body: `<p>Kies je lus altijd op basis van <em>hoeveel keer</em> iets moet gebeuren:</p>`,
+        table: {
+          headers: ["Lus", "Wanneer kies je deze?", "Hoe werkt het?"],
+          rows: [
+            ["for", "Je weet vooraf hoe vaak (bv. 1 t.e.m. 5, of door een array).", "<code>for (int i = 1; i &lt;= 5; i++)</code> → start op 1, gaat door zolang <code>i &lt;= 5</code>, verhoogt elke ronde met <code>i++</code>."],
+            ["while", "Onbekend aantal keer; mag ook 0 keer draaien.", "Checkt de voorwaarde EERST, voert daarna pas het blok uit."],
+            ["do-while", "Moet MINSTENS 1 keer draaien (bv. een menu tonen en invoer vragen!).", "Voert het blok EERST uit, en herhaalt zolang de voorwaarde achter <code>while (...)</code> waar is."]
+          ]
+        },
+        code: `// HOGENT-klassieker: maakMenuKeuze() met do-while!
 int keuze;
 do {
-    System.out.print("Jouw keuze (1-" + keuzes.length + "): ");
+    System.out.print("Jouw keuze (1-6): ");
     keuze = input.nextInt();
-} while (keuze < 1 || keuze > keuzes.length);
+} while (keuze < 1 || keuze > 6); // blijf herhalen zolang keuze ONGELDIG is!
 
-// Grensintervallen: "tot en met 80" vs "tussen 80 en 100 (inbegrepen)"
-if (hoogte <= 80) {
-    cat1++;
-} else if (hoogte <= 100) { // hier weet je al dat hoogte > 80 is!
-    cat2++;
-} else {
-    cat3++;
-}`
+// Geneste for-lus: voor elke waarde van de buitenste lus (i) draait de binnenste (j) volledig!
+for (int i = 1; i <= 4; i++) {
+    for (int j = i; j <= 4; j++) {
+        System.out.print("*");
+    }
+}`,
+        walkthrough: [
+          "<strong>Zo tel je een geneste lus uit zonder gokken:</strong> schrijf per <code>i</code> op welke waarden <code>j</code> krijgt! <code>i = 1</code> → <code>j = 1, 2, 3, 4</code> (4×); <code>i = 2</code> → <code>j = 2, 3, 4</code> (3×); <code>i = 3</code> → <code>j = 3, 4</code> (2×); <code>i = 4</code> → <code>j = 4</code> (1×). Totaal: 4 + 3 + 2 + 1 = <strong>10 keer</strong>!",
+          "<strong>Waarom <code>||</code> in de <code>do-while</code>?</strong> Een getal is ongeldig als het kleiner dan 1 <strong>OF</strong> groter dan 6 is (<code>keuze &lt; 1 || keuze &gt; 6</code>). Schrijf je <code>&amp;&amp;</code> (EN), dan is het nooit waar omdat geen enkel getal tegelijk &lt; 1 én &gt; 6 kan zijn!"
+        ]
       }
     ],
     traps: [
-      "<code>keuze < 1 && keuze > 6</code> is ALTIJD <code>false</code> (een getal kan niet tegelijk kleiner dan 1 én groter dan 6 zijn). De lus stopt dan meteen bij foute invoer!",
-      "Off-by-one fout op grenzen: op het examen Tuincentrum stond 'tot en met 80 cm' (<code><= 80</code>), maar veel studenten schreven <code>< 80</code>.",
-      "Een puntkomma achter een <code>if (...);</code> of <code>for (...);</code> maakt de body leeg — een subtiele bug bij code-lezen op het examen."
+      "<code>keuze &lt; 1 &amp;&amp; keuze &gt; 6</code> is ALTIJD <code>false</code> — gebruik altijd <code>||</code> (OF) om ongeldige grenzen af te keuren!",
+      "Off-by-one fout op grenzen: \"tot en met 80\" is <code>&lt;= 80</code>, niet <code>&lt; 80</code>.",
+      "Zet <code>naam == null</code> ALTIJD vóór <code>naam.isBlank()</code>, anders gooit Java een <code>NullPointerException</code>."
     ],
     questions: [
       {
@@ -650,62 +767,102 @@ for (int i = 1; i <= 5; i++) {
     shortTitle: "Klassen, Inkapseling & Static",
     title: "Deel 3: Klassen, Objecten, Inkapseling, Validatie & Static",
     examWeight: "Kern van Examen Deel 1 (Domeinklassen zoals Plant & Cocktail)",
-    summary30s: "Inkapseling (encapsulation) beschermt een object tegen ongeldige toestanden: alle attributen zijn private, constante grenzen zijn static final, en elke ongeldige waarde werpt een IllegalArgumentException. Gebruik private final + controleer...() voor attributen die na creatie nooit meer wijzigen, en this(...) voor constructor overloading.",
+    summary30s: "Een klasse (bv. Plant) is een bouwplan; met new Plant(...) maak je daar een echt object van. Dankzij inkapseling (alle attributen private + controle in setters/constructors) kan een object nooit ongeldige gegevens krijgen: bij een fout gooit Java meteen een IllegalArgumentException.",
     sections: [
       {
-        heading: "1. Het officiële HOGENT-sjabloon voor een Domeinklasse",
-        body: "Kijk goed naar de 4 details waarop HOGENT punten geeft (en aftrekt!) in examenklassen zoals <code>Plant</code> en <code>Cocktail</code>:",
+        heading: "1. Klasse, Object & de sleutelwoorden uitgelegd",
+        body: `<p>Stel je een <strong>klasse</strong> voor als het bouwplan van een huis, en elk <strong>object</strong> als een echt gebouwd huis met eigen waarden (de ene <code>Plant</code> heet <code>"Rufa"</code> en is 60 cm hoog, de andere heet <code>"Buxus"</code> en is 120 cm hoog). Een klasse bestaat altijd uit 3 onderdelen: <strong>attributen</strong> (gegevens), <strong>constructors</strong> (het aanmaken) en <strong>methodes</strong> (getters, setters en berekeningen).</p>`,
+        table: {
+          headers: ["Sleutelwoord", "Wat betekent dit in gewone taal?", "Voorbeeld"],
+          rows: [
+            ["private", "Alleen zichtbaar binnen deze klasse zelf. Zet je op ALLE attributen (inkapseling!).", "<code>private int hoogteInCm;</code>"],
+            ["public", "Overal aanspreekbaar (voor constructors, getters en publieke methodes).", "<code>public int getHoogteInCm()</code>"],
+            ["final (attribuut)", "Mag na de constructor NOOIT meer veranderd worden → dus GEEN setter, maar wel een <code>private void controleer...()</code> methode!", "<code>private final String naam;</code>"],
+            ["static final", "Een vaste constante die voor alle objecten gelijk is (altijd in HOOFDLETTERS).", "<code>private static final int MAX_HOOGTE = 400;</code>"],
+            ["this.naam", "Verwijst naar het attribuut van dit object (handig als de parameter dezelfde naam heeft).", "<code>this.naam = naam;</code>"],
+            ["this(...)", "Roept een ANDERE constructor van dezelfde klasse aan (constructor chaining). MOET op regel 1 staan!", "<code>this(naam, soortCode, 100);</code>"],
+            ["throw new IllegalArgumentException(...)", "Stopt de constructor of methode onmiddellijk en meldt dat er ongeldige gegevens zijn meegegeven.", "<code>if (hoogte &lt;= 0) throw new IllegalArgumentException(\"...\");</code>"]
+          ]
+        }
+      },
+      {
+        heading: "2. Het officiële HOGENT-sjabloon voor een Domeinklasse",
+        body: `<p>Op het HOGENT-examen (bv. <code>Plant</code> of <code>Cocktail</code>) schrijf je bijna elke domeinklasse volgens dit exacte stramien. Let op hoe de korte constructor (2 parameters) het werk doorgeeft aan de lange constructor (3 parameters) via <code>this(...)</code> zodat je geen validatie dubbel schrijft!</p>`,
         code: `public class Plant {
-    private final String naam;                 // (1) Niet meer wijzigbaar -> final, GEEN setter!
+    private final String naam;                 // final -> niet meer wijzigbaar na creatie!
     private char soortCode;
     private int hoogteInCm;
-    private static final int MIN_HOOGTE = 0;   // (2) Constanten in HOOFDLETTERS
+    private static final int MIN_HOOGTE = 0;   // constanten in HOOFDLETTERS
     private static final int MAX_HOOGTE = 400;
 
-    // (3) Constructor overloading: korte roept lange aan via this(...) als 1e regel!
+    // Constructor 1 (kort): roept constructor 2 aan met standaardwaarde 100
     public Plant(String naam, char soortCode) {
-        this(naam, soortCode, 100);
+        this(naam, soortCode, 100);            // MOET regel 1 zijn!
     }
 
+    // Constructor 2 (volledig): valideert en stelt alle velden in
     public Plant(String naam, char soortCode, int hoogteInCm) {
-        controleerNaam(naam);                  // (4) Validatie voor final attribuut
+        controleerNaam(naam);                  // valideer final veld via hulpmethode
         this.naam = naam;
-        setSoortCode(soortCode);               // Validatie via private / public final setter
+        setSoortCode(soortCode);               // valideer via private setter
         setHoogteInCm(hoogteInCm);
     }
 
     private void controleerNaam(String naam) {
-        if (naam == null || naam.isBlank())
+        if (naam == null || naam.isBlank())    // null ALTIJD links!
             throw new IllegalArgumentException("Naam mag niet leeg zijn!");
     }
 
-    public final void setHoogteInCm(int hoogteInCm) { // final als setter public is!
+    private void setSoortCode(char soortCode) {
+        if (soortCode != 'A' && soortCode != 'B' && soortCode != 'C')
+            throw new IllegalArgumentException("SoortCode moet A, B of C zijn!");
+        this.soortCode = soortCode;
+    }
+
+    public final void setHoogteInCm(int hoogteInCm) { // public setter in ctor -> final!
         if (hoogteInCm <= MIN_HOOGTE || hoogteInCm > MAX_HOOGTE)
-            throw new IllegalArgumentException("Hoogte moet in ]0, 400] liggen!");
+            throw new IllegalArgumentException("Hoogte moet tussen 1 en 400 liggen!");
         this.hoogteInCm = hoogteInCm;
     }
-}`
+
+    public String getNaam() { return naam; }
+    public char getSoortCode() { return soortCode; }
+    public int getHoogteInCm() { return hoogteInCm; }
+}`,
+        walkthrough: [
+          "<strong>Waarom <code>private void controleerNaam</code>?</strong> Omdat <code>naam</code> <code>final</code> is, mag je hem alleen in de constructor toewijzen (niet in een setter). Daarom controleer je eerst met <code>controleerNaam(naam)</code> en schrijf je daarna <code>this.naam = naam;</code>.",
+          "<strong>Waarom staat er <code>final</code> op een <code>public</code> setter die je in de constructor aanroept?</strong> Op HOGENT zet je <code>public final void set...</code> zodat een subklasse die setter niet per ongeluk kan overschrijven tijdens het aanmaken."
+        ]
       },
       {
-        heading: "2. static vs. instantie (object)",
-        body: "Een <code>static</code> attribuut of methode hoort bij de <strong>klasse</strong> (er bestaat maar 1 exemplaar voor alle objecten samen, bv. <code>aantalDrankenGemaakt</code> of <code>Math.sqrt()</code>). Een <code>static</code> methode heeft géén <code>this</code> en kan dus niet rechtstreeks aan instantie-attributen.",
-        code: `private static int aantalDrankenGemaakt = 0; // gedeeld door alle Cocktails
+        heading: "3. Wat betekent static? (Klasse vs. Object)",
+        body: `<p>Zonder <code>static</code> krijgt <strong>elk object zijn eigen kopie</strong> van een attribuut (elke <code>Cocktail</code> heeft zijn eigen <code>naam</code> en <code>verkoopprijs</code>). Met <code>static</code> hoort het attribuut of de methode bij de <strong>klasse zelf</strong>: er bestaat maar <strong>één gedeeld exemplaar</strong> voor alle objecten samen (zoals een teller die bijhoudt hoeveel cocktails er in totaal gemaakt zijn!).</p>`,
+        code: `public class Cocktail {
+    private String naam;                         // per object (instantie)
+    private double verkoopprijs;                 // per object (instantie)
+    private static int aantalDrankenGemaakt = 0; // GEDEELD door alle Cocktails!
 
-public Cocktail(String naam, double verkoopprijs) {
-    setNaam(naam);              // valideer EERST!
-    setVerkoopprijs(verkoopprijs);
-    aantalDrankenGemaakt++;     // verhoog pas als validatie slaagt!
-}
+    public Cocktail(String naam, double verkoopprijs) {
+        setNaam(naam);                           // 1. valideer EERST!
+        setVerkoopprijs(verkoopprijs);           // 2. als dit fout is -> exception, regel 3 draait niet!
+        aantalDrankenGemaakt++;                  // 3. verhoog pas als de cocktail geldig is!
+    }
 
-public static int getAantalDrankenGemaakt() {
-    return aantalDrankenGemaakt; // oproep via Cocktail.getAantalDrankenGemaakt()
-}`
+    public static int getAantalDrankenGemaakt() {
+        return aantalDrankenGemaakt;             // oproepen via: Cocktail.getAantalDrankenGemaakt()
+        // FOUT hier: return this.verkoopprijs;  -> een static methode heeft GEEN object (this)!
+    }
+}`,
+        walkthrough: [
+          "<strong>Waarom kan een <code>static</code> methode niet aan een gewoon attribuut?</strong> Omdat je <code>Cocktail.getAantalDrankenGemaakt()</code> kunt aanroepen zonder dat er ook maar één <code>Cocktail</code>-object bestaat! Java weet dan niet van welke cocktail hij <code>verkoopprijs</code> zou moeten pakken → compileerfout!",
+          "<strong>Waarom pas ophogen ná validatie?</strong> Als <code>new Cocktail(\"   \", 6.00)</code> mislukt en een <code>IllegalArgumentException</code> gooit, stopt de constructor meteen. Daardoor wordt een mislukte cocktail niet meegeteld in <code>aantalDrankenGemaakt</code>!"
+        ]
       }
     ],
     traps: [
-      "<code>this(...)</code> in een constructor MOET de aller-eerste uitvoerbare regel zijn, anders compileert Java niet.",
-      "Als een attribuut na constructie niet meer mag wijzigen: maak het <code>private final</code>, schrijf GEEN setter, maar valideer in een aparte <code>private void controleer...()</code> methode.",
-      "Verhoog een <code>static</code> teller pas NA alle validaties in de constructor, anders tel je mislukte objecten mee!"
+      "<code>this(...)</code> in een constructor MOET de aller-eerste regel zijn (er mag zelfs geen lokale variabele boven staan!), anders geeft Java een compileerfout.",
+      "Als een attribuut achteraf niet meer mag wijzigen: maak het <code>private final</code>, schrijf GEEN setter, en valideer via <code>private void controleer...()</code> in de constructor.",
+      "Een <code>static</code> methode heeft geen <code>this</code> en kan nooit rechtstreeks een gewoon (niet-static) attribuut gebruiken."
     ],
     questions: [
       {
@@ -864,48 +1021,66 @@ System.out.println(Cocktail.getAantalDrankenGemaakt());`,
     shortTitle: "Arrays, ArrayList & Referenties",
     title: "Deel 4: Arrays, ArrayList, Enhanced For & Objectreferenties",
     examWeight: "Examen Deel 1 (Repository-methodes: filteren, tellen, dubbels)",
-    summary30s: "Arrays hebben een vaste lengte (.length), terwijl List/ArrayList dynamisch groeien (.size(), .add(), .get()). Voor collecties van primitieve types gebruik je wrapper classes (List<Integer>). Let scherp op objectreferenties: bij het updaten van een bestaand object in een lijst moet je het object IN de lijst wijzigen, niet het nieuwe parameter-object!",
+    summary30s: "Als je veel gegevens tegelijk wilt bijhouden (zoals 50 planten of 3 tellers), gebruik je een array (vaste lengte, telt vanaf index 0) of een ArrayList (kan vrij groeien en krimpen). Let extra op objectreferenties: wijzig altijd het object dat IN de lijst zit, niet een tijdelijk nieuw object!",
     sections: [
       {
-        heading: "1. Array vs. List<T> / ArrayList<T>",
-        body: "Declareer lijsten op HOGENT altijd op het interfacetype <code>List&lt;Plant&gt;</code> en instantieer met <code>new ArrayList&lt;&gt;()</code>. Gebruik de <strong>enhanced for-lus</strong> wanneer je geen index nodig hebt.",
-        code: `// Array: vaste lengte (bv. 3 hoogtecategorieën of DTO-array)
-int[] overzicht = new int[3];         // standaard gevuld met 0
-int lengte = overzicht.length;        // eigenschap, GEEN haakjes!
-
-// ArrayList: groeit dynamisch (enkel objecttypes -> wrapper Integer!)
-List<Plant> planten = new ArrayList<>();
-planten.add(nieuwePlant);
-int aantal = planten.size();          // methode, WEL haakjes!
-Plant eerste = planten.get(0);
-
-// Enhanced for-lus: ideaal om te filteren of sommen te berekenen
-List<Plant> opVoorraad = new ArrayList<>();
-for (Plant p : planten) {
-    if (p.getAantalInVoorraad() > 0) {
-        opVoorraad.add(p);
-    }
-}`
+        heading: "1. Arrays (vaste grootte) vs. ArrayList (groeit mee)",
+        body: `<p>Een <strong>array</strong> (tabel) is een vaste rij vakjes van hetzelfde type. Zodra je <code>new int[5]</code> maakt, liggen er voor altijd exact <strong>5 vakjes</strong> klaar (genummerd van index <code>0</code> tot en met <code>4</code>!). Vraag je index <code>5</code> op? Dan crasht Java met een <code>ArrayIndexOutOfBoundsException</code>.</p>
+        <p>Een <strong>ArrayList</strong> werkt als een rekbare lijst waaraan je altijd elementen kunt toevoegen of verwijderen. Op HOGENT declareer je een lijst altijd als <code>List&lt;Type&gt;</code> links en <code>new ArrayList&lt;&gt;()</code> rechts.</p>
+        <p><strong>Belangrijke regel voor <code>ArrayList</code>:</strong> tussen de punthaken <code>&lt;...&gt;</code> mogen <em>alleen objecttypes</em> staan, nooit primitieve types zoals <code>int</code> of <code>double</code>! Daarvoor bestaan <strong>wrapper classes</strong> (wikkelklassen): <code>int → Integer</code>, <code>double → Double</code>, <code>char → Character</code>, <code>boolean → Boolean</code>.</p>`,
+        table: {
+          headers: ["Actie", "Array (bv. int[] tab)", "List / ArrayList (bv. List<Plant> lijst)"],
+          rows: [
+            ["Aanmaken", "<code>int[] tab = new int[3];</code> (gevuld met 0)", "<code>List&lt;Plant&gt; lijst = new ArrayList&lt;&gt;();</code>"],
+            ["Lengte opvragen", "<code>tab.length</code> (GEEN haakjes!)", "<code>lijst.size()</code> (WEL haakjes!)"],
+            ["Element lezen", "<code>tab[0]</code> (laatste = <code>tab[tab.length - 1]</code>)", "<code>lijst.get(0)</code> (laatste = <code>lijst.get(lijst.size() - 1)</code>)"],
+            ["Toevoegen / zetten", "<code>tab[0] = 15;</code>", "<code>lijst.add(plant);</code> (achteraan) · <code>lijst.set(0, p);</code>"],
+            ["Verwijderen / leeg?", "Niet mogelijk (vaste grootte)", "<code>lijst.remove(0);</code> · <code>lijst.isEmpty()</code>"]
+          ]
+        }
       },
       {
-        heading: "2. De klassieke HOGENT Repository-patronen",
-        body: "Op het examen komen 3 patronen bijna altijd terug in een Repository (<code>Tuincentrum</code>, <code>CocktailRepository</code>): (a) <strong>dubbels detecteren & bijwerken</strong>, (b) <strong>filteren naar een nieuwe lijst</strong>, (c) <strong>tellen per categorie in een <code>int[]</code></strong>.",
-        code: `// Dubbel detecteren & voorraad bijwerken (pas op: wijzig p, NIET plant!)
+        heading: "2. Enhanced for-lus & de 3 HOGENT Repository-patronen",
+        body: `<p>Wil je elk element in een array of lijst één voor één bekijken zonder dat je het indexnummer (<code>0, 1, 2...</code>) nodig hebt? Gebruik dan de <strong>enhanced for-lus</strong> (for-each): je leest <code>for (Plant p : planten)</code> letterlijk als <em>"voor elke Plant <code>p</code> in de lijst <code>planten</code>"</em>.</p>
+        <p><strong>Let op met referenties (de beroemde examenbug!):</strong> wanneer je een bestaand object <code>p</code> in <code>planten</code> vindt en je wilt de voorraad verhogen, moet je <code>p.setAantalInVoorraad(...)</code> oproepen (op het object <strong>IN</strong> de lijst) — en NIET op de parameter <code>plant</code>!</p>`,
+        code: `// Patroon A: Dubbel zoeken en bijwerken (wijzig p, NIET plant!)
 public void voegPlantToe(Plant plant) {
     for (Plant p : planten) {
         if (p.getNaam().equals(plant.getNaam())) {
             p.setAantalInVoorraad(p.getAantalInVoorraad() + plant.getAantalInVoorraad());
-            return; // direct klaar!
+            return; // direct stoppen, niet opnieuw toevoegen!
         }
     }
-    planten.add(plant); // enkel toevoegen als hij nog niet bestond
-}`
+    planten.add(plant); // enkel toevoegen als hij nog niet in de lijst zat
+}
+
+// Patroon B: Tellen per categorie in een vaste int[3]-array
+public int[] maakOverzichtPerHoogte(int[] hoogtes) {
+    int[] overzicht = new int[3]; // overzicht[0]=0, overzicht[1]=0, overzicht[2]=0
+    for (int h : hoogtes) {
+        if (h <= 80) overzicht[0]++;
+        else if (h <= 100) overzicht[1]++;
+        else overzicht[2]++;
+    }
+    return overzicht;
+}
+
+// Patroon C: Veilig een index opvragen uit een List
+public Cocktail geefCocktail(int index) {
+    if (index < 0 || index >= cocktails.size()) // geldig is 0 t.e.m. size()-1!
+        throw new IllegalArgumentException("Ongeldige index");
+    return cocktails.get(index);
+}`,
+        walkthrough: [
+          "<strong>Waarom <code>index >= cocktails.size()</code>?</strong> Als een lijst 3 items heeft (index <code>0, 1, 2</code>), dan zijn index <code>3</code> en hoger ongeldig. Schrijf je per ongeluk <code>cocktails.size() > index</code> (omgekeerd!), dan is <code>3 > 1</code> waar en keur je zelfs geldige indexen af!",
+          "<strong>Wrapper-check:</strong> <code>List&lt;Integer&gt; scores = new ArrayList&lt;&gt;();</code> is juist; <code>List&lt;int&gt;</code> compileert niet en <code>new List&lt;&gt;()</code> kan niet omdat <code>List</code> een interface is."
+        ]
       }
     ],
     traps: [
-      "Echte bug uit studentenoplossingen van <code>Tuincentrum</code>: <code>plant.setAantalInVoorraad(...)</code> wijzigt het nieuwe object dat NIET in de lijst zit, in plaats van <code>p</code> (het object dat wél in <code>planten</code> zit)!",
-      "Index-check bij <code>List.get(index)</code>: geldig is <code>0 <= index < list.size()</code>, dus ongeldig is <code>index < 0 || index >= list.size()</code> (niet <code>list.size() > index</code>!).",
-      "Je mag nooit <code>list.remove(...)</code> aanroepen op een lijst terwijl je er met een enhanced <code>for</code>-lus doorheen loopt (geeft <code>ConcurrentModificationException</code>)."
+      "Echte examenbug in <code>Tuincentrum.voegPlantToe</code>: <code>plant.setAantalInVoorraad(...)</code> wijzigt het tijdelijke object dat NIET in de lijst zit, terwijl de plant <code>p</code> in de lijst onveranderd blijft!",
+      "Ongeldige index op een lijst is <code>index < 0 || index >= lijst.size()</code> — keer het teken <code>&gt;=</code> nooit per ongeluk om.",
+      "Roep nooit <code>lijst.remove(...)</code> aan binnen een enhanced <code>for</code>-lus (geeft <code>ConcurrentModificationException</code>)."
     ],
     questions: [
       {
@@ -1018,15 +1193,23 @@ public void voegPlantToe(Plant plant) {
     shortTitle: "Overerving & Polymorfisme",
     title: "Deel 5: Overerving, Abstracte Klassen & Polymorfisme",
     examWeight: "Examen Deel 2 — Vraag 1 (10/35 punten: code aanvullen!)",
-    summary30s: "Met extends erft een subklasse attributen en methodes van één superklasse (is-een relatie). De subklasse-constructor roept altijd eerst super(...) aan. Met @Override herdefinieer je gedrag, en dankzij polymorfisme kiest Java tijdens uitvoering (dynamische binding) automatisch de juiste methode van het werkelijke objecttype.",
+    summary30s: "Met overerving (extends) bouw je een specifiekere 'kind'-klasse bovenop een algemene 'ouder'-klasse zonder code dubbel te schrijven (bv. een ElektrischeFiets IS EEN Fiets). Via super(...) roep je de ouder-constructor op, met @Override pas je gedrag aan, en dankzij polymorfisme kiest Java automatisch de juiste versie van een methode.",
     sections: [
       {
-        heading: "1. extends, super(...) & @Override",
-        body: "Een klasse kan in Java maar van <strong>één</strong> superklasse overerven (<code>extends</code>). <code>private</code> attributen van de superklasse worden wél geërfd maar zijn enkel via getters/setters of <code>super(...)</code> bereikbaar (tenzij <code>protected</code>). Met <code>super.methode()</code> hergebruik je de berekening van de superklasse.",
-        code: `public abstract class Fiets {                // abstract: geen new Fiets() mogelijk!
+        heading: "1. Wat is overerving (extends), super en @Override?",
+        body: `<p>Stel dat je een algemene klasse <code>Fiets</code> hebt (met <code>snelheid</code>) en nu ook een <code>ElektrischeFiets</code> wilt maken die alles van <code>Fiets</code> heeft, <em>plus</em> een <code>batterijBereik</code>. Met <code>public class ElektrischeFiets extends Fiets</code> erft de subklasse automatisch alle eigenschappen en methodes van de superklasse! (In Java kun je maar van <strong>één</strong> superklasse tegelijk erven.)</p>`,
+        table: {
+          headers: ["Sleutelwoord", "Wat betekent het exact?", "Belangrijk detail"],
+          rows: [
+            ["extends", "Maakt een subklasse van een superklasse ('is-een' relatie).", "<code>private</code> attributen worden wel geërfd maar zijn alleen bereikbaar via getters/setters of <code>super(...)</code>. Met <code>protected</code> mag een subklasse er wél rechtstreeks bij."],
+            ["super(...)", "Roept de constructor van de superklasse aan.", "Moet ALTIJD op regel 1 van de subklasse-constructor staan! Schrijf je niets, dan voegt Java stiekem <code>super();</code> toe — wat een compileerfout geeft als de superklasse geen lege constructor heeft!"],
+            ["@Override", "Label boven een methode die je uit de superklasse herdefinieert.", "De compiler controleert of de naam en parameters 100% gelijk zijn zodat je geen tikfout maakt."],
+            ["super.methode()", "Roept de oorspronkelijke versie van een methode uit de superklasse aan.", "Super handig om code te hergebruiken in plaats van formules dubbel te schrijven!"]
+          ]
+        },
+        code: `public class Fiets {
     private double snelheid;
     public Fiets(double snelheid) { this.snelheid = snelheid; }
-    public double getSnelheid() { return snelheid; }
     public double berekenMaxAfstand(int uren) { return snelheid * uren; }
 }
 
@@ -1034,36 +1217,44 @@ public class ElektrischeFiets extends Fiets {
     private double batterijBereik;
 
     public ElektrischeFiets(double snelheid, double batterijBereik) {
-        super(snelheid);                     // VERPLICHT 1e regel!
+        super(snelheid);                          // VERPLICHT 1e regel!
         this.batterijBereik = batterijBereik;
     }
 
-    @Override                                // controleert juiste signatuur!
+    @Override                                     // wijzigt gedrag van Fiets
     public double berekenMaxAfstand(int uren) {
-        double potentieel = super.berekenMaxAfstand(uren); // hergebruik super!
-        return Math.min(potentieel, batterijBereik);
+        double potentieel = super.berekenMaxAfstand(uren); // hergebruik snelheid * uren
+        return Math.min(potentieel, batterijBereik);       // nooit verder dan batterij!
     }
 }`
       },
       {
-        heading: "2. Polymorfisme & instanceof",
-        body: "Je kan een <code>ElektrischeFiets</code> opslaan in een variabele of <code>List&lt;Fiets&gt;</code> van het superklassetype. Bij <code>f.berekenMaxAfstand(2)</code> beslist Java <strong>at runtime</strong> welke versie draait (dynamische binding). Wil je subklassen tellen of subklasse-specifieke methodes aanroepen, gebruik dan <code>instanceof</code>.",
-        code: `int aantalElektrisch = 0;
-for (Fiets f : fietsen) {
-    if (f instanceof ElektrischeFiets) {     // check runtime type!
+        heading: "2. Abstracte klassen, Polymorfisme & instanceof",
+        body: `<p>Soms is een superklasse te algemeen om rechtstreeks aan te maken (je koopt bv. een <code>Auto</code> of <code>Boot</code>, niet een vaag "Voertuig"). Dan zet je <code>abstract</code> voor de klasse: <code>public abstract class Voertuig</code>. Je kunt dan <strong>geen</strong> <code>new Voertuig()</code> meer doen, maar de abstracte klasse mag nog steeds gewone attributen, een constructor (voor <code>super(...)</code>) én gewone methodes bevatten!</p>
+        <p><strong>Polymorfisme</strong> betekent "meervormigheid": omdat een <code>ElektrischeFiets</code> ook een <code>Fiets</code> is, mag je ze samen in één <code>List&lt;Fiets&gt;</code> stoppen! Wanneer je in een lus <code>f.berekenMaxAfstand(3)</code> aanroept, kijkt Java tijdens het uitvoeren (<strong>dynamische binding</strong>) wat voor object <code>f</code> in het echt is:</p>`,
+        code: `List<Fiets> vloot = new ArrayList<>();
+vloot.add(new Fiets(20));                 // gewone Fiets
+vloot.add(new ElektrischeFiets(25, 60));  // ElektrischeFiets past ook in List<Fiets>!
+
+int aantalElektrisch = 0;
+for (Fiets f : vloot) {
+    // Dynamische binding: bij gewone Fiets -> 20*3 = 60, bij ElektrischeFiets -> min(75, 60) = 60!
+    double afstand = f.berekenMaxAfstand(3);
+
+    // Met instanceof controleer je het werkelijke type tijdens uitvoering:
+    if (f instanceof ElektrischeFiets) {
         aantalElektrisch++;
     }
-}
-// Pattern matching (Java 16+):
-if (f instanceof ElektrischeFiets ef) {
-    System.out.println(ef.getBatterijBereik());
-}`
+}`,
+        walkthrough: [
+          "<strong>Links vs. rechts:</strong> bij <code>Fiets f = new ElektrischeFiets(25, 60);</code> bepaalt de <em>linkerkant</em> (<code>Fiets</code>) welke methodes de compiler je laat aanroepen (bv. <code>berekenMaxAfstand</code> wel, maar <code>getBatterijBereik</code> niet zonder cast), terwijl de <em>rechterkant</em> (<code>ElektrischeFiets</code>) bepaalt welke versie er tijdens het uitvoeren echt draait!"
+        ]
       }
     ],
     traps: [
-      "Als de superklasse enkel een constructor mét parameters heeft (geen default constructor), MOET de subklasse expliciet <code>super(...)</code> aanroepen als eerste regel — anders compileerfout!",
-      "Compile-time type vs. runtime type: op een variabele <code>Fiets f = new ElektrischeFiets(25, 60);</code> kan je enkel methodes aanroepen die in <code>Fiets</code> gedeclareerd staan (tenzij je cast na <code>instanceof</code>).",
-      "Op Examen Deel 2 Vraag 1 vragen ze vaak expliciet: <em>\"bereken zo efficiënt mogelijk\"</em> → gebruik <code>super.methode(...)</code> in plaats van de formule te kopiëren, en vergeet <code>@Override</code> niet!"
+      "Heeft de superklasse enkel een constructor mét parameters? Dan MOET de subklasse expliciet <code>super(...)</code> aanroepen op regel 1 — anders compileerfout!",
+      "Een <code>abstract class</code> mag wél een constructor en gewone (niet-abstracte) methodes bevatten; je mag er alleen geen rechtstreekse <code>new</code> van aanroepen.",
+      "Op Examen Deel 2 Vraag 1 vragen ze vaak: <em>\"bereken zo efficiënt mogelijk\"</em> → gebruik <code>super.methode(...)</code> in plaats van de formule te kopiëren, en vergeet <code>@Override</code> niet!"
     ],
     questions: [
       {
@@ -1197,21 +1388,36 @@ System.out.println(totaal);`,
     shortTitle: "3-Lagen, DTO Records & CUI",
     title: "Deel 6: Drielagenarchitectuur, DTO Records & Console UI (CUI)",
     examWeight: "Examen Deel 1 (40/75 punten: volledig 3-lagenproject!)",
-    summary30s: "HOGENT gebruikt een strikte drielagenarchitectuur: Presentatie (cui) -> Domein (domein + dto) -> Persistentie (persistentie). De UI praat UITSLUITEND met DomeinController en krijgt nooit echte domeinobjecten (zoals Plant) terug, maar enkel immutable Java records (PlantDTO) of primitieve waarden.",
+    summary30s: "Grote Java-programma's worden opgesplitst in 3 gescheiden lagen zodat je makkelijk een console kunt vervangen door een grafische app zonder je logica te herschrijven. De CUI (gebruikersinterface) praat NOOIT rechtstreeks met domeinklassen zoals Plant, maar enkel met de DomeinController en krijgt veilige, onveranderlijke DTO-records terug.",
     sections: [
       {
-        heading: "1. De 3 lagen & Strikte Communicatieregels",
-        body: "Elke laag heeft één duidelijke verantwoordelijkheid (<em>Separation of Concerns</em>). Overtreed je deze grenzen op het examen (bv. <code>Scanner</code> in het domein of <code>Plant</code> importeren in <code>cui</code>), dan kost dat zware punten!",
-        diagram: "three-layer"
+        heading: "1. De 3 lagen uitgelegd (denk aan een restaurant!)",
+        body: `<p>Stel je een restaurant voor: de <strong>ober</strong> (<code>cui</code>) neemt de bestelling van de klant op en brengt het bord uit. De <strong>keuken</strong> (<code>domein</code>) bereidt het eten volgens de recepten en regels. De <strong>voorraadkamer</strong> (<code>persistentie</code>) bewaart de ingrediënten. Een klant loopt nooit zelf de voorraadkamer binnen — alles gaat via vaste afspraken!</p>`,
+        diagram: "three-layer",
+        table: {
+          headers: ["Package / Laag", "Wat doet deze laag?", "Wat mag deze laag WEL en NIET importeren?"],
+          rows: [
+            ["cui (Presentatie)", "Menu tonen, invoer vragen (<code>Scanner</code>), uitvoer printen (<code>printf</code>), fouten opvangen (<code>try-catch</code>).", "WEL: <code>DomeinController</code>, <code>dto.*</code>.<br><strong>NOOIT:</strong> <code>domein.Plant</code>, <code>Tuincentrum</code> of <code>persistentie.*</code>!"],
+            ["domein (+ dto)", "Alle domeinregels, validaties (<code>IllegalArgumentException</code>), berekeningen en de <code>DomeinController</code>.", "WEL: andere domeinklassen, <code>dto.*</code>, en Repository kent <code>persistentie.*</code>.<br><strong>NOOIT:</strong> <code>Scanner</code> of <code>System.out.println</code>!"],
+            ["persistentie", "Gegevens ophalen/bewaren (bv. <code>PlantMapper</code> geeft startlijst van planten).", "Enkel aangeroepen door een Repository (zoals <code>Tuincentrum</code>)."],
+            ["main (StartUp)", "Bevat alleen <code>main</code> om de app op te starten.", "Maakt <code>new DomeinController()</code> en geeft die door aan <code>new TuincentrumApplicatie(dc).start()</code>."]
+          ]
+        }
       },
       {
-        heading: "2. Java Records als DTO (Data Transfer Object)",
-        body: "Een <code>record</code> in package <code>dto</code> is een compacte, onveranderlijke datadrager. Let op twee typische examendetails: (1) respecteer de <strong>exacte parametervolgorde</strong> uit de opgave, (2) een record gebruikt <code>dto.naam()</code> en NIET <code>dto.getNaam()</code>!",
-        code: `// package dto;
+        heading: "2. Wat is een Java record (DTO) en waarom gebruiken we dit?",
+        body: `<p>Stel dat <code>DomeinController</code> rechtstreeks een echte <code>List&lt;Plant&gt;</code> aan de CUI zou teruggeven. Dan zou de CUI stiekem <code>plant.setPrijsInEuro(-999)</code> kunnen oproepen of planten uit de lijst kunnen wissen buiten de controller om!</p>
+        <p>Daarom pakken we de gegevens in een <strong>DTO (Data Transfer Object)</strong> met een Java <code>record</code>. Een <code>record</code> is een compacte, <strong>onveranderlijke (immutable)</strong> datadrager: je schrijft 1 regel, en Java maakt er automatisch <code>private final</code> velden, een constructor en leesmethodes voor aan!</p>`,
+        code: `// 1. In package dto (let op de exacte volgorde uit de examenopgave!):
 public record PlantDTO(String naam, char soortCode, int hoogteInCm,
                        int aantalInVoorraad, double prijsInEuro) { }
 
-// In DomeinController (package domein):
+// 2. Hoe lees je velden van een record uit in de CUI? ZONDER 'get'!
+PlantDTO p = ...;
+System.out.println(p.naam());         // JUIST! (niet p.getNaam() en niet p.naam)
+System.out.println(p.hoogteInCm());   // JUIST!
+
+// 3. In DomeinController: domeinlijst omzetten naar een PlantDTO-array
 public PlantDTO[] geefAllePlanten(boolean inVoorraad) {
     List<Plant> planten = tuincentrum.geefPlanten(inVoorraad);
     PlantDTO[] dtos = new PlantDTO[planten.size()];
@@ -1221,19 +1427,17 @@ public PlantDTO[] geefAllePlanten(boolean inVoorraad) {
             p.getHoogteInCm(), p.getAantalInVoorraad(), p.getPrijsInEuro());
     }
     return dtos;
-}
-
-// In StartUp (package main):
-public static void main(String[] args) {
-    DomeinController dc = new DomeinController();
-    new TuincentrumApplicatie(dc).start();
-}`
+}`,
+        walkthrough: [
+          "<strong>Record-methode = exact de veldnaam + haakjes:</strong> bij <code>record PlantDTO(String naam, ...)</code> schrijf je <code>p.naam()</code> — er staat géén <code>get</code> voor, en je hebt wél haakjes <code>()</code> nodig omdat het een methode is.",
+          "<strong>Fouten tussen lagen:</strong> typt een gebruiker een fout getal (bv. <code>-5</code> voorraad) in? Dan gooit <code>Plant</code> (domein) een <code>IllegalArgumentException</code>, en vangt de <code>cui</code> die op met <code>try { ... } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }</code>."
+        ]
       }
     ],
     traps: [
       "NOOIT <code>System.out.println</code> of <code>Scanner</code> in het domein, en NOOIT een domeinklasse (<code>Plant</code>, <code>Tuincentrum</code>) of <code>Mapper</code> importeren in <code>cui</code>!",
-      "Bij een Java <code>record</code> heten de accessors exact zoals de componentnamen: <code>plant.naam()</code>, NIET <code>plant.getNaam()</code>.",
-      "De <code>DomeinController</code> bevat zelf geen domeinlogica: hij delegeert naar de expert-klassen (zoals <code>Tuincentrum</code>) en zet domeinobjecten om naar DTO's."
+      "Bij een Java <code>record</code> heten de leesmethodes exact zoals de velden: <code>plant.naam()</code>, NIET <code>plant.getNaam()</code>.",
+      "De <code>DomeinController</code> voert zelf geen berekeningen uit: hij geeft het werk door (delegeert) aan expert-klassen zoals <code>Tuincentrum</code> en zet het resultaat om naar DTO's."
     ],
     questions: [
       {
@@ -1331,41 +1535,49 @@ public static PlantDTO[] zetOmNaarDTOs(List<Plant> planten) {
     shortTitle: "UML DCD & GRASP",
     title: "Deel 7: UML Ontwerpklassendiagram (DCD) & GRASP-principes",
     examWeight: "Examen Deel 2 — Vraag 2 (15/35 punten: grootste vraag van Deel 2!)",
-    summary30s: "Uit een analyse (Use Case, Domeinregels, SSD, Operation Contracts en Domeinmodel) ontwerp je een DCD (Design Class Diagram). GRASP geeft 5 heldere vuistregels om te beslissen WELKE klasse WELKE methode en WELK attribuut krijgt.",
+    summary30s: "Een DCD (Design Class Diagram) is de technische bouwtekening van je Java-klassen. Je leest er exact op af welke attributen, methodes, overerving en koppelingen er bestaan. Met de 5 GRASP-regels beslis je logisch WELKE klasse WELKE taak krijgt.",
     sections: [
       {
-        heading: "1. UML DCD-notatie vertaald naar Java",
-        body: "Op het examen moet je UML zowel kunnen <em>lezen</em> (Deel 1 & Deel 2 V1) als <em>tekenen</em> (Deel 2 V2 in Visual Paradigm). Ken elk symbool uit het hoofd:",
-        diagram: "uml-legend"
+        heading: "1. Hoe lees je een UML-klassendiagram (DCD)?",
+        body: `<p>Elk rechthoekig vak in een UML-diagram stelt <strong>één Java-klasse</strong> voor en bestaat uit 3 delen van boven naar onder: (1) de <strong>klassennaam</strong>, (2) de <strong>attributen</strong> (velden), en (3) de <strong>methodes</strong> (inclusief constructors met <code>&lt;&lt;create&gt;&gt;</code>).</p>
+        <p>In UML staat het type altijd <em>achteraan</em> na een dubbele punt (<code>naam : String</code>), terwijl in Java het type <em>vooraan</em> staat (<code>String naam</code>). Kijk goed naar de tekens en opmaak:</p>`,
+        diagram: "uml-legend",
+        table: {
+          headers: ["UML-symbool / stijl", "Exacte Java-vertaling", "Voorbeeld"],
+          rows: [
+            ["- (min-teken)", "private", "<code>- hoogte : int</code> → <code>private int hoogte;</code>"],
+            ["+ (plus-teken)", "public", "<code>+ getNaam() : String</code> → <code>public String getNaam()</code>"],
+            ["# (hekje)", "protected", "Toegankelijk in de klasse zelf én in subklassen"],
+            ["Onderstreept", "static", "<code><u>- MAX : int = 400</u></code> → hoort bij de klasse"],
+            ["{readOnly}", "final", "Waarde kan na initialisatie niet meer veranderen"],
+            ["Cursieve naam", "abstract", "<code><em>Fiets</em></code> → <code>public abstract class Fiets</code>"],
+            ["Open driehoek (──▷)", "extends (overerving)", "<code>ElektrischeFiets ──▷ Fiets</code> → <code>class ElektrischeFiets extends Fiets</code>"],
+            ["Gewone pijl (───>)", "Attribuut naar ander object", "Pijl van A naar B met rolnaam <code>- repo</code> en <code>1</code> → <code>private B repo;</code> in A. Bij <code>0..*</code> → <code>private List&lt;B&gt;</code>!"]
+          ]
+        },
+        walkthrough: [
+          "<strong>Alles gecombineerd:</strong> staat er <code><u>- MAX_HOOGTE : int = 400 {readOnly}</u></code> (onderstreept)? Dan lees je stuk voor stuk: <code>-</code> = <code>private</code>, onderstreept = <code>static</code>, <code>{readOnly}</code> = <code>final</code>, <code>int</code> = type → <code>private static final int MAX_HOOGTE = 400;</code>!"
+        ]
       },
       {
-        heading: "2. De 5 GRASP-principes (Beslisboom voor het examen)",
-        body: "Gebruik deze 5 vragen in volgorde wanneer je een SSD & Operation Contract (zoals <em>Schaar-Steen-Papier</em>) omzet naar een DCD:",
-        code: `1. CONTROLLER (Wie vangt de systeemoperaties uit de SSD op?)
-   -> Altijd de DomeinController! Elke pijl op de SSD (bv. startWedstrijd, speelSpel)
-      wordt een publieke methode op DomeinController.
-
-2. CREATOR (Wie mag 'new B()' aanroepen?)
-   -> Klasse A maakt B aan als A objecten van B bevat/aggregeert, nauw gebruikt,
-      of de initialisatiedata voor B heeft.
-      Bv. DomeinController maakt Wedstrijd aan; Wedstrijd maakt elk Spel aan!
-
-3. INFORMATION EXPERT (Wie voert een berekening of regel uit?)
-   -> De klasse die de nodige data (attributen) bezit!
-      Bv. Spel heeft keuzeSpeler & keuzeComputer -> Spel.bepaalWinnaar()!
-          Wedstrijd heeft scores & aantalSpelletjes -> Wedstrijd.isEindeWedstrijd()!
-
-4. LOW COUPLING (Minimale afhankelijkheid tussen klassen)
-   -> Alleen navigeerbare pijlen tekenen waar echt communicatie nodig is!
-
-5. HIGH COHESION (Elke klasse doet 1 gefocuste taak)
-   -> Stop niet alle spelregels in DomeinController; verdeel ze over de domeinklassen!`
+        heading: "2. De 5 GRASP-principes: wie krijgt welke taak?",
+        body: `<p>Op Examen Deel 2 Vraag 2 krijg je een <strong>analyse</strong>: een <em>Use Case</em> (wat de gebruiker doet), <em>Domeinregels</em>, een <em>SSD</em> (System Sequence Diagram: pijlen van gebruiker naar systeem) en <em>Operation Contracts</em> (wat er moet gebeuren na elke operatie). Met <strong>GRASP</strong> vertaal je die naar je DCD:</p>`,
+        table: {
+          headers: ["GRASP-principe", "Vraag die je stelt", "Voorbeeld uit echte HOGENT-examens"],
+          rows: [
+            ["1. Controller", "Welke klasse vangt alle systeemoperaties van de SSD op?", "Altijd <code>DomeinController</code>! Elke pijl op het SSD (bv. <code>startWedstrijd</code>, <code>speelSpel</code>) wordt een publieke methode op <code>DomeinController</code>."],
+            ["2. Creator", "Welke klasse roept <code>new B()</code> aan?", "Klasse A maakt B aan als A objecten van B <em>bevat/bijhoudt</em> of de startdata heeft. Bv. <code>Wedstrijd</code> houdt het huidige <code>Spel</code> bij → <code>Wedstrijd</code> maakt <code>new Spel(...)</code> aan!"],
+            ["3. Information Expert", "Welke klasse voert een berekening of regel uit?", "De klasse die de nodige gegevens (attributen) heeft! Bv. <code>Plant</code> kent prijs & BTW → <code>Plant.berekenVerkoopprijs()</code>; <code>Spel</code> kent beide keuzes → <code>Spel.bepaalWinnaar()</code>; <code>Tuincentrum</code> kent alle planten → <code>bepaalWaardeVerkoop()</code>."],
+            ["4. Low Coupling", "Hoe voorkom je onnodige afhankelijkheden?", "Teken alleen een pijl van A naar B als A écht methodes op B moet aanroepen. Zo blijft je code makkelijk aanpasbaar."],
+            ["5. High Cohesion", "Doet elke klasse één duidelijke, afgebakende taak?", "Propt niet alle spelregels in <code>DomeinController</code>; verdeel elke taak netjes naar de juiste expertklasse."]
+          ]
+        }
       }
     ],
     traps: [
-      "Vergeet in Visual Paradigm de <strong>navigatierichting (open pijlpunt)</strong> en <strong>rolnaam</strong> (bv. <code>- wedstrijd</code>) op associaties niet — die bepalen exact welk attribuut er in Java gegenereerd wordt!",
-      "Zet een <strong>domeinklasse</strong> nooit als attribuut in het vak van een klasse als er al een associatiepijl naar die klasse staat (dubbel tekenen kost punten!).",
-      "Elke systeemoperatie op het SSD moet terugkomen op <code>DomeinController</code>, met de juiste parameters en returntypes."
+      "Vergeet in Visual Paradigm de <strong>navigatierichting (open pijlpunt)</strong> en <strong>rolnaam</strong> (bv. <code>- wedstrijd</code>) op associaties niet — die bepalen welk attribuut er in Java gegenereerd wordt!",
+      "Zet een <strong>domeinklasse</strong> nooit als attribuut in het vak van een klasse als er al een associatiepijl naar die klasse staat (dubbel noteren kost punten!).",
+      "Elke systeemoperatie op het SSD moet als publieke methode op <code>DomeinController</code> staan."
     ],
     questions: [
       {
@@ -1486,63 +1698,94 @@ public static PlantDTO[] zetOmNaarDTOs(List<Plant> planten) {
     shortTitle: "EP, BVA & JUnit 5 Testen",
     title: "Deel 8: Testontwerp (EP & BVA) & JUnit 5 Unit Testen",
     examWeight: "Examen Deel 2 — Vraag 3 (10/35 punten: Lift EP/BVA + JUnit 5!)",
-    summary30s: "Je kan niet elke mogelijke input testen. Daarom gebruik je EP (Equivalence Partitioning: 1 waarde per geldige/ongeldige klasse) en BVA (Boundary Value Analysis: test exact OP de grens en 1 stap erbuiten). In JUnit 5 bundel je gelijkaardige testen met @ParameterizedTest en controleer je fouten met assertThrows.",
+    summary30s: "Je kunt nooit élke mogelijke invoer testen. Daarom kies je slimme testwaarden met EP (1 waarde per geldige of ongeldige groep) en BVA (exact op de grens en 1 stap ernaast). Met JUnit 5 laat je Java al die testen automatisch uitvoeren zodat je meteen ziet of je code werkt.",
     sections: [
       {
-        heading: "1. Equivalence Partitioning (EP) & Boundary Value Analysis (BVA)",
-        body: "Stel de domeinregel is: <code>laagsteVerdieping &lt; 0</code> en <code>hoogsteVerdieping &gt; 0</code> (echte examenvraag <code>Lift</code>!). Wat zijn de equivalentieklassen en grenswaarden?",
-        code: `Regel 1: laagsteVerdieping < 0
-  - Geldige klasse (EP):    ... , -5, -1     -> Grenswaarde (BVA): -1 (net geldig!)
-  - Ongeldige klasse (EP):  0, 1, 5, ...     -> Grenswaarde (BVA):  0 (net ongeldig!)
-
-Regel 2: hoogsteVerdieping > 0
-  - Geldige klasse (EP):    1, 5, ...        -> Grenswaarde (BVA):  1 (net geldig!)
-  - Ongeldige klasse (EP):  ... , -5, 0      -> Grenswaarde (BVA):  0 (net ongeldig!)
-
-Gouden BVA-regel:
-  - Test voor elke grens: 1 waarde NET geldig én 1 waarde NET ongeldig!
-  - Verander bij het testen van ongeldige parameters maar 1 parameter tegelijk
-    (zodat je zeker weet WELKE parameter de exception veroorzaakte!).`
+        heading: "1. Wat zijn EP en BVA? (Slimme testwaarden kiezen)",
+        body: `<p>Stel dat een <code>Lift</code> deze regels heeft: <code>laagsteVerdieping &lt; 0</code> (moet strikt negatief zijn) en <code>hoogsteVerdieping &gt; 0</code> (moet strikt positief zijn). Hoe kies je de beste testwaarden zonder honderd testen te schrijven?</p>
+        <p><strong>Equivalence Partitioning (EP)</strong> deelt alle mogelijke getallen op in <em>groepen</em> die zich hetzelfde gedragen: een <strong>geldige</strong> groep en één of meer <strong>ongeldige</strong> groepen. Voor EP volstaat 1 willekeurige waarde per groep (bv. <code>-5</code> voor geldig en <code>5</code> voor ongeldig).</p>
+        <p><strong>Boundary Value Analysis (BVA)</strong> gaat één stap slimmer te werk: programmeurs maken de meeste fouten precies <strong>op de grens</strong> (<code>&lt;</code> in plaats van <code>&lt;=</code>). Daarom test je bij elke grens altijd de <strong>laatste geldige waarde</strong> én de <strong>eerste ongeldige waarde</strong>!</p>`,
+        table: {
+          headers: ["Domeinregel", "Geldige grens (BVA)", "Ongeldige grens (BVA)", "Waarom juist deze waarden?"],
+          rows: [
+            ["laagsteVerdieping < 0", "-1", "0", "-1 is het grootste nog geldige negatieve getal; 0 is net niet meer < 0."],
+            ["hoogsteVerdieping > 0", "1", "0", "1 is het kleinste nog geldige positieve getal; 0 is net niet meer > 0."],
+            ["0 < hoogte <= 400", "1 en 400", "0 en 401", "Zowel de ondergrens (0 vs 1) als de bovengrens (400 vs 401) testen!"],
+            ["aantalVerdiepingen > 0", "1", "0 (en bv. -5)", "0 is exact de grens waar de lift een exception moet werpen."]
+          ]
+        },
+        walkthrough: [
+          "<strong>Gouden regel bij meerdere parameters:</strong> maak bij een ongeldige test maar <strong>1 parameter tegelijk</strong> fout! Test dus <code>new Lift(0, 5)</code> (alleen laagste fout) en <code>new Lift(-5, 0)</code> (alleen hoogste fout) — NIET <code>new Lift(0, 0)</code>, want dan weet je niet welke van de twee controles de fout gaf!",
+          "Op het examen vul je bij een constructor-test vaak enkel <code>MaaktLift</code> (geldig) of <code>WerptException</code> (ongeldig) in als verwacht resultaat."
+        ]
       },
       {
-        heading: "2. JUnit 5 op HOGENT (Annotaties & Assertions)",
-        body: "Respecteer de HOGENT-naamconventie: <code>methode_situatie_verwachtResultaat</code>. Gebruik <code>@BeforeEach</code> voor een verse testinstantie vóór elke test, en <code>@ParameterizedTest</code> waar mogelijk (staat expliciet in de examenopgave!).",
+        heading: "2. JUnit 5 vanaf nul: elke annotatie uitgelegd",
+        body: `<p>Een <strong>unit test</strong> is een aparte Java-klasse (in package <code>testen</code>, bv. <code>LiftTest</code> of <code>PlantTest</code>) die automatisch één klasse of methode controleert. Boven elke testmethode zet je een <strong>annotatie</strong> (een label dat begint met <code>@</code>) zodat JUnit weet wat hij ermee moet doen:</p>`,
+        table: {
+          headers: ["Annotatie / Methode", "Betekenis in gewone taal"],
+          rows: [
+            ["@Test", "Markeert een gewone, enkelvoudige testmethode (draait 1 keer)."],
+            ["@BeforeEach", "Draait automatisch VÓÓR elke afzonderlijke test (ideaal om een verse <code>lift = new Lift(-2, 5);</code> klaar te zetten zodat testen elkaar niet beïnvloeden)."],
+            ["@ParameterizedTest", "Draait dezelfde testmethode automatisch meerdere keren, telkens met een andere testwaarde."],
+            ["@ValueSource(...)", "Geeft een lijst van losse testwaarden mee, bv. <code>@ValueSource(ints = { 0, -1, -5 })</code> of <code>strings = { \"   \", \"\\t\" }</code>."],
+            ["@NullAndEmptySource", "Voegt automatisch <code>null</code> én de lege string <code>\"\"</code> toe (want <code>@ValueSource</code> kan geen <code>null</code> bevatten!)."],
+            ["@CsvSource({...})", "Geeft koppels van (invoer, verwacht resultaat) mee per regel, bv. <code>\"6, 5\"</code> → bij invoer 6 verwachten we uitkomst 5."],
+            ["assertEquals(verwacht, echt)", "Controleert of jouw code het verwachte resultaat teruggeeft. Let op de volgorde: eerst verwacht, dan echt!"],
+            ["assertEquals(v, e, delta)", "Speciaal voor <code>double</code>-kommagetallen: <code>delta</code> (bv. <code>0.0001</code>) is de toegestane afrondingsmarge."],
+            ["assertThrows(Exc.class, () -> ...)", "Controleert of de code achter de pijl <code>() -></code> écht de verwachte exception werpt!"]
+          ]
+        }
+      },
+      {
+        heading: "3. Volledig voorbeeld uit het echte HOGENT-examen (LiftTest)",
+        body: `<p>Op HOGENT gebruik je voor testmethodes de vaste naamgeving: <strong><code>methode_situatie_verwachtResultaat</code></strong> (bv. <code>gaNaarOmhoog_ongeldigAantal_werptException</code>). Kijk regel per regel hoe alles samenkomt:</p>`,
         code: `class LiftTest {
     private Lift lift;
 
     @BeforeEach
     void setUp() {
-        lift = new Lift(-2, 5); // elke test start proper op verdieping 0!
+        lift = new Lift(-2, 5); // elke test begint proper op verdieping 0!
     }
 
     @ParameterizedTest
-    @CsvSource({ "1, 1", "5, 5", "6, 5", "10, 5" }) // normaal + grens + plafonneren!
+    @CsvSource({ "1, 1", "5, 5", "6, 5", "10, 5" })
     void gaNaarOmhoog_geldigAantal_verhoogtVerdieping(int aantal, int verwacht) {
         lift.gaNaarOmhoog(aantal);
         assertEquals(verwacht, lift.getVerdieping());
     }
 
     @ParameterizedTest
-    @ValueSource(ints = { 0, -1, -10 })             // grens 0 + negatief!
+    @ValueSource(ints = { 0, -1, -10 })
     void gaNaarOmhoog_ongeldigAantal_werptException(int aantal) {
         assertThrows(IllegalArgumentException.class, () -> lift.gaNaarOmhoog(aantal));
     }
 
-    // Voor Strings (null, "", "   ", "\\t"):
+    // Voor ongeldige Strings (null, "", spaties, tab):
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = { "   ", "\\t" })
-    void maakPlant_ongeldigeNaam_werptException(String naam) { ... }
+    void maakPlant_ongeldigeNaam_werptException(String naam) {
+        assertThrows(IllegalArgumentException.class, () -> new Plant(naam, 'A'));
+    }
 
-    // Voor kommagetallen (double) -> altijd delta als 3e parameter!
-    assertEquals(22.9779, pl.berekenVerkoopprijs(), 0.0001);
-}`
+    // Voor kommagetallen (double) -> derde parameter is de delta!
+    @Test
+    void berekenVerkoopprijs_geeftPrijsMetBtw() {
+        Plant pl = new Plant("Rufa", 'A', 60, 18.99, 50);
+        assertEquals(22.9779, pl.berekenVerkoopprijs(), 0.0001);
+    }
+}`,
+        walkthrough: [
+          "<strong>Waarom staat er <code>() -></code> in <code>assertThrows</code>?</strong> Die pijl is een <em>lambda</em>: je geeft de opdracht als 'pakketje' aan JUnit zodat JUnit het veilig zélf kan uitvoeren en kan opvangen of er een <code>IllegalArgumentException</code> uit springt. Zonder <code>() -></code> crasht je test al vóór <code>assertThrows</code> kan kijken!",
+          "<strong>Waarom geeft <code>\"6, 5\"</code> in <code>@CsvSource</code> 5 terug?</strong> Omdat de lift een <code>hoogsteVerdieping</code> van 5 heeft: als hij 6 verdiepingen stijgt vanaf 0, <em>plafonneert</em> hij op 5 (via <code>Math.min(verdieping + aantal, hoogsteVerdieping)</code>)."
+        ]
       }
     ],
     traps: [
-      "Test bij ongeldige combinaties altijd maar <strong>één ongeldige parameter tegelijk</strong>! Als je <code>new Lift(0, 0)</code> test, weet je niet of de controle op <code>laagste</code> of op <code>hoogste</code> de exception wierp.",
-      "Vergeet de lambda <code>() -> ...</code> niet in <code>assertThrows(IllegalArgumentException.class, () -> lift.gaNaarOmhoog(0))</code>! Zonder <code>() -></code> crasht de test vóór <code>assertThrows</code> kan luisteren.",
-      "Bij een <code>double</code> vergelijking moet je een <strong>delta</strong> meegeven (bv. <code>0.0001</code>) wegens afrondingsfouten in binaire floating-point."
+      "Test bij ongeldige combinaties altijd maar <strong>één ongeldige parameter tegelijk</strong>! Als je <code>new Lift(0, 0)</code> test, weet je niet welke parameter de exception veroorzaakte.",
+      "Vergeet de lambda <code>() -> ...</code> niet in <code>assertThrows(IllegalArgumentException.class, () -> lift.gaNaarOmhoog(aantal))</code>.",
+      "Bij een <code>double</code> vergelijking moet je een <strong>delta</strong> (3e parameter, bv. <code>0.0001</code>) meegeven omdat computers kommagetallen soms miniem afronden (bv. <code>22.977900000000002</code>)."
     ],
     questions: [
       {
@@ -2524,13 +2767,29 @@ function renderLearnView(part) {
         <p class="text-sm text-[var(--foreground)] m-0">${part.summary30s}</p>
       </section>
 
-      <!-- Compacte uitlegblokken -->
+      <!-- Duidelijke, volledige uitlegblokken -->
       ${part.sections.map(sec => `
         <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
           <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
-          <p class="text-sm text-[var(--foreground)] m-0">${sec.body}</p>
+          <div class="text-sm text-[var(--foreground)] space-y-2 leading-relaxed">${sec.body}</div>
+          ${sec.table ? `
+            <div class="overflow-x-auto rounded-md border border-[var(--border)]">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead class="bg-[var(--sidebar)] text-[var(--foreground)]">
+                  <tr>${sec.table.headers.map(h => `<th class="p-2.5 border-b border-[var(--border)] font-semibold">${h}</th>`).join("")}</tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)] text-[var(--foreground)]">
+                  ${sec.table.rows.map(row => `<tr>${row.map((cell, ci) => `<td class="p-2.5 align-top ${ci === 0 ? "font-mono font-semibold text-[var(--primary)] whitespace-nowrap" : ""}">${cell}</td>`).join("")}</tr>`).join("")}
+                </tbody>
+              </table>
+            </div>` : ""}
           ${sec.diagram ? renderDiagram(sec.diagram) : ""}
           ${sec.code ? `<pre class="code-block rounded-md p-3.5 overflow-x-auto m-0"><code>${escapeHtml(sec.code)}</code></pre>` : ""}
+          ${sec.walkthrough ? `
+            <div class="rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-3.5 space-y-1.5 text-xs sm:text-sm text-[var(--foreground)]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Zo lees je dit stap voor stap</div>
+              <ul class="list-disc list-inside space-y-1 m-0">${sec.walkthrough.map(w => `<li>${w}</li>`).join("")}</ul>
+            </div>` : ""}
         </section>
       `).join("")}
 
