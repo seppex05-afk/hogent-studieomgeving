@@ -1,0 +1,3505 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HOGENT Studie" />
+  <title>OOSD I — HOGENT Interactieve Leeromgeving (26/27)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html[data-theme="dark"] {
+      --background: #0f172a;
+      --content: #0f172a;
+      --card: #1e293b;
+      --sidebar: #162033;
+      --border: #334155;
+      --card-border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #334155;
+      --secondary-foreground: #f1f5f9;
+      --accent: #1e3a5f;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .code-block {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      tab-size: 4;
+    }
+    .code-editor {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      tab-size: 4;
+      resize: vertical;
+      width: 100%;
+    }
+    .code-editor:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .nav-item {
+      transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+    }
+    .nav-item:hover {
+      background: var(--accent);
+    }
+    .nav-item.active {
+      background: var(--accent);
+      border-left: 3px solid var(--primary);
+    }
+    .option-btn {
+      transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--accent);
+    }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--accent);
+    }
+    .option-btn.correct {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 14%, transparent);
+    }
+    .option-btn.wrong {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 14%, transparent);
+    }
+    .badge-mix {
+      background: color-mix(in srgb, var(--warning) 18%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+    }
+    .badge-code {
+      background: color-mix(in srgb, var(--primary) 16%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-ok {
+      background: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 38%, transparent);
+    }
+    .badge-err {
+      background: color-mix(in srgb, var(--error) 16%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 38%, transparent);
+    }
+    .callout-trap {
+      background: color-mix(in srgb, var(--error) 9%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));
+    }
+    .callout-tip {
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+    }
+    .callout-ok {
+      background: color-mix(in srgb, var(--success) 10%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--success) 35%, var(--border));
+    }
+    .uml-box {
+      background: var(--card);
+      border: 1.5px solid var(--foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+    .uml-divider {
+      border-top: 1px solid var(--border);
+    }
+    .progress-fill {
+      background: var(--primary);
+      transition: width 280ms ease;
+    }
+    .sidebar-desktop { width: 280px; }
+    .notes-pane {
+      width: 390px;
+      border-left: 1px solid var(--border);
+      background: var(--card);
+    }
+    .notes-pane.wide { width: 50%; min-width: 420px; }
+    .canvas-paper-blank { background-color: transparent; }
+    .canvas-paper-lines {
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, color-mix(in srgb, var(--border) 75%, transparent) 28px);
+    }
+    .canvas-paper-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 65%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 65%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .draw-canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    @media (max-width: 900px) {
+      .sidebar-desktop { display: none; }
+      .sidebar-desktop.open {
+        display: flex;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(310px, 86vw);
+        z-index: 50;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      }
+    }
+    @media (max-width: 767px) {
+      .notes-pane, .notes-pane.wide {
+        position: fixed;
+        inset: 38% 0 0 0;
+        width: 100%;
+        min-width: 0;
+        z-index: 45;
+        border-left: none;
+        border-top: 2px solid var(--primary);
+        box-shadow: 0 -10px 30px rgba(0,0,0,0.28);
+      }
+      .notes-pane.wide { inset: 8% 0 0 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/40 z-40 hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Zijbalk -->
+    <aside id="sidebar" class="sidebar-desktop shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col">
+      <div class="p-4 border-b border-[var(--border)]">
+        <a href="index.html" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] hover:underline mb-2 no-underline">← Alle vakken</a>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">HOGENT · TI 26/27</div>
+            <h1 class="text-base font-bold text-[var(--foreground)] mt-0.5 leading-snug">OOSD I — Java &amp; OO</h1>
+          </div>
+          <button onclick="toggleSidebar(false)" class="lg:hidden px-2 py-1 text-xs rounded border border-[var(--border)] text-[var(--muted-foreground)]">Sluit</button>
+        </div>
+
+        <div class="mt-3">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1">
+            <span>Totale beheersing</span>
+            <span id="globalScoreText" class="font-semibold text-[var(--foreground)] tabular-nums">0 / 40</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="globalProgressBar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-2 space-y-1" id="sidebarNav" aria-label="Cursusonderdelen"></nav>
+
+      <div class="p-3 border-t border-[var(--border)] space-y-1.5">
+        <button onclick="openView('exam')" id="nav-exam" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>Eindexamen Mix (10 vragen)</span>
+          <span id="examBestBadge" class="text-xs text-[var(--muted-foreground)] tabular-nums">—</span>
+        </button>
+        <button onclick="openView('cheatsheet')" id="nav-cheatsheet" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>HOGENT Examen-Spiekbrief</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Ref</span>
+        </button>
+        <button onclick="confirmReset()" class="w-full text-left px-3 py-1.5 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition-colors">
+          Voortgang wissen
+        </button>
+      </div>
+    </aside>
+
+    <!-- Hoofdinhoud + Split-Screen Notities -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Bovenbalk -->
+      <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] shrink-0">
+            Menu
+          </button>
+          <div class="min-w-0">
+            <div id="headerEyebrow" class="text-xs text-[var(--muted-foreground)] truncate">Deel 1 van 8 · 7 studiepunten (niet-delibereerbaar)</div>
+            <div id="headerTitle" class="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">Java-basis, Datatypes &amp; Scanner</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs" role="group" aria-label="Tekstgrootte">
+            <button onclick="changeFontScale(-0.15)" title="Tekst kleiner maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A−</button>
+            <button id="fontScaleLabel" onclick="resetFontScale()" title="Tekstgrootte terugzetten naar 100%" class="px-1.5 py-1 rounded hover:bg-[var(--accent)] text-[var(--muted-foreground)] tabular-nums">100%</button>
+            <button onclick="changeFontScale(0.15)" title="Tekst groter maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A+</button>
+          </div>
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]" title="Wissel licht/donker thema">Donker</button>
+          <button id="notesToggleBtn" onclick="toggleNotesPane()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] flex items-center gap-1.5" title="Open split-screen notities &amp; Apple Pencil tekencanvas">
+            <span>Notities</span>
+            <span id="notesHasDataDot" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+          </button>
+          <div class="flex items-center gap-2 shrink-0" id="headerModeTabs"></div>
+        </div>
+      </header>
+
+      <div class="flex-1 flex min-w-0 relative">
+        <main id="mainContent" class="flex-1 min-w-0 px-4 sm:px-6 py-6 w-full mx-auto" style="max-width: 960px;"></main>
+
+        <!-- Split-Screen Notities & Apple Pencil Paneel -->
+        <aside id="notesPane" class="notes-pane hidden shrink-0 flex flex-col sticky top-[57px] h-[calc(100vh-57px)] overflow-hidden" aria-label="Notities en tekenen">
+          <div class="px-3 py-2.5 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[var(--foreground)] truncate" id="notesScopeTitle">Notities · Deel 1</div>
+              <div class="text-xs text-[var(--muted-foreground)]" id="notesSaveStatus">Automatisch opgeslagen</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="toggleNotesWidth()" id="notesWidthBtn" title="Wissel tussen smal paneel en 50/50 split-screen" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] hover:bg-[var(--accent)]">50/50</button>
+              <button onclick="toggleNotesPane(false)" title="Notities sluiten" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+            </div>
+          </div>
+
+          <div class="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-0.5">
+              <button onclick="setNotesMode('text')" id="nMode-text" class="px-2.5 py-1 rounded font-semibold">Tekst</button>
+              <button onclick="setNotesMode('draw')" id="nMode-draw" class="px-2.5 py-1 rounded font-semibold">Tekenen</button>
+              <button onclick="setNotesMode('both')" id="nMode-both" class="px-2.5 py-1 rounded font-semibold">Beide</button>
+            </div>
+            <button onclick="exportSubjectNotes()" class="text-xs text-[var(--link)] hover:underline">Exporteer</button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-3 space-y-3 flex flex-col min-h-0">
+            <!-- Tekstnotities -->
+            <div id="notesTextSection" class="flex flex-col flex-1 min-h-[160px]">
+              <textarea id="notesTextarea" oninput="onNotesTextInput(this.value)" placeholder="Typ je eigen samenvatting, ezelsbruggetjes of schrijf met Apple Pencil Scribble voor dit onderdeel..."
+                class="flex-1 w-full min-h-[160px] p-3 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-sm text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] resize-y leading-relaxed"></textarea>
+            </div>
+
+            <!-- Apple Pencil Tekencanvas -->
+            <div id="notesDrawSection" class="flex flex-col space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button onclick="setDrawTool('pen')" id="dTool-pen" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Pen</button>
+                <button onclick="setDrawTool('highlighter')" id="dTool-highlighter" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Markeer</button>
+                <button onclick="setDrawTool('eraser')" id="dTool-eraser" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Gum</button>
+                <button onclick="togglePencilOnly()" id="dPencilOnly" title="Alleen Apple Pencil tekenen (palm rejection voor iPad)" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Alleen Pencil</button>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="setDrawColor('auto')" id="dCol-auto" title="Standaard inkt" class="w-5 h-5 rounded-full border-2 border-[var(--foreground)] bg-[var(--foreground)]"></button>
+                  <button onclick="setDrawColor('#2563eb')" id="dCol-blue" title="Blauw" class="w-5 h-5 rounded-full border-2 border-transparent" style="background:#2563eb"></button>
+                  <button onclick="setDrawColor('#dc2626')" id="dCol-red" title="Rood" class="w-5 h-5 rounded-full border-2 border-transparent" style="background:#dc2626"></button>
+                  <button onclick="setDrawColor('#16a34a')" id="dCol-green" title="Groen" class="w-5 h-5 rounded-full border-2 border-transparent" style="background:#16a34a"></button>
+                  <select id="dSizeSelect" onchange="setDrawSize(Number(this.value))" class="ml-1 px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--foreground)]">
+                    <option value="2">Dun</option>
+                    <option value="3.5" selected>Middel</option>
+                    <option value="6">Dik</option>
+                  </select>
+                  <select id="dPaperSelect" onchange="setPaperStyle(this.value)" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--foreground)]">
+                    <option value="grid" selected>Ruitjes</option>
+                    <option value="lines">Lijntjes</option>
+                    <option value="blank">Blanco</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="undoDraw()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--foreground)]">Undo</button>
+                  <button onclick="clearDraw()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--error)]">Wis</button>
+                  <button onclick="downloadDrawPng()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--foreground)]">PNG</button>
+                </div>
+              </div>
+              <div id="canvasPaperWrap" class="canvas-paper-grid rounded-md border border-[var(--border)] overflow-hidden bg-[var(--background)]">
+                <canvas id="notesCanvas" width="800" height="900" class="draw-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   1. CURSUSDATA — 8 VOLLEDIGE DELEN OOSD I (HOGENT CURRICULUM 26/27)
+      Gebaseerd op officiële HOGENT ECTS-fiche, leerpad H1–H4, en echte
+      examens (Tuincentrum/Plant, Cocktailbar, Fiets, Schaar-Steen-Papier, Lift)
+   ============================================================================ */
+
+const COURSE_PARTS = [
+  /* --------------------------------------------------------------------------
+     DEEL 1
+  -------------------------------------------------------------------------- */
+  {
+    id: 1,
+    shortTitle: "Java-basis & Scanner",
+    title: "Deel 1: Java-basis, Datatypes, Operatoren & Scanner",
+    examWeight: "Basis voor Examen Deel 1 (CUI + Berekeningen)",
+    summary30s: "Java is streng getypeerd: elke variabele heeft een vast type. De twee grootste puntenvreters aan de start zijn gehele deling (7 / 2 = 3, niet 3.5), tekst vergelijken met .equals() in plaats van ==, en de Scanner-newline die blijft hangen na nextInt().",
+    sections: [
+      {
+        heading: "1. Primitieve types vs. Referentietypes (String)",
+        body: "Primitieve types (<code>int</code>, <code>double</code>, <code>boolean</code>, <code>char</code>) bewaren rechtstreeks een waarde en vergelijk je met <code>==</code>. Een <code>String</code> is een <strong>object</strong> (referentietype) en is <em>immutable</em> (onveranderlijk): methodes zoals <code>toUpperCase()</code> maken een nieuwe String aan zonder de oude te wijzigen.",
+        code: `int aantal = 5;                // geheel getal
+double prijs = 18.99;          // kommagetal (altijd punt!)
+char soortCode = 'A';          // 1 teken, enkele aanhalingstekens
+boolean inVoorraad = true;     // true of false
+String naam = "Rufa";          // dubbele aanhalingstekens
+
+// Deling & rest (modulo)
+int a = 7 / 2;                 // 3  (gehele deling!)
+double b = 7 / 2;              // 3.0 (eerst 7/2 = 3, dan pas naar double!)
+double c = 7.0 / 2;            // 3.5 (of (double) 7 / 2)
+int rest = 7 % 2;              // 1  (handig voor even/oneven)
+
+// Strings vergelijken: ALTIJD .equals(), NOOIT ==
+if (naam.equals("Rufa")) { ... }`
+      },
+      {
+        heading: "2. Uitvoer met printf & Invoer met Scanner",
+        body: "Op het HOGENT-examen Deel 1 moet je tabellen uitlijnen met <code>System.out.printf</code>. Gebruik <code>%n</code> voor een newline (nooit <code>\\n</code>), <code>%.2f</code> voor 2 decimalen en <code>%20s</code> / <code>%-20s</code> voor rechts/links uitlijnen op 20 posities.",
+        code: `System.out.printf("%20s%20d%n", "kleiner dan 80cm", 12);
+System.out.printf("Verkoopprijs: EUR %.2f%n", 22.9779); // 22.98
+
+Scanner input = new Scanner(System.in);
+int keuze = input.nextInt();     // leest enkel het getal, laat Enter (\\n) staan!
+input.nextLine();                // RUIMT de overgebleven Enter op!
+String naam = input.nextLine();  // leest nu correct de volledige regel
+char code = input.next().charAt(0); // neemt enkel de eerste letter`
+      }
+    ],
+    traps: [
+      "Gehele deling in BTW-formules: <code>21 / 100</code> is in Java gelijk aan <code>0</code>! Schrijf altijd <code>prijs / 100.0 * 21</code> of <code>prijs * (btw / 100.0)</code>.",
+      "<code>nextLine()</code> meteen na <code>nextInt()</code> of <code>nextDouble()</code> leest een lege String in omdat de Enter-toets nog in de buffer zit.",
+      "<code>String</code> vergelijken met <code>==</code> vergelijkt geheugenadressen, niet de inhoud. Gebruik altijd <code>s1.equals(s2)</code>."
+    ],
+    questions: [
+      {
+        id: "p1q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Wat drukt onderstaande Java-code exact af?",
+        code: `int prijs = 100;
+int btw = 21;
+double resultaat1 = prijs * (btw / 100);
+double resultaat2 = prijs * (btw / 100.0);
+System.out.printf("%.1f | %.1f", resultaat1, resultaat2);`,
+        options: [
+          "21.0 | 21.0",
+          "0.0 | 21.0",
+          "0 | 21.0",
+          "Compileerfout: int kan niet gedeeld worden door 100.0"
+        ],
+        correct: 1,
+        explanation: "<code>btw / 100</code> is een deling van twee <code>int</code>-waarden: <code>21 / 100</code> wordt afgekapt naar <code>0</code>. Pas daarna wordt <code>100 * 0 = 0</code> omgezet naar <code>0.0</code>. Bij <code>btw / 100.0</code> is één operand een <code>double</code>, dus krijg je <code>0.21</code> en <code>21.0</code>."
+      },
+      {
+        id: "p1q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Bestudeer deze code. Wat is de output?",
+        code: `String s1 = new String("java");
+String s2 = "java";
+s1.toUpperCase();
+System.out.println((s1 == s2) + " " + s1.equals(s2) + " " + s1);`,
+        options: [
+          "true true JAVA",
+          "false false JAVA",
+          "false true java",
+          "true true java"
+        ],
+        correct: 2,
+        explanation: "Drie kernregels in één vraag: (1) <code>new String(\"java\")</code> maakt een apart object aan, dus <code>s1 == s2</code> is <code>false</code>. (2) <code>s1.toUpperCase()</code> wijzigt <code>s1</code> NIET omdat Strings <em>immutable</em> zijn (het resultaat werd niet terug opgeslagen). (3) Daarom blijft <code>s1</code> gelijk aan <code>\"java\"</code> en is <code>s1.equals(s2)</code> gelijk aan <code>true</code>."
+      },
+      {
+        id: "p1q3",
+        type: "short",
+        mixLabel: null,
+        prompt: "Op het HOGENT-examen moet je met <code>System.out.printf</code> een tekst rechts uitlijnen op 20 posities, meteen gevolgd door een kommagetal met exact 2 cijfers na de komma en een platform-onafhankelijke nieuwe regel. Geef enkel de format-string (zonder aanhalingstekens).",
+        placeholder: "bv. %...",
+        accepted: ["%20s%.2f%n"],
+        hint: "Rechts uitlijnen van een String op 20 posities is %20s, een double met 2 decimalen is %.2f, en een platform-onafhankelijke newline is %n.",
+        explanation: "<code>%20s</code> reserveert 20 posities rechts-uitgelijnd voor een String, <code>%.2f</code> formatteert een kommagetal op 2 decimalen en <code>%n</code> is de aanbevolen platform-onafhankelijke newline (niet <code>\\n</code>)."
+      },
+      {
+        id: "p1q4",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "In <code>TuincentrumApplicatie</code> vraagt het menu eerst een getal met <code>input.nextInt()</code>. Daarna roept <code>voegPlantToe()</code> meteen <code>String naam = input.nextLine();</code> aan. Wat loopt er mis als je geen extra <code>input.nextLine();</code> ertussen zet?",
+        options: [
+          "Java gooit een InputMismatchException.",
+          "naam wordt automatisch gelijk aan null.",
+          "nextLine() leest meteen de achtergebleven newline (Enter) in, waardoor naam een lege String \"\" wordt.",
+          "De Scanner sluit zichzelf af na nextInt()."
+        ],
+        correct: 2,
+        explanation: "<code>nextInt()</code> leest enkel de cijfers en laat het newline-teken (<code>\\n</code>) achter in de invoerbuffer. De eerstvolgende <code>nextLine()</code> leest tot aan die newline en geeft dus meteen <code>\"\"</code> terug, waardoor de gebruiker geen naam kan intypen."
+      },
+      {
+        id: "p1q5",
+        type: "code",
+        mixLabel: null,
+        prompt: "Implementeer de methode <code>berekenVerkoopprijsMetKorting</code>. Ze berekent eerst de prijs inclusief BTW (<code>prijsInEuro + prijsInEuro * btwPercentage / 100.0</code>). Als <code>isKlantLid</code> gelijk is aan <code>true</code>, krijgt de klant <strong>10% korting</strong> op het bedrag inclusief BTW.",
+        starterCode: `public static double berekenVerkoopprijsMetKorting(double prijsInEuro, int btwPercentage, boolean isKlantLid) {
+    // TODO: bereken prijs met BTW (pas op voor gehele deling!)
+    // TODO: indien lid -> 10% korting op het totaal
+    return 0;
+}`,
+        hints: [
+          "Reken de BTW uit met <code>prijsInEuro * (btwPercentage / 100.0)</code> zodat Java niet geheel deelt.",
+          "10% korting betekent dat de klant 90% betaalt: <code>totaal = totaal * 0.9;</code>."
+        ],
+        solution: `public static double berekenVerkoopprijsMetKorting(double prijsInEuro, int btwPercentage, boolean isKlantLid) {
+    double totaal = prijsInEuro + (prijsInEuro * btwPercentage / 100.0);
+    if (isKlantLid) {
+        totaal = totaal * 0.9;
+    }
+    return totaal;
+}`,
+        explanation: "Door te delen door <code>100.0</code> (of <code>prijsInEuro / 100 * btwPercentage</code>) vermijd je gehele deling. Met <code>if (isKlantLid)</code> vermenigvuldig je het totaal met <code>0.9</code> (10% korting).",
+        graderId: "p1_verkoopprijs"
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 2
+  -------------------------------------------------------------------------- */
+  {
+    id: 2,
+    shortTitle: "Selectie & Iteratie",
+    title: "Deel 2: Controlestructuren (Selectie, Iteratie & Validatielussen)",
+    examWeight: "Examen Deel 1 (Menu's, tellingen) & Deel 2 (Domeinregels)",
+    summary30s: "Kies bewust de juiste lus: for als het aantal herhalingen vaststaat, while als iets 0 keer mag gebeuren, en do-while voor invoervalidatie/menu's die minstens 1 keer getoond moeten worden. Ken ook short-circuit evaluatie bij && en || — die voorkomt crashes op null.",
+    sections: [
+      {
+        heading: "1. Selectie, Logische Operatoren & Short-Circuit",
+        body: "Java evalueert <code>&&</code> (EN) en <code>||</code> (OF) van links naar rechts en stopt zodra het resultaat vaststaat (<strong>short-circuit</strong>). Daarom moet een <code>null</code>-check ALTIJD links staan!",
+        code: `// GOED: als naam null is, wordt naam.isBlank() NOOIT uitgevoerd!
+if (naam == null || naam.isBlank()) {
+    throw new IllegalArgumentException("Ongeldige naam");
+}
+
+// Moderne switch-expressie (Java 14+, standaard op HOGENT)
+switch (keuze) {
+    case 1 -> toonAlles();
+    case 2 -> voegToe();
+    case 3 -> System.out.println("Tot ziens!");
+    default -> System.out.println("Ongeldige keuze");
+}`
+      },
+      {
+        heading: "2. Lussen & de HOGENT Menu-validatielus",
+        body: "Op bijna elk examen Deel 1 moet je een <code>maakMenuKeuze()</code> schrijven die herhaalt zolang het ingevoerde getal buiten <code>[1, aantalKeuzes]</code> valt. Let op de grensconditie: ongeldig is <code>keuze < 1 || keuze > max</code> (OF, nooit EN!).",
+        code: `// Validatielus: minstens 1 keer uitvoeren -> do-while!
+int keuze;
+do {
+    System.out.print("Jouw keuze (1-" + keuzes.length + "): ");
+    keuze = input.nextInt();
+} while (keuze < 1 || keuze > keuzes.length);
+
+// Grensintervallen: "tot en met 80" vs "tussen 80 en 100 (inbegrepen)"
+if (hoogte <= 80) {
+    cat1++;
+} else if (hoogte <= 100) { // hier weet je al dat hoogte > 80 is!
+    cat2++;
+} else {
+    cat3++;
+}`
+      }
+    ],
+    traps: [
+      "<code>keuze < 1 && keuze > 6</code> is ALTIJD <code>false</code> (een getal kan niet tegelijk kleiner dan 1 én groter dan 6 zijn). De lus stopt dan meteen bij foute invoer!",
+      "Off-by-one fout op grenzen: op het examen Tuincentrum stond 'tot en met 80 cm' (<code><= 80</code>), maar veel studenten schreven <code>< 80</code>.",
+      "Een puntkomma achter een <code>if (...);</code> of <code>for (...);</code> maakt de body leeg — een subtiele bug bij code-lezen op het examen."
+    ],
+    questions: [
+      {
+        id: "p2q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Wat gebeurt er wanneer onderstaande code wordt uitgevoerd met <code>String naam = null;</code>?",
+        code: `if (naam.isBlank() || naam == null) {
+    System.out.println("Fout");
+}`,
+        options: [
+          "Er wordt \"Fout\" afgedrukt.",
+          "Er wordt niets afgedrukt omdat de voorwaarde false is.",
+          "Er wordt een NullPointerException gegooid vóór naam == null ooit gecontroleerd wordt.",
+          "Compileerfout: naam == null moet altijd eerst staan."
+        ],
+        correct: 2,
+        explanation: "Java evalueert <code>||</code> van links naar rechts. Omdat <code>naam.isBlank()</code> links staat en <code>naam</code> gelijk is aan <code>null</code>, crasht het programma meteen met een <code>NullPointerException</code>. Zet <code>naam == null</code> dus ALTIJD links!"
+      },
+      {
+        id: "p2q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "In <code>maakMenuKeuze()</code> mag de gebruiker kiezen tussen 1 en 6. Welke <code>while</code>-voorwaarde herhaalt de vraag bij elke ongeldige invoer?",
+        options: [
+          "while (keuze >= 1 && keuze <= 6);",
+          "while (keuze < 1 && keuze > 6);",
+          "while (keuze < 1 || keuze > 6);",
+          "while (keuze <= 1 || keuze >= 6);"
+        ],
+        correct: 2,
+        explanation: "We willen herhalen zolang de keuze <strong>ongeldig</strong> is: ofwel strikt kleiner dan 1, OFWEL strikt groter dan 6 (<code>keuze < 1 || keuze > 6</code>). De optie met <code><= 1 || >= 6</code> zou 1 en 6 zelf ook afkeuren."
+      },
+      {
+        id: "p2q3",
+        type: "short",
+        mixLabel: null,
+        prompt: "Hoeveel sterretjes (<code>*</code>) drukt onderstaande geneste lus in totaal af? Geef enkel het getal.",
+        code: `for (int i = 1; i <= 4; i++) {
+    for (int j = i; j <= 4; j++) {
+        System.out.print("*");
+    }
+}`,
+        placeholder: "Getal",
+        accepted: ["10"],
+        hint: "Tel per waarde van i hoeveel iteraties j doet: i=1 (j=1..4 -> 4), i=2 (j=2..4 -> 3), ...",
+        explanation: "Voor <code>i=1</code>: 4 keer, <code>i=2</code>: 3 keer, <code>i=3</code>: 2 keer, <code>i=4</code>: 1 keer. Samen 4 + 3 + 2 + 1 = <strong>10</strong> sterretjes."
+      },
+      {
+        id: "p2q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 1 + 2",
+        prompt: "Wat is de exacte waarde van <code>som</code> na afloop van deze lus?",
+        code: `int som = 0;
+for (int i = 1; i <= 5; i++) {
+    switch (i % 3) {
+        case 0 -> som += i * 2;
+        case 1 -> som += i / 2;
+        default -> som += 1;
+    }
+}`,
+        options: [
+          "7",
+          "9",
+          "10",
+          "11"
+        ],
+        correct: 2,
+        explanation: "Loop stap voor stap mee: <code>i=1</code> (1%3=1): <code>1/2 = 0</code> (som=0). <code>i=2</code> (2%3=2, default): +1 (som=1). <code>i=3</code> (3%3=0): <code>3*2 = 6</code> (som=7). <code>i=4</code> (4%3=1): <code>4/2 = 2</code> (som=9). <code>i=5</code> (5%3=2, default): +1 (som=<strong>10</strong>)."
+      },
+      {
+        id: "p2q5",
+        type: "code",
+        mixLabel: "Mix · Deel 1 + 2",
+        prompt: "Uit het echte HOGENT-examen <em>Schaar-Steen-Papier</em> (domeinregel <code>DR_AANTAL_SPELLETJES</code>): het aantal spelletjes moet <strong>minimaal 1</strong>, <strong>maximaal 25</strong> én een <strong>oneven getal</strong> zijn. Implementeer <code>isGeldigAantalSpelletjes(int aantal)</code>.",
+        starterCode: `public static boolean isGeldigAantalSpelletjes(int aantal) {
+    // TODO: geef true terug als aantal in [1, 25] ligt EN oneven is
+    return false;
+}`,
+        hints: [
+          "Controleer het interval met <code>aantal >= 1 && aantal <= 25</code>.",
+          "Een getal is oneven als <code>aantal % 2 != 0</code> (of <code>aantal % 2 == 1</code> voor positieve getallen)."
+        ],
+        solution: `public static boolean isGeldigAantalSpelletjes(int aantal) {
+    return aantal >= 1 && aantal <= 25 && aantal % 2 != 0;
+}`,
+        explanation: "Je combineert de ondergrens (<code>>= 1</code>), bovengrens (<code><= 25</code>) en oneven-check (<code>aantal % 2 != 0</code>) met <code>&&</code>. Merk op: bij negatieve oneven getallen geeft <code>% 2</code> in Java <code>-1</code>, dus <code>!= 0</code> is altijd veiliger dan <code>== 1</code>." ,
+        graderId: "p2_spelletjes"
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 3
+  -------------------------------------------------------------------------- */
+  {
+    id: 3,
+    shortTitle: "Klassen, Inkapseling & Static",
+    title: "Deel 3: Klassen, Objecten, Inkapseling, Validatie & Static",
+    examWeight: "Kern van Examen Deel 1 (Domeinklassen zoals Plant & Cocktail)",
+    summary30s: "Inkapseling (encapsulation) beschermt een object tegen ongeldige toestanden: alle attributen zijn private, constante grenzen zijn static final, en elke ongeldige waarde werpt een IllegalArgumentException. Gebruik private final + controleer...() voor attributen die na creatie nooit meer wijzigen, en this(...) voor constructor overloading.",
+    sections: [
+      {
+        heading: "1. Het officiële HOGENT-sjabloon voor een Domeinklasse",
+        body: "Kijk goed naar de 4 details waarop HOGENT punten geeft (en aftrekt!) in examenklassen zoals <code>Plant</code> en <code>Cocktail</code>:",
+        code: `public class Plant {
+    private final String naam;                 // (1) Niet meer wijzigbaar -> final, GEEN setter!
+    private char soortCode;
+    private int hoogteInCm;
+    private static final int MIN_HOOGTE = 0;   // (2) Constanten in HOOFDLETTERS
+    private static final int MAX_HOOGTE = 400;
+
+    // (3) Constructor overloading: korte roept lange aan via this(...) als 1e regel!
+    public Plant(String naam, char soortCode) {
+        this(naam, soortCode, 100);
+    }
+
+    public Plant(String naam, char soortCode, int hoogteInCm) {
+        controleerNaam(naam);                  // (4) Validatie voor final attribuut
+        this.naam = naam;
+        setSoortCode(soortCode);               // Validatie via private / public final setter
+        setHoogteInCm(hoogteInCm);
+    }
+
+    private void controleerNaam(String naam) {
+        if (naam == null || naam.isBlank())
+            throw new IllegalArgumentException("Naam mag niet leeg zijn!");
+    }
+
+    public final void setHoogteInCm(int hoogteInCm) { // final als setter public is!
+        if (hoogteInCm <= MIN_HOOGTE || hoogteInCm > MAX_HOOGTE)
+            throw new IllegalArgumentException("Hoogte moet in ]0, 400] liggen!");
+        this.hoogteInCm = hoogteInCm;
+    }
+}`
+      },
+      {
+        heading: "2. static vs. instantie (object)",
+        body: "Een <code>static</code> attribuut of methode hoort bij de <strong>klasse</strong> (er bestaat maar 1 exemplaar voor alle objecten samen, bv. <code>aantalDrankenGemaakt</code> of <code>Math.sqrt()</code>). Een <code>static</code> methode heeft géén <code>this</code> en kan dus niet rechtstreeks aan instantie-attributen.",
+        code: `private static int aantalDrankenGemaakt = 0; // gedeeld door alle Cocktails
+
+public Cocktail(String naam, double verkoopprijs) {
+    setNaam(naam);              // valideer EERST!
+    setVerkoopprijs(verkoopprijs);
+    aantalDrankenGemaakt++;     // verhoog pas als validatie slaagt!
+}
+
+public static int getAantalDrankenGemaakt() {
+    return aantalDrankenGemaakt; // oproep via Cocktail.getAantalDrankenGemaakt()
+}`
+      }
+    ],
+    traps: [
+      "<code>this(...)</code> in een constructor MOET de aller-eerste uitvoerbare regel zijn, anders compileert Java niet.",
+      "Als een attribuut na constructie niet meer mag wijzigen: maak het <code>private final</code>, schrijf GEEN setter, maar valideer in een aparte <code>private void controleer...()</code> methode.",
+      "Verhoog een <code>static</code> teller pas NA alle validaties in de constructor, anders tel je mislukte objecten mee!"
+    ],
+    questions: [
+      {
+        id: "p3q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "In de examenopgave van <code>Plant</code> staat: <em>\"De naam kan achteraf niet meer gewijzigd worden. De naam mag niet leeg zijn en ook niet uitsluitend uit blanco's bestaan.\"</em> Wat is de correcte HOGENT-implementatie?",
+        options: [
+          "private String naam; met een public setter setNaam() die enkel toewijst als naam == null.",
+          "private final String naam; zonder setter, met een private methode controleerNaam(naam) opgeroepen in de constructor vóór this.naam = naam;",
+          "public final String naam; zodat getters niet nodig zijn.",
+          "private static String naam; met validatie in de getter."
+        ],
+        correct: 1,
+        explanation: "Een attribuut dat niet meer mag wijzigen wordt <code>private final</code> gedeclareerd zonder setter. Omdat een setter geen <code>final</code> veld kan aanpassen, valideer je in een <code>private void controleerNaam(String naam)</code> vóór <code>this.naam = naam;</code>."
+      },
+      {
+        id: "p3q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Waarom geeft deze constructor in <code>Plant</code> een <strong>compileerfout</strong>?",
+        code: `public Plant(String naam, char soortCode) {
+    int standaardHoogte = 100;
+    this(naam, soortCode, standaardHoogte);
+}`,
+        options: [
+          "Een constructor mag geen lokale variabelen bevatten.",
+          "De oproep this(...) moet altijd het allereerste statement in een constructor zijn.",
+          "Je mag geen constructor aanroepen met meer parameters dan de huidige constructor.",
+          "this(...) werkt alleen bij overerving."
+        ],
+        correct: 1,
+        explanation: "In Java moet <code>this(...)</code> (net als <code>super(...)</code>) strikt de <strong>eerste regel</strong> van de constructor zijn. Oplossing: <code>this(naam, soortCode, 100);</code> (liefst met een constante <code>STANDAARD_HOOGTE</code>)."
+      },
+      {
+        id: "p3q3",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Waarom weigert de Java-compiler onderstaande methode in de klasse <code>Cocktail</code>?",
+        code: `public class Cocktail {
+    private double verkoopprijs;
+    public static double geefPrijsMetBtw() {
+        return verkoopprijs * 1.21;
+    }
+}`,
+        options: [
+          "Een static methode mag geen double retourneren.",
+          "Een static methode hoort bij de klasse en heeft geen toegang tot het instantie-attribuut verkoopprijs.",
+          "verkoopprijs moet eerst geconverteerd worden naar int.",
+          "In een static methode moet je this.verkoopprijs schrijven."
+        ],
+        correct: 1,
+        explanation: "<code>verkoopprijs</code> hoort bij een specifiek <code>Cocktail</code>-object (instantie). Een <code>static</code> methode wordt op de klasse opgeroepen (<code>Cocktail.geefPrijsMetBtw()</code>) zonder dat er een object (<code>this</code>) bestaat."
+      },
+      {
+        id: "p3q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 1 + 2 + 3",
+        prompt: "In <code>Cocktail</code> valideert de constructor eerst <code>naam</code> (niet null/blank) en <code>verkoopprijs</code> (>= 2.50), en voert pas DAARNA <code>aantalDrankenGemaakt++</code> uit. Wat drukt onderstaande code af?",
+        code: `try { new Cocktail("Mojito", 8.50); } catch (IllegalArgumentException e) {}
+try { new Cocktail("   ", 6.00); } catch (IllegalArgumentException e) {}
+try { new Cocktail("Cola", 2.50); } catch (IllegalArgumentException e) {}
+try { new Cocktail("Water", 2.49); } catch (IllegalArgumentException e) {}
+System.out.println(Cocktail.getAantalDrankenGemaakt());`,
+        options: [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        correct: 1,
+        explanation: "<code>Mojito</code> (8.50) slaagt → teller = 1. <code>\"   \"</code> is blank → exception vóór ophoging! <code>Cola</code> (2.50, exact op de grens >= 2.50) slaagt → teller = 2. <code>Water</code> (2.49 < 2.50) → exception! Resultaat: <strong>2</strong>."
+      },
+      {
+        id: "p3q5",
+        type: "code",
+        mixLabel: "Mix · Deel 1 + 2 + 3",
+        prompt: "Bouw de domeinklasse <code>Plant</code> volgens het HOGENT-examen: <code>naam</code> (<code>private final</code>, niet null/blank), <code>soortCode</code> (enkel <code>'A'</code>, <code>'B'</code> of <code>'C'</code>), <code>hoogteInCm</code> (strikt <code>> 0</code> en <code><= 400</code>). Voorzie 2 constructors: <code>Plant(String naam, char soortCode, int hoogteInCm)</code> en <code>Plant(String naam, char soortCode)</code> (roept <code>this(naam, soortCode, 100)</code> aan!), plus de 3 getters.",
+        starterCode: `public class Plant {
+    private final String naam;
+    private char soortCode;
+    private int hoogteInCm;
+    private static final int MIN_HOOGTE = 0;
+    private static final int MAX_HOOGTE = 400;
+
+    public Plant(String naam, char soortCode) {
+        // TODO: constructor chaining met standaard hoogte 100
+    }
+
+    public Plant(String naam, char soortCode, int hoogteInCm) {
+        // TODO: valideer naam, stel attributen in via setters/controle
+        this.naam = naam;
+    }
+
+    public String getNaam() { return naam; }
+    public char getSoortCode() { return soortCode; }
+    public int getHoogteInCm() { return hoogteInCm; }
+}`,
+        hints: [
+          "Gebruik <code>this(naam, soortCode, 100);</code> als eerste regel in de constructor met 2 parameters.",
+          "Gooi een <code>IllegalArgumentException</code> als <code>naam == null || naam.isBlank()</code>, als <code>soortCode != 'A' && soortCode != 'B' && soortCode != 'C'</code>, of als <code>hoogteInCm <= MIN_HOOGTE || hoogteInCm > MAX_HOOGTE</code>."
+        ],
+        solution: `public class Plant {
+    private final String naam;
+    private char soortCode;
+    private int hoogteInCm;
+    private static final int MIN_HOOGTE = 0;
+    private static final int MAX_HOOGTE = 400;
+
+    public Plant(String naam, char soortCode) {
+        this(naam, soortCode, 100);
+    }
+
+    public Plant(String naam, char soortCode, int hoogteInCm) {
+        controleerNaam(naam);
+        this.naam = naam;
+        setSoortCode(soortCode);
+        setHoogteInCm(hoogteInCm);
+    }
+
+    private void controleerNaam(String naam) {
+        if (naam == null || naam.isBlank()) {
+            throw new IllegalArgumentException("Naam mag niet leeg zijn");
+        }
+    }
+
+    private void setSoortCode(char soortCode) {
+        if (soortCode != 'A' && soortCode != 'B' && soortCode != 'C') {
+            throw new IllegalArgumentException("SoortCode moet A, B of C zijn");
+        }
+        this.soortCode = soortCode;
+    }
+
+    private void setHoogteInCm(int hoogteInCm) {
+        if (hoogteInCm <= MIN_HOOGTE || hoogteInCm > MAX_HOOGTE) {
+            throw new IllegalArgumentException("Hoogte moet tussen 1 en 400 liggen");
+        }
+        this.hoogteInCm = hoogteInCm;
+    }
+
+    public String getNaam() { return naam; }
+    public char getSoortCode() { return soortCode; }
+    public int getHoogteInCm() { return hoogteInCm; }
+}`,
+        explanation: "Deze implementatie volgt exact de HOGENT-verbetersleutel van <code>Plant</code>: <code>final</code> naam met <code>controleerNaam</code>, <code>this(...)</code> constructor chaining, strikte grensvalidatie met constanten en <code>IllegalArgumentException</code> bij elke fout.",
+        graderId: "p3_plant"
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 4
+  -------------------------------------------------------------------------- */
+  {
+    id: 4,
+    shortTitle: "Arrays, ArrayList & Referenties",
+    title: "Deel 4: Arrays, ArrayList, Enhanced For & Objectreferenties",
+    examWeight: "Examen Deel 1 (Repository-methodes: filteren, tellen, dubbels)",
+    summary30s: "Arrays hebben een vaste lengte (.length), terwijl List/ArrayList dynamisch groeien (.size(), .add(), .get()). Voor collecties van primitieve types gebruik je wrapper classes (List<Integer>). Let scherp op objectreferenties: bij het updaten van een bestaand object in een lijst moet je het object IN de lijst wijzigen, niet het nieuwe parameter-object!",
+    sections: [
+      {
+        heading: "1. Array vs. List<T> / ArrayList<T>",
+        body: "Declareer lijsten op HOGENT altijd op het interfacetype <code>List&lt;Plant&gt;</code> en instantieer met <code>new ArrayList&lt;&gt;()</code>. Gebruik de <strong>enhanced for-lus</strong> wanneer je geen index nodig hebt.",
+        code: `// Array: vaste lengte (bv. 3 hoogtecategorieën of DTO-array)
+int[] overzicht = new int[3];         // standaard gevuld met 0
+int lengte = overzicht.length;        // eigenschap, GEEN haakjes!
+
+// ArrayList: groeit dynamisch (enkel objecttypes -> wrapper Integer!)
+List<Plant> planten = new ArrayList<>();
+planten.add(nieuwePlant);
+int aantal = planten.size();          // methode, WEL haakjes!
+Plant eerste = planten.get(0);
+
+// Enhanced for-lus: ideaal om te filteren of sommen te berekenen
+List<Plant> opVoorraad = new ArrayList<>();
+for (Plant p : planten) {
+    if (p.getAantalInVoorraad() > 0) {
+        opVoorraad.add(p);
+    }
+}`
+      },
+      {
+        heading: "2. De klassieke HOGENT Repository-patronen",
+        body: "Op het examen komen 3 patronen bijna altijd terug in een Repository (<code>Tuincentrum</code>, <code>CocktailRepository</code>): (a) <strong>dubbels detecteren & bijwerken</strong>, (b) <strong>filteren naar een nieuwe lijst</strong>, (c) <strong>tellen per categorie in een <code>int[]</code></strong>.",
+        code: `// Dubbel detecteren & voorraad bijwerken (pas op: wijzig p, NIET plant!)
+public void voegPlantToe(Plant plant) {
+    for (Plant p : planten) {
+        if (p.getNaam().equals(plant.getNaam())) {
+            p.setAantalInVoorraad(p.getAantalInVoorraad() + plant.getAantalInVoorraad());
+            return; // direct klaar!
+        }
+    }
+    planten.add(plant); // enkel toevoegen als hij nog niet bestond
+}`
+      }
+    ],
+    traps: [
+      "Echte bug uit studentenoplossingen van <code>Tuincentrum</code>: <code>plant.setAantalInVoorraad(...)</code> wijzigt het nieuwe object dat NIET in de lijst zit, in plaats van <code>p</code> (het object dat wél in <code>planten</code> zit)!",
+      "Index-check bij <code>List.get(index)</code>: geldig is <code>0 <= index < list.size()</code>, dus ongeldig is <code>index < 0 || index >= list.size()</code> (niet <code>list.size() > index</code>!).",
+      "Je mag nooit <code>list.remove(...)</code> aanroepen op een lijst terwijl je er met een enhanced <code>for</code>-lus doorheen loopt (geeft <code>ConcurrentModificationException</code>)."
+    ],
+    questions: [
+      {
+        id: "p4q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke declaratie en initialisatie van een dynamische lijst met gehele getallen is <strong>geldig</strong> in Java?",
+        options: [
+          "List<int> scores = new ArrayList<>();",
+          "ArrayList<int> scores = new ArrayList<int>();",
+          "List<Integer> scores = new ArrayList<>();",
+          "List<Integer> scores = new List<>();"
+        ],
+        correct: 2,
+        explanation: "Generics in Java aanvaarden geen primitieve types (<code>int</code>), dus je moet de wrapper class <code>Integer</code> gebruiken. <code>new List&lt;&gt;()</code> kan niet omdat <code>List</code> een interface is."
+      },
+      {
+        id: "p4q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Spot de bug uit een echte studentenoplossing van <code>Tuincentrum.voegPlantToe(Plant plant)</code>! De plant \"Rufa\" zit al in de lijst met voorraad 10. We roepen <code>voegPlantToe(new Plant(\"Rufa\", 'A', 60, 18.99, 20))</code> aan. Wat is de voorraad van \"Rufa\" in de lijst na deze methode?",
+        code: `public void voegPlantToe(Plant plant) {
+    boolean bestaat = false;
+    for (Plant p : planten) {
+        if (p.getNaam().equals(plant.getNaam())) {
+            int oud = p.getAantalInVoorraad();
+            plant.setAantalInVoorraad(oud + plant.getAantalInVoorraad());
+            bestaat = true;
+            break;
+        }
+    }
+    if (!bestaat) planten.add(plant);
+}`,
+        options: [
+          "30 — de code werkt perfect.",
+          "20 — de oude voorraad wordt overschreven.",
+          "10 — de voorraad in de lijst verandert helemaal niet!",
+          "Er wordt een tweede \"Rufa\" met voorraad 30 toegevoegd."
+        ],
+        correct: 2,
+        explanation: "Kijk scherp naar regel 6: er staat <code>plant.setAantalInVoorraad(...)</code> in plaats van <code>p.setAantalInVoorraad(...)</code>! Het nieuwe object <code>plant</code> wordt aangepast maar daarna weggegooid omdat <code>bestaat == true</code>. De bestaande plant <code>p</code> in de lijst blijft op <strong>10</strong> staan!"
+      },
+      {
+        id: "p4q3",
+        type: "short",
+        mixLabel: null,
+        prompt: "Welke exacte Java Runtime Exception wordt gegooid als je <code>namen[5]</code> opvraagt op een array <code>String[] namen = new String[5];</code>?",
+        placeholder: "Exacte klassennaam van de exception",
+        accepted: ["ArrayIndexOutOfBoundsException"],
+        hint: "Begint met ArrayIndex... en eindigt op Exception.",
+        explanation: "Een array van lengte 5 heeft indexen <code>0</code> t.e.m. <code>4</code> (<code>length - 1</code>). Index <code>5</code> valt erbuiten en werpt <code>ArrayIndexOutOfBoundsException</code>."
+      },
+      {
+        id: "p4q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 2 + 3 + 4",
+        prompt: "In <code>CocktailRepository</code> (echt HOGENT-voorbeeld!) schreef een student onderstaande methode. De lijst <code>cocktails</code> bevat 3 elementen (index 0, 1, 2). Wat gebeurt er bij <code>geefCocktail(1)</code>?",
+        code: `public Cocktail geefCocktail(int index) {
+    if (cocktails.isEmpty() || cocktails.size() > index || index < 0)
+        throw new IllegalArgumentException("Ongeldige index");
+    return cocktails.get(index);
+}`,
+        options: [
+          "De tweede cocktail (index 1) wordt correct teruggegeven.",
+          "Er wordt een IndexOutOfBoundsException gegooid.",
+          "Er wordt ten onrechte een IllegalArgumentException gegooid omdat 3 > 1 gelijk is aan true.",
+          "Er wordt null teruggegeven."
+        ],
+        correct: 2,
+        explanation: "De vergelijking staat omgekeerd! <code>cocktails.size() > index</code> betekent <code>3 > 1</code> → <code>true</code>, dus zelfs geldige indexen gooien een exception! Het moet <code>index >= cocktails.size()</code> (of <code>cocktails.size() <= index</code>) zijn."
+      },
+      {
+        id: "p4q5",
+        type: "code",
+        mixLabel: "Mix · Deel 2 + 3 + 4",
+        prompt: "Gebaseerd op <code>Tuincentrum.maakOverzichtPlantenPerHoogte()</code> (Examen Deel 1): implementeer <code>maakOverzichtPerHoogte(int[] hoogtes)</code>. Geef een <code>int[3]</code> terug waarbij: <code>[0]</code> = aantal planten <strong>tot en met 80 cm</strong>, <code>[1]</code> = <strong>groter dan 80 cm en tot en met 100 cm</strong>, <code>[2]</code> = <strong>groter dan 100 cm</strong>.",
+        starterCode: `public static int[] maakOverzichtPerHoogte(int[] hoogtes) {
+    int[] overzicht = new int[3];
+    // TODO: overloop hoogtes en tel per categorie (let op <= 80 en <= 100!)
+    return overzicht;
+}`,
+        hints: [
+          "Gebruik een enhanced for-lus: <code>for (int h : hoogtes) { ... }</code>.",
+          "Let op de exacte grenzen: <code>if (h <= 80) overzicht[0]++; else if (h <= 100) overzicht[1]++; else overzicht[2]++;</code>."
+        ],
+        solution: `public static int[] maakOverzichtPerHoogte(int[] hoogtes) {
+    int[] overzicht = new int[3];
+    for (int h : hoogtes) {
+        if (h <= 80) {
+            overzicht[0]++;
+        } else if (h <= 100) {
+            overzicht[1]++;
+        } else {
+            overzicht[2]++;
+        }
+    }
+    return overzicht;
+}`,
+        explanation: "Omdat <code>else if (h <= 100)</code> enkel bereikt wordt wanneer <code>h <= 80</code> vals is, vangt deze tak exact het interval <code>]80, 100]</code> op. 80 hoort dus bij <code>[0]</code> en 100 bij <code>[1]</code>.",
+        graderId: "p4_overzicht"
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 5
+  -------------------------------------------------------------------------- */
+  {
+    id: 5,
+    shortTitle: "Overerving & Polymorfisme",
+    title: "Deel 5: Overerving, Abstracte Klassen & Polymorfisme",
+    examWeight: "Examen Deel 2 — Vraag 1 (10/35 punten: code aanvullen!)",
+    summary30s: "Met extends erft een subklasse attributen en methodes van één superklasse (is-een relatie). De subklasse-constructor roept altijd eerst super(...) aan. Met @Override herdefinieer je gedrag, en dankzij polymorfisme kiest Java tijdens uitvoering (dynamische binding) automatisch de juiste methode van het werkelijke objecttype.",
+    sections: [
+      {
+        heading: "1. extends, super(...) & @Override",
+        body: "Een klasse kan in Java maar van <strong>één</strong> superklasse overerven (<code>extends</code>). <code>private</code> attributen van de superklasse worden wél geërfd maar zijn enkel via getters/setters of <code>super(...)</code> bereikbaar (tenzij <code>protected</code>). Met <code>super.methode()</code> hergebruik je de berekening van de superklasse.",
+        code: `public abstract class Fiets {                // abstract: geen new Fiets() mogelijk!
+    private double snelheid;
+    public Fiets(double snelheid) { this.snelheid = snelheid; }
+    public double getSnelheid() { return snelheid; }
+    public double berekenMaxAfstand(int uren) { return snelheid * uren; }
+}
+
+public class ElektrischeFiets extends Fiets {
+    private double batterijBereik;
+
+    public ElektrischeFiets(double snelheid, double batterijBereik) {
+        super(snelheid);                     // VERPLICHT 1e regel!
+        this.batterijBereik = batterijBereik;
+    }
+
+    @Override                                // controleert juiste signatuur!
+    public double berekenMaxAfstand(int uren) {
+        double potentieel = super.berekenMaxAfstand(uren); // hergebruik super!
+        return Math.min(potentieel, batterijBereik);
+    }
+}`
+      },
+      {
+        heading: "2. Polymorfisme & instanceof",
+        body: "Je kan een <code>ElektrischeFiets</code> opslaan in een variabele of <code>List&lt;Fiets&gt;</code> van het superklassetype. Bij <code>f.berekenMaxAfstand(2)</code> beslist Java <strong>at runtime</strong> welke versie draait (dynamische binding). Wil je subklassen tellen of subklasse-specifieke methodes aanroepen, gebruik dan <code>instanceof</code>.",
+        code: `int aantalElektrisch = 0;
+for (Fiets f : fietsen) {
+    if (f instanceof ElektrischeFiets) {     // check runtime type!
+        aantalElektrisch++;
+    }
+}
+// Pattern matching (Java 16+):
+if (f instanceof ElektrischeFiets ef) {
+    System.out.println(ef.getBatterijBereik());
+}`
+      }
+    ],
+    traps: [
+      "Als de superklasse enkel een constructor mét parameters heeft (geen default constructor), MOET de subklasse expliciet <code>super(...)</code> aanroepen als eerste regel — anders compileerfout!",
+      "Compile-time type vs. runtime type: op een variabele <code>Fiets f = new ElektrischeFiets(25, 60);</code> kan je enkel methodes aanroepen die in <code>Fiets</code> gedeclareerd staan (tenzij je cast na <code>instanceof</code>).",
+      "Op Examen Deel 2 Vraag 1 vragen ze vaak expliciet: <em>\"bereken zo efficiënt mogelijk\"</em> → gebruik <code>super.methode(...)</code> in plaats van de formule te kopiëren, en vergeet <code>@Override</code> niet!"
+    ],
+    questions: [
+      {
+        id: "p5q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "De superklasse <code>Fiets</code> heeft enkel de constructor <code>public Fiets(double snelheid)</code>. Een student schrijft onderstaande subklasse. Wat gebeurt er bij compilatie?",
+        code: `public class ElektrischeFiets extends Fiets {
+    private double bereik;
+    public ElektrischeFiets(double snelheid, double bereik) {
+        this.bereik = bereik;
+    }
+}`,
+        options: [
+          "Compileert zonder fout; snelheid wordt automatisch 0.0.",
+          "Compileerfout: Java voegt impliciet super() zonder argumenten toe, maar Fiets heeft geen parameterloze constructor.",
+          "Runtime NullPointerException bij het aanmaken van ElektrischeFiets.",
+          "Compileerfout omdat bereik niet protected is."
+        ],
+        correct: 1,
+        explanation: "Wanneer je geen <code>super(...)</code> schrijft, plaatst Java automatisch <code>super();</code> op de eerste regel. Omdat <code>Fiets</code> een eigen constructor mét parameter heeft, bestaat de default constructor niet meer → compileerfout!"
+      },
+      {
+        id: "p5q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke uitspraak over een <code>abstract class</code> in Java is <strong>WAAR</strong>?",
+        options: [
+          "Een abstracte klasse mag geen constructors hebben.",
+          "Alle methodes in een abstracte klasse moeten abstract zijn.",
+          "Een abstracte klasse mag gewone (concrete) methodes én constructors hebben, maar kan niet rechtstreeks met new geïnstantieerd worden.",
+          "Een subklasse kan meerdere abstracte klassen tegelijk extenden."
+        ],
+        correct: 2,
+        explanation: "Een abstracte klasse heeft vaak wél een constructor (die door subklassen via <code>super(...)</code> wordt aangeroepen) en concrete methodes. Enkel rechtstreeks <code>new AbstracteKlasse()</code> is verboden."
+      },
+      {
+        id: "p5q3",
+        type: "short",
+        mixLabel: null,
+        prompt: "Welke Java-annotatie (inclusief het @-teken) moet je volgens HOGENT plaatsen boven een methode in een subklasse die een methode van de superklasse herdefinieert?",
+        placeholder: "@...",
+        accepted: ["@Override"],
+        hint: "Begint met @O...",
+        explanation: "<code>@Override</code> dwingt de compiler af om te controleren of je de exacte methodesignatuur van de superklasse overschrijft (voorkomt tikfouten die stilzwijgend een nieuwe methode zouden maken)."
+      },
+      {
+        id: "p5q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 3 + 4 + 5",
+        prompt: "Gegeven <code>Fiets.berekenMaxAfstand(int uren)</code> geeft <code>snelheid * uren</code> terug, en <code>ElektrischeFiets</code> overschrijft deze methode door te plafonneren op <code>bereik</code>. Wat drukt onderstaande code af?",
+        code: `List<Fiets> vloot = new ArrayList<>();
+vloot.add(new Fiets(20));
+vloot.add(new ElektrischeFiets(25, 60));
+double totaal = 0;
+for (Fiets f : vloot) {
+    totaal += f.berekenMaxAfstand(3);
+}
+System.out.println(totaal);`,
+        options: [
+          "135.0 — omdat f van type Fiets is, wordt altijd Fiets.berekenMaxAfstand aangeroepen.",
+          "120.0 — dankzij dynamische binding geeft de elektrische fiets 60.0 (geplafonneerd) i.p.v. 75.0.",
+          "Compileerfout: ElektrischeFiets past niet in List<Fiets>.",
+          "60.0 — enkel de elektrische fiets wordt geteld."
+        ],
+        correct: 1,
+        explanation: "Dankzij <strong>polymorfisme (dynamische binding)</strong> wordt voor het eerste object <code>Fiets</code> uitgevoerd (20×3 = 60.0) en voor het tweede object de overschreven methode van <code>ElektrischeFiets</code> (min(25×3, 60) = 60.0). Samen <strong>120.0</strong>!"
+      },
+      {
+        id: "p5q5",
+        type: "code",
+        mixLabel: "Mix · Deel 2 + 4 + 5",
+        prompt: "Rechtstreeks geïnspireerd op <strong>Examen Deel 2 Vraag 1</strong>! Vul <code>ElektrischeFiets</code> aan (constructor met <code>super</code>, <code>@Override berekenMaxAfstand</code> met <code>super.berekenMaxAfstand(uren)</code> geplafonneerd op <code>bereik</code>) én schrijf <code>telElektrischeFietsen(List&lt;Fiets&gt; fietsen)</code> met <code>instanceof</code>.",
+        starterCode: `public class ElektrischeFiets extends Fiets {
+    private double bereik;
+
+    public ElektrischeFiets(double snelheid, double bereik) {
+        // TODO: roep superconstructor aan en stel bereik in
+    }
+
+    // TODO: overschrijf berekenMaxAfstand(int uren) met @Override en super
+    public double berekenMaxAfstand(int uren) {
+        return 0;
+    }
+
+    public static int telElektrischeFietsen(List<Fiets> fietsen) {
+        // TODO: tel hoeveel objecten in fietsen een ElektrischeFiets zijn
+        return 0;
+    }
+}`,
+        hints: [
+          "In de constructor: <code>super(snelheid); this.bereik = bereik;</code>.",
+          "In <code>berekenMaxAfstand</code>: zet <code>@Override</code> erboven, bereken <code>double afstand = super.berekenMaxAfstand(uren);</code> en geef <code>Math.min(afstand, bereik)</code> terug.",
+          "In <code>telElektrischeFietsen</code>: <code>for (Fiets f : fietsen) if (f instanceof ElektrischeFiets) aantal++;</code>."
+        ],
+        solution: `public class ElektrischeFiets extends Fiets {
+    private double bereik;
+
+    public ElektrischeFiets(double snelheid, double bereik) {
+        super(snelheid);
+        this.bereik = bereik;
+    }
+
+    @Override
+    public double berekenMaxAfstand(int uren) {
+        double potentieel = super.berekenMaxAfstand(uren);
+        return Math.min(potentieel, bereik);
+    }
+
+    public static int telElektrischeFietsen(List<Fiets> fietsen) {
+        int aantal = 0;
+        for (Fiets f : fietsen) {
+            if (f instanceof ElektrischeFiets) {
+                aantal++;
+            }
+        }
+        return aantal;
+    }
+}`,
+        explanation: "Zo scoor je 10/10 op Examen Deel 2 Vraag 1: <code>super(snelheid)</code>, <code>@Override</code>, hergebruik via <code>super.berekenMaxAfstand(uren)</code>, en runtime typecheck met <code>instanceof</code>.",
+        graderId: "p5_fiets"
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 6
+  -------------------------------------------------------------------------- */
+  {
+    id: 6,
+    shortTitle: "3-Lagen, DTO Records & CUI",
+    title: "Deel 6: Drielagenarchitectuur, DTO Records & Console UI (CUI)",
+    examWeight: "Examen Deel 1 (40/75 punten: volledig 3-lagenproject!)",
+    summary30s: "HOGENT gebruikt een strikte drielagenarchitectuur: Presentatie (cui) -> Domein (domein + dto) -> Persistentie (persistentie). De UI praat UITSLUITEND met DomeinController en krijgt nooit echte domeinobjecten (zoals Plant) terug, maar enkel immutable Java records (PlantDTO) of primitieve waarden.",
+    sections: [
+      {
+        heading: "1. De 3 lagen & Strikte Communicatieregels",
+        body: "Elke laag heeft één duidelijke verantwoordelijkheid (<em>Separation of Concerns</em>). Overtreed je deze grenzen op het examen (bv. <code>Scanner</code> in het domein of <code>Plant</code> importeren in <code>cui</code>), dan kost dat zware punten!",
+        diagram: "three-layer"
+      },
+      {
+        heading: "2. Java Records als DTO (Data Transfer Object)",
+        body: "Een <code>record</code> in package <code>dto</code> is een compacte, onveranderlijke datadrager. Let op twee typische examendetails: (1) respecteer de <strong>exacte parametervolgorde</strong> uit de opgave, (2) een record gebruikt <code>dto.naam()</code> en NIET <code>dto.getNaam()</code>!",
+        code: `// package dto;
+public record PlantDTO(String naam, char soortCode, int hoogteInCm,
+                       int aantalInVoorraad, double prijsInEuro) { }
+
+// In DomeinController (package domein):
+public PlantDTO[] geefAllePlanten(boolean inVoorraad) {
+    List<Plant> planten = tuincentrum.geefPlanten(inVoorraad);
+    PlantDTO[] dtos = new PlantDTO[planten.size()];
+    for (int i = 0; i < planten.size(); i++) {
+        Plant p = planten.get(i);
+        dtos[i] = new PlantDTO(p.getNaam(), p.getSoortCode(),
+            p.getHoogteInCm(), p.getAantalInVoorraad(), p.getPrijsInEuro());
+    }
+    return dtos;
+}
+
+// In StartUp (package main):
+public static void main(String[] args) {
+    DomeinController dc = new DomeinController();
+    new TuincentrumApplicatie(dc).start();
+}`
+      }
+    ],
+    traps: [
+      "NOOIT <code>System.out.println</code> of <code>Scanner</code> in het domein, en NOOIT een domeinklasse (<code>Plant</code>, <code>Tuincentrum</code>) of <code>Mapper</code> importeren in <code>cui</code>!",
+      "Bij een Java <code>record</code> heten de accessors exact zoals de componentnamen: <code>plant.naam()</code>, NIET <code>plant.getNaam()</code>.",
+      "De <code>DomeinController</code> bevat zelf geen domeinlogica: hij delegeert naar de expert-klassen (zoals <code>Tuincentrum</code>) en zet domeinobjecten om naar DTO's."
+    ],
+    questions: [
+      {
+        id: "p6q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke <code>import</code> in <code>cui.TuincentrumApplicatie</code> is een <strong>architectuurfout</strong> volgens de HOGENT-drielagenarchitectuur?",
+        options: [
+          "import java.util.Scanner;",
+          "import domein.DomeinController;",
+          "import dto.PlantDTO;",
+          "import domein.Plant;"
+        ],
+        correct: 3,
+        explanation: "De presentatielaag (<code>cui</code>) mag enkel <code>DomeinController</code> en <code>DTO</code>-klassen kennen. Door <code>domein.Plant</code> te importeren, breek je de inkapseling van de domeinlaag (High Coupling!)."
+      },
+      {
+        id: "p6q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Gegeven <code>public record PlantDTO(String naam, char soortCode, double prijs) {}</code>. Hoe druk je de naam en prijs van <code>PlantDTO p</code> correct af in de CUI?",
+        options: [
+          "System.out.printf(\"%s: %.2f%n\", p.getNaam(), p.getPrijs());",
+          "System.out.printf(\"%s: %.2f%n\", p.naam(), p.prijs());",
+          "System.out.printf(\"%s: %.2f%n\", p.naam, p.prijs);",
+          "System.out.printf(\"%s: %.2f%n\", p.get(0), p.get(2));"
+        ],
+        correct: 1,
+        explanation: "Een Java <code>record</code> genereert automatisch publieke accessormethodes met exact dezelfde naam als de componenten (zonder <code>get</code>): <code>p.naam()</code> en <code>p.prijs()</code>. De velden zelf zijn <code>private final</code>."
+      },
+      {
+        id: "p6q3",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "De gebruiker typt in de console een negatieve voorraad (<code>-5</code>) in bij het toevoegen van een plant. Welke laag doet wat?",
+        options: [
+          "De CUI controleert of aantal < 0 en past het stilzwijgend aan naar 0; het domein valideert niet.",
+          "Plant (domeinlaag) werpt een IllegalArgumentException; de CUI vangt die op met try-catch en toont de foutboodschap (e.getMessage()) aan de gebruiker.",
+          "PlantMapper (persistentielaag) controleert de invoer en drukt een foutboodschap af.",
+          "Plant drukt zelf met System.out.println een foutboodschap af en werpt geen exception."
+        ],
+        correct: 1,
+        explanation: "Domeinregels horen altijd thuis in de <strong>domeinlaag</strong> (zodat ze ook werken als de CUI later vervangen wordt door een JavaFX GUI!). De domeinlaag communiceert fouten via exceptions; de CUI vangt ze op en toont ze aan de gebruiker."
+      },
+      {
+        id: "p6q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 3 + 4 + 6",
+        prompt: "Waarom is het gevaarlijk als <code>DomeinController.geefPlanten()</code> rechtstreeks <code>return tuincentrum.getPlanten();</code> (een <code>List&lt;Plant&gt;</code>) zou teruggeven aan de CUI?",
+        options: [
+          "Omdat List geen enhanced for-lus ondersteunt in een andere package.",
+          "Omdat de CUI dan rechtstreeks setters op Plant-objecten kan aanroepen en de lijst kan wijzigen buiten de DomeinController om.",
+          "Omdat Java geen List mag teruggeven uit een methode.",
+          "Omdat PlantDTO sneller is in geheugen dan Plant."
+        ],
+        correct: 1,
+        explanation: "Een <code>PlantDTO</code>-record is <strong>immutable</strong> (onveranderlijk) en bevat geen wijzigingsmethodes. Zo kan de CUI enkel gegevens <em>lezen</em> om ze te tonen, en blijft alle controle over de domeinstatus veilig achter de <code>DomeinController</code>."
+      },
+      {
+        id: "p6q5",
+        type: "code",
+        mixLabel: "Mix · Deel 3 + 4 + 6",
+        prompt: "Examen Deel 1 klassieker! Schrijf (1) de record-definitie <code>PlantDTO</code> met exact deze volgorde: <code>String naam, char soortCode, int hoogteInCm</code> en (2) de methode <code>zetOmNaarDTOs(List&lt;Plant&gt; planten)</code> die een <code>PlantDTO[]</code> teruggeeft.",
+        starterCode: `public record PlantDTO(/* TODO: componenten in juiste volgorde */) {}
+
+public static PlantDTO[] zetOmNaarDTOs(List<Plant> planten) {
+    // TODO: maak een PlantDTO[] van gelijke grootte en vul die op
+    return null;
+}`,
+        hints: [
+          "De record-definitie is één regel: <code>public record PlantDTO(String naam, char soortCode, int hoogteInCm) {}</code>.",
+          "Maak <code>PlantDTO[] dtos = new PlantDTO[planten.size()];</code> en loop met index <code>i</code> over <code>planten</code> om elk element om te zetten via <code>planten.get(i)</code>."
+        ],
+        solution: `public record PlantDTO(String naam, char soortCode, int hoogteInCm) {}
+
+public static PlantDTO[] zetOmNaarDTOs(List<Plant> planten) {
+    PlantDTO[] dtos = new PlantDTO[planten.size()];
+    for (int i = 0; i < planten.size(); i++) {
+        Plant p = planten.get(i);
+        dtos[i] = new PlantDTO(p.getNaam(), p.getSoortCode(), p.getHoogteInCm());
+    }
+    return dtos;
+}`,
+        explanation: "Dit exacte conversiepatroon schrijf je in bijna elke <code>DomeinController</code> op het HOGENT-examen Deel 1.",
+        graderId: "p6_dto"
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 7
+  -------------------------------------------------------------------------- */
+  {
+    id: 7,
+    shortTitle: "UML DCD & GRASP",
+    title: "Deel 7: UML Ontwerpklassendiagram (DCD) & GRASP-principes",
+    examWeight: "Examen Deel 2 — Vraag 2 (15/35 punten: grootste vraag van Deel 2!)",
+    summary30s: "Uit een analyse (Use Case, Domeinregels, SSD, Operation Contracts en Domeinmodel) ontwerp je een DCD (Design Class Diagram). GRASP geeft 5 heldere vuistregels om te beslissen WELKE klasse WELKE methode en WELK attribuut krijgt.",
+    sections: [
+      {
+        heading: "1. UML DCD-notatie vertaald naar Java",
+        body: "Op het examen moet je UML zowel kunnen <em>lezen</em> (Deel 1 & Deel 2 V1) als <em>tekenen</em> (Deel 2 V2 in Visual Paradigm). Ken elk symbool uit het hoofd:",
+        diagram: "uml-legend"
+      },
+      {
+        heading: "2. De 5 GRASP-principes (Beslisboom voor het examen)",
+        body: "Gebruik deze 5 vragen in volgorde wanneer je een SSD & Operation Contract (zoals <em>Schaar-Steen-Papier</em>) omzet naar een DCD:",
+        code: `1. CONTROLLER (Wie vangt de systeemoperaties uit de SSD op?)
+   -> Altijd de DomeinController! Elke pijl op de SSD (bv. startWedstrijd, speelSpel)
+      wordt een publieke methode op DomeinController.
+
+2. CREATOR (Wie mag 'new B()' aanroepen?)
+   -> Klasse A maakt B aan als A objecten van B bevat/aggregeert, nauw gebruikt,
+      of de initialisatiedata voor B heeft.
+      Bv. DomeinController maakt Wedstrijd aan; Wedstrijd maakt elk Spel aan!
+
+3. INFORMATION EXPERT (Wie voert een berekening of regel uit?)
+   -> De klasse die de nodige data (attributen) bezit!
+      Bv. Spel heeft keuzeSpeler & keuzeComputer -> Spel.bepaalWinnaar()!
+          Wedstrijd heeft scores & aantalSpelletjes -> Wedstrijd.isEindeWedstrijd()!
+
+4. LOW COUPLING (Minimale afhankelijkheid tussen klassen)
+   -> Alleen navigeerbare pijlen tekenen waar echt communicatie nodig is!
+
+5. HIGH COHESION (Elke klasse doet 1 gefocuste taak)
+   -> Stop niet alle spelregels in DomeinController; verdeel ze over de domeinklassen!`
+      }
+    ],
+    traps: [
+      "Vergeet in Visual Paradigm de <strong>navigatierichting (open pijlpunt)</strong> en <strong>rolnaam</strong> (bv. <code>- wedstrijd</code>) op associaties niet — die bepalen exact welk attribuut er in Java gegenereerd wordt!",
+      "Zet een <strong>domeinklasse</strong> nooit als attribuut in het vak van een klasse als er al een associatiepijl naar die klasse staat (dubbel tekenen kost punten!).",
+      "Elke systeemoperatie op het SSD moet terugkomen op <code>DomeinController</code>, met de juiste parameters en returntypes."
+    ],
+    questions: [
+      {
+        id: "p7q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "In een UML DCD staat in het attribuutvak van <code>Plant</code> deze regel (volledig <u>onderstreept</u>):<br><code><u>- MAX_HOOGTE : int = 400 {readOnly}</u></code><br>Hoe vertaal je dit exact naar Java?",
+        options: [
+          "public static int MAX_HOOGTE = 400;",
+          "private final int MAX_HOOGTE = 400;",
+          "private static final int MAX_HOOGTE = 400;",
+          "protected static final int MAX_HOOGTE = 400;"
+        ],
+        correct: 2,
+        explanation: "<code>-</code> betekent <code>private</code>, <u>onderstreept</u> betekent <code>static</code>, en <code>{readOnly}</code> betekent <code>final</code>. Samen dus: <code>private static final int MAX_HOOGTE = 400;</code>."
+      },
+      {
+        id: "p7q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Uit Examen Deel 2 (<em>Schaar-Steen-Papier</em>): het Operation Contract van <code>speelSpel(keuzeSpeler)</code> zegt: <em>\"Er werd een Spel huidigSpel aangemaakt. Het huidigSpel werd met de wedstrijd geassocieerd.\"</em> Welke klasse roept volgens <strong>GRASP Creator</strong> <code>new Spel(...)</code> aan?",
+        options: [
+          "TuincentrumApplicatie / CUI, want de gebruiker geeft keuzeSpeler in.",
+          "DomeinController, want elke new hoort altijd in de controller.",
+          "Wedstrijd, omdat Wedstrijd de spellen bevat/associeert (aggregatie/registratie).",
+          "Spel zelf, via een static methode."
+        ],
+        correct: 2,
+        explanation: "Volgens <strong>GRASP Creator</strong> maakt klasse A klasse B aan wanneer A objecten van B bevat, bijhoudt of nauw gebruikt. Omdat <code>huidigSpel</code> met <code>Wedstrijd</code> wordt geassocieerd, is <code>Wedstrijd</code> de Creator van <code>Spel</code>."
+      },
+      {
+        id: "p7q3",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Pas <strong>GRASP Information Expert</strong> toe op het <em>Tuincentrum</em>: <code>Plant</code> kent <code>prijsInEuro</code>, <code>aantalInVoorraad</code> en <code>BTW_PERCENTAGE</code>. <code>Tuincentrum</code> kent de lijst van alle planten. Waar horen <code>berekenVerkoopprijs()</code> (1 plant) en <code>bepaalWaardeVerkoop()</code> (hele voorraad) thuis?",
+        options: [
+          "Beide methodes in DomeinController.",
+          "Beide methodes in Tuincentrum.",
+          "berekenVerkoopprijs() in Plant, en bepaalWaardeVerkoop() in Tuincentrum (dat per plant berekenVerkoopprijs() aanroept).",
+          "berekenVerkoopprijs() in PlantDTO, en bepaalWaardeVerkoop() in PlantMapper."
+        ],
+        correct: 2,
+        explanation: "<code>Plant</code> is de Information Expert voor zijn eigen verkoopprijs (kent <code>prijsInEuro</code> en <code>BTW_PERCENTAGE</code>). <code>Tuincentrum</code> kent alle planten en sommeert <code>p.berekenVerkoopprijs() * p.getAantalInVoorraad()</code>."
+      },
+      {
+        id: "p7q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 5 + 6 + 7",
+        prompt: "Een UML DCD toont: (1) <em>Fiets</em> in cursief lettertype, (2) een volle lijn met <strong>open driehoekige pijlpunt</strong> van <code>ElektrischeFiets</code> naar <code>Fiets</code>, (3) een volle lijn met <strong>gewone open pijlpunt</strong> van <code>DomeinController</code> naar <code>FietsRepository</code> met rolnaam <code>- fietsRepo</code> en multipliciteit <code>1</code>. Welke Java-code stemt hier 100% mee overeen?",
+        options: [
+          "Fiets is een interface; ElektrischeFiets implements Fiets; FietsRepository heeft een attribuut DomeinController.",
+          "public abstract class Fiets; public class ElektrischeFiets extends Fiets; DomeinController heeft private FietsRepository fietsRepo;",
+          "public class Fiets; ElektrischeFiets heeft private Fiets fiets; DomeinController extends FietsRepository.",
+          "public abstract class Fiets; Fiets extends ElektrischeFiets; DomeinController heeft private List<FietsRepository> fietsRepo;"
+        ],
+        correct: 1,
+        explanation: "Cursieve klassennaam = <code>abstract class</code>. Open driehoekige pijl = overerving (<code>extends</code>). Gewone navigatiepijl van A naar B met rolnaam <code>- fietsRepo</code> en multipliciteit <code>1</code> = enkelvoudig attribuut <code>private FietsRepository fietsRepo;</code> in A."
+      },
+      {
+        id: "p7q5",
+        type: "code",
+        mixLabel: "Mix · Deel 3 + 5 + 7",
+        prompt: "Vertaal de UML-klasse <code>Spel</code> uit Examen Deel 2 (<em>Schaar-Steen-Papier</em>) naar Java! Attributen: <code>private final int keuzeSpeler</code> en <code>private final int keuzeComputer</code> (1 = schaar, 2 = steen, 3 = papier). Implementeer de constructor (gooi <code>IllegalArgumentException</code> als een keuze niet 1, 2 of 3 is) en <code>public String bepaalWinnaar()</code> (Information Expert!): geef <code>\"Gelijk\"</code>, <code>\"Speler\"</code> of <code>\"Computer\"</code> terug (schaar wint van papier, steen van schaar, papier van steen).",
+        starterCode: `public class Spel {
+    private final int keuzeSpeler;
+    private final int keuzeComputer;
+
+    public Spel(int keuzeSpeler, int keuzeComputer) {
+        // TODO: valideer beide keuzes (1, 2 of 3) en wijs toe
+        this.keuzeSpeler = keuzeSpeler;
+        this.keuzeComputer = keuzeComputer;
+    }
+
+    public String bepaalWinnaar() {
+        // TODO: 1=schaar, 2=steen, 3=papier -> "Gelijk", "Speler" of "Computer"
+        return "";
+    }
+}`,
+        hints: [
+          "Valideer met <code>if (keuzeSpeler < 1 || keuzeSpeler > 3 || keuzeComputer < 1 || keuzeComputer > 3) throw new IllegalArgumentException(\"Ongeldige keuze\");</code>.",
+          "Als <code>keuzeSpeler == keuzeComputer</code> → <code>\"Gelijk\"</code>. Speler wint bij <code>(1 & 3)</code>, <code>(2 & 1)</code> of <code>(3 & 2)</code>. Anders wint <code>\"Computer\"</code>."
+        ],
+        solution: `public class Spel {
+    private final int keuzeSpeler;
+    private final int keuzeComputer;
+
+    public Spel(int keuzeSpeler, int keuzeComputer) {
+        if (keuzeSpeler < 1 || keuzeSpeler > 3 || keuzeComputer < 1 || keuzeComputer > 3) {
+            throw new IllegalArgumentException("Keuze moet 1, 2 of 3 zijn");
+        }
+        this.keuzeSpeler = keuzeSpeler;
+        this.keuzeComputer = keuzeComputer;
+    }
+
+    public String bepaalWinnaar() {
+        if (keuzeSpeler == keuzeComputer) {
+            return "Gelijk";
+        }
+        if ((keuzeSpeler == 1 && keuzeComputer == 3) ||
+            (keuzeSpeler == 2 && keuzeComputer == 1) ||
+            (keuzeSpeler == 3 && keuzeComputer == 2)) {
+            return "Speler";
+        }
+        return "Computer";
+    }
+}`,
+        explanation: "Door de domeinregels rechtstreeks in <code>Spel</code> (de Information Expert) te plaatsen en beide keuzes in de constructor te valideren, combineer je GRASP en inkapseling exact zoals op het examen.",
+        graderId: "p7_spel"
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 8
+  -------------------------------------------------------------------------- */
+  {
+    id: 8,
+    shortTitle: "EP, BVA & JUnit 5 Testen",
+    title: "Deel 8: Testontwerp (EP & BVA) & JUnit 5 Unit Testen",
+    examWeight: "Examen Deel 2 — Vraag 3 (10/35 punten: Lift EP/BVA + JUnit 5!)",
+    summary30s: "Je kan niet elke mogelijke input testen. Daarom gebruik je EP (Equivalence Partitioning: 1 waarde per geldige/ongeldige klasse) en BVA (Boundary Value Analysis: test exact OP de grens en 1 stap erbuiten). In JUnit 5 bundel je gelijkaardige testen met @ParameterizedTest en controleer je fouten met assertThrows.",
+    sections: [
+      {
+        heading: "1. Equivalence Partitioning (EP) & Boundary Value Analysis (BVA)",
+        body: "Stel de domeinregel is: <code>laagsteVerdieping &lt; 0</code> en <code>hoogsteVerdieping &gt; 0</code> (echte examenvraag <code>Lift</code>!). Wat zijn de equivalentieklassen en grenswaarden?",
+        code: `Regel 1: laagsteVerdieping < 0
+  - Geldige klasse (EP):    ... , -5, -1     -> Grenswaarde (BVA): -1 (net geldig!)
+  - Ongeldige klasse (EP):  0, 1, 5, ...     -> Grenswaarde (BVA):  0 (net ongeldig!)
+
+Regel 2: hoogsteVerdieping > 0
+  - Geldige klasse (EP):    1, 5, ...        -> Grenswaarde (BVA):  1 (net geldig!)
+  - Ongeldige klasse (EP):  ... , -5, 0      -> Grenswaarde (BVA):  0 (net ongeldig!)
+
+Gouden BVA-regel:
+  - Test voor elke grens: 1 waarde NET geldig én 1 waarde NET ongeldig!
+  - Verander bij het testen van ongeldige parameters maar 1 parameter tegelijk
+    (zodat je zeker weet WELKE parameter de exception veroorzaakte!).`
+      },
+      {
+        heading: "2. JUnit 5 op HOGENT (Annotaties & Assertions)",
+        body: "Respecteer de HOGENT-naamconventie: <code>methode_situatie_verwachtResultaat</code>. Gebruik <code>@BeforeEach</code> voor een verse testinstantie vóór elke test, en <code>@ParameterizedTest</code> waar mogelijk (staat expliciet in de examenopgave!).",
+        code: `class LiftTest {
+    private Lift lift;
+
+    @BeforeEach
+    void setUp() {
+        lift = new Lift(-2, 5); // elke test start proper op verdieping 0!
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "1, 1", "5, 5", "6, 5", "10, 5" }) // normaal + grens + plafonneren!
+    void gaNaarOmhoog_geldigAantal_verhoogtVerdieping(int aantal, int verwacht) {
+        lift.gaNaarOmhoog(aantal);
+        assertEquals(verwacht, lift.getVerdieping());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -1, -10 })             // grens 0 + negatief!
+    void gaNaarOmhoog_ongeldigAantal_werptException(int aantal) {
+        assertThrows(IllegalArgumentException.class, () -> lift.gaNaarOmhoog(aantal));
+    }
+
+    // Voor Strings (null, "", "   ", "\\t"):
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = { "   ", "\\t" })
+    void maakPlant_ongeldigeNaam_werptException(String naam) { ... }
+
+    // Voor kommagetallen (double) -> altijd delta als 3e parameter!
+    assertEquals(22.9779, pl.berekenVerkoopprijs(), 0.0001);
+}`
+      }
+    ],
+    traps: [
+      "Test bij ongeldige combinaties altijd maar <strong>één ongeldige parameter tegelijk</strong>! Als je <code>new Lift(0, 0)</code> test, weet je niet of de controle op <code>laagste</code> of op <code>hoogste</code> de exception wierp.",
+      "Vergeet de lambda <code>() -> ...</code> niet in <code>assertThrows(IllegalArgumentException.class, () -> lift.gaNaarOmhoog(0))</code>! Zonder <code>() -></code> crasht de test vóór <code>assertThrows</code> kan luisteren.",
+      "Bij een <code>double</code> vergelijking moet je een <strong>delta</strong> meegeven (bv. <code>0.0001</code>) wegens afrondingsfouten in binaire floating-point."
+    ],
+    questions: [
+      {
+        id: "p8q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Uit Examen Deel 2 Vraag 3 (<code>Lift</code>): <code>laagsteVerdieping &lt; 0</code> en <code>hoogsteVerdieping &gt; 0</code>. Welke set testcases past <strong>BVA</strong> correct toe (met telkens maar 1 ongeldige parameter per foutieve case)?",
+        options: [
+          "(-5, 5) geldig; (0, 0) ongeldig",
+          "(-1, 1) geldig; (0, 5) ongeldig; (-5, 0) ongeldig",
+          "(-1, 0) geldig; (0, 1) ongeldig; (1, -1) ongeldig",
+          "(0, 1) geldig; (-1, 0) ongeldig"
+        ],
+        correct: 1,
+        explanation: "<code>(-1, 1)</code> test beide uiterste geldige grenswaarden. <code>(0, 5)</code> test de ongeldige grens van <code>laagsteVerdieping</code> (terwijl hoogste geldig is) en <code>(-5, 0)</code> test de ongeldige grens van <code>hoogsteVerdieping</code> (terwijl laagste geldig is)."
+      },
+      {
+        id: "p8q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Je schrijft een JUnit 5 test in <code>PlantTest</code> om te verifiëren dat <code>null</code>, <code>\"\"</code>, <code>\"   \"</code> en <code>\"\\t\"</code> allemaal een <code>IllegalArgumentException</code> gooien. Welke annotaties zet je boven de testmethode?",
+        options: [
+          "@Test en @ValueSource(strings = {null, \"\", \"   \", \"\\t\"})",
+          "@ParameterizedTest, @NullAndEmptySource en @ValueSource(strings = {\"   \", \"\\t\"})",
+          "@BeforeEach en @CsvSource({\"null\", \"\", \"   \"})",
+          "@ParameterizedTest en @NullSource"
+        ],
+        correct: 1,
+        explanation: "<code>@ValueSource</code> aanvaardt geen <code>null</code>-literal in Java-annotaties! Daarom combineert HOGENT altijd <code>@ParameterizedTest</code> + <code>@NullAndEmptySource</code> (test <code>null</code> en <code>\"\"</code>) + <code>@ValueSource(strings = {\"   \", \"\\t\"})</code>."
+      },
+      {
+        id: "p8q3",
+        type: "short",
+        mixLabel: null,
+        prompt: "In <code>assertEquals(22.9779, pl.berekenVerkoopprijs(), 0.0001);</code> staat <code>0.0001</code> voor de toegestane afrondingsafwijking bij kommagetallen. Hoe noemt JUnit deze derde parameter?",
+        placeholder: "1 woord",
+        accepted: ["delta", "tolerantie", "marge"],
+        hint: "Een Griekse letter van 5 letters (d...a).",
+        explanation: "De derde parameter bij <code>assertEquals(double expected, double actual, double delta)</code> heet de <strong>delta</strong>: de maximaal toegestane afwijking tussen verwacht en werkelijk resultaat."
+      },
+      {
+        id: "p8q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 2 + 3 + 8",
+        prompt: "Een <code>Lift</code> heeft <code>laagsteVerdieping = -2</code>, <code>hoogsteVerdieping = 5</code> en start altijd op verdieping <code>0</code>. De methode <code>gaNaarOmhoog(aantal)</code> plafonneert op <code>hoogsteVerdieping</code>. Welke rij in <code>@CsvSource</code> (formaat <code>\"aantal, verwachteVerdieping\"</code>) bevat een <strong>FOUT</strong> verwacht resultaat?",
+        code: `@ParameterizedTest
+@CsvSource({
+    "1, 1",
+    "5, 5",
+    "6, 6",
+    "12, 5"
+})`,
+        options: [
+          "\"1, 1\"",
+          "\"5, 5\"",
+          "\"6, 6\"",
+          "\"12, 5\""
+        ],
+        correct: 2,
+        explanation: "De hoogste verdieping is <code>5</code>! Als de lift vanuit <code>0</code> zes verdiepingen omhoog gaat, plafonneert hij op <strong>5</strong> (dus het moet <code>\"6, 5\"</code> zijn, niet <code>\"6, 6\"</code>)."
+      },
+      {
+        id: "p8q5",
+        type: "code",
+        mixLabel: "Mix · Deel 2 + 3 + 8",
+        prompt: "Eindopdracht uit <strong>Examen Deel 2 Vraag 3 (Lift)</strong>! Implementeer (1) <code>Lift.gaNaarOmhoog(int aantalVerdiepingen)</code> (gooi <code>IllegalArgumentException</code> als <code>aantalVerdiepingen &lt;= 0</code>, verhoog anders <code>verdieping</code> maar plafonneer op <code>hoogsteVerdieping</code>) én (2) de JUnit 5 geparameteriseerde test <code>gaNaarOmhoog_ongeldigAantal_werptException</code> met <code>@ParameterizedTest</code>, <code>@ValueSource</code> en <code>assertThrows</code>.",
+        starterCode: `public class Lift {
+    private final int hoogsteVerdieping;
+    private int verdieping = 0;
+
+    public Lift(int hoogsteVerdieping) {
+        this.hoogsteVerdieping = hoogsteVerdieping;
+    }
+
+    public int getVerdieping() { return verdieping; }
+
+    public void gaNaarOmhoog(int aantalVerdiepingen) {
+        // TODO: controleer > 0, verhoog verdieping en plafonneer op hoogsteVerdieping
+    }
+}
+
+// TODO: schrijf de JUnit 5 testmethode voor ongeldige waarden (bv. 0, -1, -5)
+@ParameterizedTest
+@ValueSource(ints = { /* TODO */ })
+void gaNaarOmhoog_ongeldigAantal_werptException(int aantal) {
+    Lift lift = new Lift(5);
+    // TODO: assertThrows(...)
+}`,
+        hints: [
+          "In <code>gaNaarOmhoog</code>: <code>if (aantalVerdiepingen <= 0) throw new IllegalArgumentException(...);</code> en daarna <code>verdieping = Math.min(verdieping + aantalVerdiepingen, hoogsteVerdieping);</code>.",
+          "In de JUnit test: <code>@ValueSource(ints = {0, -1, -5})</code> en <code>assertThrows(IllegalArgumentException.class, () -> lift.gaNaarOmhoog(aantal));</code>."
+        ],
+        solution: `public class Lift {
+    private final int hoogsteVerdieping;
+    private int verdieping = 0;
+
+    public Lift(int hoogsteVerdieping) {
+        this.hoogsteVerdieping = hoogsteVerdieping;
+    }
+
+    public int getVerdieping() { return verdieping; }
+
+    public void gaNaarOmhoog(int aantalVerdiepingen) {
+        if (aantalVerdiepingen <= 0) {
+            throw new IllegalArgumentException("Aantal verdiepingen moet strikt positief zijn");
+        }
+        verdieping = Math.min(verdieping + aantalVerdiepingen, hoogsteVerdieping);
+    }
+}
+
+@ParameterizedTest
+@ValueSource(ints = { 0, -1, -5 })
+void gaNaarOmhoog_ongeldigAantal_werptException(int aantal) {
+    Lift lift = new Lift(5);
+    assertThrows(IllegalArgumentException.class, () -> lift.gaNaarOmhoog(aantal));
+}`,
+        explanation: "Met <code>Math.min(verdieping + aantalVerdiepingen, hoogsteVerdieping)</code> plafonneer je proper — ook als <code>gaNaarOmhoog</code> meerdere keren na elkaar wordt aangeroepen! En de JUnit test test exact grenswaarde <code>0</code> plus negatieve waarden met een lambda in <code>assertThrows</code>.",
+        graderId: "p8_lift"
+      }
+    ]
+  }
+];
+
+/* ============================================================================
+   2. IN-BROWSER JAVA-NAAR-JS TESTRUNNER & CONVENTIE-GRADER
+      Transpileert de Java-subset van OOSD I veilig naar JS en draait echte
+      JUnit-stijl unit-tests + HOGENT conventiechecks!
+   ============================================================================ */
+
+class IllegalArgumentException extends Error {
+  constructor(msg) { super(msg); this.name = "IllegalArgumentException"; }
+}
+class NullPointerException extends Error {
+  constructor(msg) { super(msg); this.name = "NullPointerException"; }
+}
+
+// Java String & List helpers geïnjecteerd in de test-sandbox
+if (!String.prototype.isBlank) {
+  Object.defineProperty(String.prototype, "isBlank", {
+    value: function() { return this.trim().length === 0; },
+    configurable: true
+  });
+}
+if (!String.prototype.isEmpty) {
+  Object.defineProperty(String.prototype, "isEmpty", {
+    value: function() { return this.length === 0; },
+    configurable: true
+  });
+}
+if (!String.prototype.equals) {
+  Object.defineProperty(String.prototype, "equals", {
+    value: function(other) { return typeof other === "string" && this.valueOf() === other; },
+    configurable: true
+  });
+}
+if (!Array.prototype.size) {
+  Object.defineProperty(Array.prototype, "size", {
+    value: function() { return this.length; }, configurable: true
+  });
+}
+if (!Array.prototype.get) {
+  Object.defineProperty(Array.prototype, "get", {
+    value: function(i) { return this[i]; }, configurable: true
+  });
+}
+if (!Array.prototype.add) {
+  Object.defineProperty(Array.prototype, "add", {
+    value: function(v) { this.push(v); return true; }, configurable: true
+  });
+}
+
+function stripJavaComments(code) {
+  return code
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/[^\n]*/g, "");
+}
+
+function extractBalancedBlock(str, openBraceIdx) {
+  let depth = 0;
+  let inStr = null;
+  for (let i = openBraceIdx; i < str.length; i++) {
+    const ch = str[i];
+    if (inStr) {
+      if (ch === "\\") { i++; continue; }
+      if (ch === inStr) inStr = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { inStr = ch; continue; }
+    if (ch === "{") depth++;
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0) return { body: str.slice(openBraceIdx + 1, i), endIdx: i };
+    }
+  }
+  return null;
+}
+
+function transpileJavaStatements(body) {
+  let js = body;
+  // Enhanced for-loop: for (Type var : collection) -> for (let var of collection)
+  js = js.replace(/for\s*\(\s*(?:final\s+)?[A-Za-z_][\w<>\[\]]*\s+([a-zA-Z_]\w*)\s*:\s*([^)]+)\)/g, "for (let $1 of $2)");
+  // Classic for-loop init: for (int i = 0; ...) -> for (let i = 0; ...)
+  js = js.replace(/for\s*\(\s*(?:final\s+)?(?:int|double|long|float|short|byte)\s+/g, "for (let ");
+  // Array creation: new Type[expr] -> new Array(expr).fill(0) for numeric primitives, else new Array(expr)
+  js = js.replace(/new\s+(?:int|double|long|float)\s*\[\s*([^\]]+)\s*\]/g, "new Array($1).fill(0)");
+  js = js.replace(/new\s+[A-Za-z_]\w*\s*\[\s*([^\]]+)\s*\]/g, "new Array($1)");
+  // ArrayList creation: new ArrayList<...>() -> []
+  js = js.replace(/new\s+ArrayList(?:<[^>]*>)?\s*\(\s*\)/g, "[]");
+  // Local variable declarations: Type[] var = ... / List<T> var = ... / Type var = ...
+  js = js.replace(/(^|[;{}\n])\s*(?:final\s+)?(?:int|double|boolean|char|long|float|String|var|[A-Z]\w*(?:<[^>]+>)?)(?:\s*\[\s*\])*\s+([a-zA-Z_]\w*)\s*(?=[=;])/g, "$1 let $2");
+  // Java casts like (double) x or (int) x
+  js = js.replace(/\(\s*double\s*\)/g, "Number");
+  js = js.replace(/\(\s*int\s*\)/g, "Math.trunc");
+  // String.format simple fallback
+  js = js.replace(/String\.format\s*\(([^)]*)\)/g, "String($1)");
+  return js;
+}
+
+function extractMethodJS(code, methodName) {
+  const clean = stripJavaComments(code);
+  const re = new RegExp(`(?:public|private|protected)?\\s*(?:static\\s+)?(?:final\\s+)?[A-Za-z_][\\w<>\\[\\]]*\\s+${methodName}\\s*\\(([^)]*)\\)\\s*\\{`);
+  const m = clean.match(re);
+  if (!m) return null;
+  const braceIdx = clean.indexOf("{", m.index);
+  const blk = extractBalancedBlock(clean, braceIdx);
+  if (!blk) return null;
+  const params = m[1].trim()
+    ? m[1].split(",").map(p => p.trim().split(/\s+/).pop().replace(/\[\]/g, ""))
+    : [];
+  const jsBody = transpileJavaStatements(blk.body);
+  return { params, jsBody, rawBody: blk.body };
+}
+
+function transpileSimpleJavaClass(code, className, opts = {}) {
+  const clean = stripJavaComments(code);
+  const classRe = new RegExp(`(?:public\\s+)?class\\s+${className}(?:\\s+extends\\s+([A-Za-z_]\\w*))?\\s*\\{`);
+  const cm = clean.match(classRe);
+  if (!cm) throw new Error(`Klasse ${className} niet gevonden.`);
+  const superName = cm[1] || null;
+  const openIdx = clean.indexOf("{", cm.index);
+  const classBlk = extractBalancedBlock(clean, openIdx);
+  if (!classBlk) throw new Error(`Accolades van klasse ${className} zijn niet in balans.`);
+
+  const body = classBlk.body;
+  // Parse fields, constructors, methods by scanning top-level statements inside class body
+  const fields = [];
+  const staticFields = [];
+  const constructors = [];
+  const methods = [];
+
+  let i = 0;
+  while (i < body.length) {
+    while (i < body.length && /\s/.test(body[i])) i++;
+    if (i >= body.length) break;
+    // Skip annotations like @Override
+    if (body[i] === "@") {
+      while (i < body.length && body[i] !== "\n" && body[i] !== " ") i++;
+      continue;
+    }
+    let start = i;
+    while (i < body.length && body[i] !== ";" && body[i] !== "{") i++;
+    if (i >= body.length) break;
+    if (body[i] === ";") {
+      const decl = body.slice(start, i).trim();
+      const isStatic = /\bstatic\b/.test(decl);
+      const fm = decl.match(/([a-zA-Z_]\w*)\s*(?:=\s*([^;]+))?$/);
+      if (fm) {
+        const entry = { name: fm[1], init: fm[2] ? fm[2].trim() : null, raw: decl };
+        if (isStatic) staticFields.push(entry); else fields.push(entry);
+      }
+      i++;
+    } else if (body[i] === "{") {
+      const header = body.slice(start, i).trim();
+      const blk = extractBalancedBlock(body, i);
+      if (!blk) throw new Error("Niet-afgesloten methode/constructor-blok.");
+      const pm = header.match(/([a-zA-Z_]\w*)\s*\(([^)]*)\)$/);
+      if (pm) {
+        const name = pm[1];
+        const params = pm[2].trim()
+          ? pm[2].split(",").map(p => p.trim().split(/\s+/).pop().replace(/\[\]/g, ""))
+          : [];
+        const isStatic = /\bstatic\b/.test(header);
+        if (name === className) {
+          constructors.push({ params, body: blk.body });
+        } else {
+          methods.push({ name, params, body: blk.body, isStatic });
+        }
+      }
+      i = blk.endIdx + 1;
+    }
+  }
+
+  const fieldNames = new Set(fields.map(f => f.name));
+  const staticFieldNames = new Set(staticFields.map(f => f.name));
+  const methodNames = new Set(methods.filter(m => !m.isStatic).map(m => m.name));
+
+  function qualifyIdentifiers(jsBody, localParams) {
+    const locals = new Set(localParams);
+    // Also detect declared local let variables
+    const letRe = /\blet\s+([a-zA-Z_]\w*)/g;
+    let lm;
+    while ((lm = letRe.exec(jsBody)) !== null) locals.add(lm[1]);
+
+    // Qualify unqualified calls to own instance methods (e.g. setSoortCode(...) -> this.setSoortCode(...))
+    let out = jsBody;
+    for (const mn of methodNames) {
+      const mre = new RegExp(`(?<!\\.|\\w)${mn}\\s*\\(`, "g");
+      out = out.replace(mre, `this.${mn}(`);
+    }
+    // Qualify static constants (e.g. MIN_HOOGTE -> ClassName.MIN_HOOGTE)
+    for (const sf of staticFieldNames) {
+      const sre = new RegExp(`(?<!\\.|\\w)${sf}(?!\\w)`, "g");
+      out = out.replace(sre, `${className}.${sf}`);
+    }
+    // Qualify unqualified instance fields not shadowed by local/param
+    for (const fn of fieldNames) {
+      if (locals.has(fn)) continue;
+      const fre = new RegExp(`(?<!\\.|\\w)${fn}(?!\\w|\\s*\\()`, "g");
+      out = out.replace(fre, `this.${fn}`);
+    }
+    return out;
+  }
+
+  // Build JS class string with constructor dispatch supporting overloading + this(...)
+  let js = `class ${className}${superName ? " extends " + superName : ""} {\n`;
+  js += `  constructor(...__args) {\n`;
+  if (superName) {
+    // Handle super(...) inside matched constructor by deferring via helper or direct extraction
+    const ctor = constructors[0];
+    if (!ctor) throw new Error(`Geen constructor gevonden in ${className}.`);
+    const superCallMatch = ctor.body.match(/super\s*\(([^)]*)\)\s*;/);
+    if (!superCallMatch) throw new Error(`Constructor van ${className} roept super(...) niet aan!`);
+    const pBind = ctor.params.map((p, idx) => `let ${p} = __args[${idx}];`).join("\n    ");
+    const restBody = ctor.body.replace(/super\s*\(([^)]*)\)\s*;/, "");
+    const tBody = qualifyIdentifiers(transpileJavaStatements(restBody), ctor.params);
+    js += `    ${pBind}\n    super(${superCallMatch[1]});\n`;
+    for (const f of fields) {
+      js += `    this.${f.name} = ${f.init !== null ? f.init : "undefined"};\n`;
+    }
+    js += `    ${tBody}\n`;
+  } else {
+    for (const f of fields) {
+      js += `    this.${f.name} = ${f.init !== null ? f.init : "undefined"};\n`;
+    }
+    js += `    this.__ctorDispatch(...__args);\n`;
+  }
+  js += `  }\n`;
+
+  if (!superName) {
+    js += `  __ctorDispatch(...__args) {\n`;
+    for (const c of constructors) {
+      js += `    if (__args.length === ${c.params.length}) { return this.__ctor_${c.params.length}(...__args); }\n`;
+    }
+    js += `    throw new Error("Geen constructor met " + __args.length + " parameters.");\n`;
+    js += `  }\n`;
+
+    for (const c of constructors) {
+      let cBody = c.body.replace(/\bthis\s*\(([^)]*)\)\s*;/g, "return this.__ctorDispatch($1);");
+      cBody = qualifyIdentifiers(transpileJavaStatements(cBody), c.params);
+      js += `  __ctor_${c.params.length}(${c.params.join(", ")}) {\n    ${cBody}\n  }\n`;
+    }
+  }
+
+  for (const m of methods) {
+    const mBody = qualifyIdentifiers(transpileJavaStatements(m.body), m.params);
+    js += `  ${m.isStatic ? "static " : ""}${m.name}(${m.params.join(", ")}) {\n    ${mBody}\n  }\n`;
+  }
+  js += `}\n`;
+  for (const sf of staticFields) {
+    js += `${className}.${sf.name} = ${sf.init !== null ? sf.init : "0"};\n`;
+  }
+  return js;
+}
+
+const GRADERS = {
+  p1_verkoopprijs(code) {
+    const tests = [];
+    const m = extractMethodJS(code, "berekenVerkoopprijsMetKorting");
+    if (!m) return [{ name: "Methodesignatuur", ok: false, detail: "Methode berekenVerkoopprijsMetKorting niet gevonden." }];
+    let fn;
+    try {
+      fn = new Function(...m.params, m.jsBody);
+    } catch (e) {
+      return [{ name: "Compilatie / Syntax", ok: false, detail: "Syntaxfout: " + e.message }];
+    }
+    const cases = [
+      { label: "Zonder lidmaatschap: 18.99 EUR, 21% BTW -> 22.9779", args: [18.99, 21, false], exp: 22.9779 },
+      { label: "Met lidmaatschap (10% korting): 100 EUR, 21% BTW -> 108.90", args: [100.0, 21, true], exp: 108.9 },
+      { label: "6% BTW zonder korting: 50 EUR -> 53.00", args: [50.0, 6, false], exp: 53.0 },
+      { label: "0% BTW met korting: 20 EUR -> 18.00", args: [20.0, 0, true], exp: 18.0 }
+    ];
+    // Controleer expliciet op gehele deling in broncode (btwPercentage / 100 zonder .0 of cast)
+    const intDivTrap = /\bbtwPercentage\s*\/\s*100(?!\.\d)/.test(stripJavaComments(code)) && !/\(\s*double\s*\)\s*btwPercentage/.test(stripJavaComments(code));
+    if (intDivTrap) {
+      tests.push({ name: "Gehele-deling check (Java int / int)", ok: false, detail: "Pas op! In Java geeft btwPercentage / 100 altijd 0 (gehele deling). Gebruik 100.0 of (double)." });
+    }
+    for (const c of cases) {
+      try {
+        const res = fn(...c.args);
+        const pass = typeof res === "number" && Math.abs(res - c.exp) < 0.001 && !intDivTrap;
+        tests.push({ name: c.label, ok: pass, detail: pass ? `OK (${res.toFixed(4)})` : `Verwacht ${c.exp}, kreeg ${res}` });
+      } catch (e) {
+        tests.push({ name: c.label, ok: false, detail: "Fout tijdens uitvoering: " + e.message });
+      }
+    }
+    return tests;
+  },
+
+  p2_spelletjes(code) {
+    const m = extractMethodJS(code, "isGeldigAantalSpelletjes");
+    if (!m) return [{ name: "Methodesignatuur", ok: false, detail: "Methode isGeldigAantalSpelletjes niet gevonden." }];
+    let fn;
+    try { fn = new Function(...m.params, m.jsBody); }
+    catch (e) { return [{ name: "Syntax", ok: false, detail: e.message }]; }
+
+    const cases = [
+      { label: "Ondergrens geldig: 1 -> true", v: 1, exp: true },
+      { label: "Bovengrens geldig: 25 -> true", v: 25, exp: true },
+      { label: "Midden oneven: 13 -> true", v: 13, exp: true },
+      { label: "Even getal binnen bereik: 10 -> false", v: 10, exp: false },
+      { label: "Net onder grens: 0 -> false", v: 0, exp: false },
+      { label: "Negatief oneven: -3 -> false", v: -3, exp: false },
+      { label: "Net boven grens (oneven!): 27 -> false", v: 27, exp: false }
+    ];
+    return cases.map(c => {
+      try {
+        const res = fn(c.v);
+        return { name: c.label, ok: res === c.exp, detail: res === c.exp ? "OK" : `Verwacht ${c.exp}, kreeg ${res}` };
+      } catch (e) {
+        return { name: c.label, ok: false, detail: e.message };
+      }
+    });
+  },
+
+  p3_plant(code) {
+    const clean = stripJavaComments(code);
+    const tests = [];
+    tests.push({
+      name: "Conventie: constructor chaining via this(...)",
+      ok: /\bthis\s*\(\s*naam\s*,\s*soortCode\s*,\s*100\s*\)/.test(clean) || /\bthis\s*\([^)]+,[^)]+,[^)]+\)/.test(clean),
+      detail: /\bthis\s*\([^)]+,[^)]+,[^)]+\)/.test(clean) ? "OK: korte constructor delegeert via this(...)" : "Gebruik this(naam, soortCode, 100); in de constructor met 2 parameters."
+    });
+    let PlantClass;
+    try {
+      const jsClass = transpileSimpleJavaClass(code, "Plant");
+      PlantClass = new Function("IllegalArgumentException", jsClass + "\nreturn Plant;")(IllegalArgumentException);
+    } catch (e) {
+      tests.push({ name: "Compilatie klasse Plant", ok: false, detail: e.message });
+      return tests;
+    }
+
+    const assertThrowsIAE = (label, fn) => {
+      try {
+        fn();
+        tests.push({ name: label, ok: false, detail: "Verwachtte IllegalArgumentException, maar er werd geen exception gegooid!" });
+      } catch (e) {
+        const ok = e instanceof IllegalArgumentException;
+        tests.push({ name: label, ok, detail: ok ? "OK: IllegalArgumentException geworpen" : `Verkeerde fout (${e.name}: ${e.message}) — check null vóór isBlank()!` });
+      }
+    };
+
+    try {
+      const p1 = new PlantClass("Rufa", "A", 60);
+      const ok1 = p1.getNaam() === "Rufa" && p1.getSoortCode() === "A" && p1.getHoogteInCm() === 60;
+      tests.push({ name: "Geldige Plant(\"Rufa\", 'A', 60)", ok: ok1, detail: ok1 ? "OK" : `Waarden kloppen niet: ${p1.getNaam()}, ${p1.getSoortCode()}, ${p1.getHoogteInCm()}` });
+    } catch (e) {
+      tests.push({ name: "Geldige Plant(\"Rufa\", 'A', 60)", ok: false, detail: e.message });
+    }
+
+    try {
+      const p2 = new PlantClass("Buxus", "C");
+      const ok2 = p2.getNaam() === "Buxus" && p2.getSoortCode() === "C" && p2.getHoogteInCm() === 100;
+      tests.push({ name: "2-param constructor stelt hoogte in op 100", ok: ok2, detail: ok2 ? "OK (hoogte = 100)" : `Verwacht hoogte 100, kreeg ${p2.getHoogteInCm()}` });
+    } catch (e) {
+      tests.push({ name: "2-param constructor stelt hoogte in op 100", ok: false, detail: e.message });
+    }
+
+    assertThrowsIAE("Ongeldige naam (null) werpt IllegalArgumentException", () => new PlantClass(null, "A", 100));
+    assertThrowsIAE("Ongeldige naam (\"   \") werpt IllegalArgumentException", () => new PlantClass("   ", "A", 100));
+    assertThrowsIAE("Ongeldige soortCode ('D') werpt IllegalArgumentException", () => new PlantClass("Rufa", "D", 100));
+    assertThrowsIAE("Grenswaarde hoogte 0 werpt IllegalArgumentException", () => new PlantClass("Rufa", "A", 0));
+    assertThrowsIAE("Grenswaarde hoogte 401 werpt IllegalArgumentException", () => new PlantClass("Rufa", "A", 401));
+    try {
+      const pMax = new PlantClass("Boom", "B", 400);
+      tests.push({ name: "Grenswaarde hoogte 400 is geldig", ok: pMax.getHoogteInCm() === 400, detail: "OK" });
+    } catch (e) {
+      tests.push({ name: "Grenswaarde hoogte 400 is geldig", ok: false, detail: "400 moet geldig zijn (<= 400)!" });
+    }
+    return tests;
+  },
+
+  p4_overzicht(code) {
+    const m = extractMethodJS(code, "maakOverzichtPerHoogte");
+    if (!m) return [{ name: "Methodesignatuur", ok: false, detail: "Methode maakOverzichtPerHoogte niet gevonden." }];
+    let fn;
+    try { fn = new Function(...m.params, m.jsBody); }
+    catch (e) { return [{ name: "Syntax", ok: false, detail: e.message }]; }
+
+    const cases = [
+      { label: "Grenswaarden [80, 81, 100, 101] -> [1, 2, 1]", input: [80, 81, 100, 101], exp: [1, 2, 1] },
+      { label: "Typische planten [30, 60, 80, 90, 100, 150, 250] -> [3, 2, 2]", input: [30, 60, 80, 90, 100, 150, 250], exp: [3, 2, 2] },
+      { label: "Lege array [] -> [0, 0, 0]", input: [], exp: [0, 0, 0] }
+    ];
+    return cases.map(c => {
+      try {
+        const res = fn(c.input);
+        const ok = Array.isArray(res) && res.length === 3 && res[0] === c.exp[0] && res[1] === c.exp[1] && res[2] === c.exp[2];
+        return { name: c.label, ok, detail: ok ? `OK (${JSON.stringify(res)})` : `Verwacht ${JSON.stringify(c.exp)}, kreeg ${JSON.stringify(res)}` };
+      } catch (e) {
+        return { name: c.label, ok: false, detail: e.message };
+      }
+    });
+  },
+
+  p5_fiets(code) {
+    const clean = stripJavaComments(code);
+    const tests = [];
+    tests.push({
+      name: "Conventie: @Override aanwezig",
+      ok: /@Override/.test(clean),
+      detail: /@Override/.test(clean) ? "OK" : "Vergeet de annotatie @Override boven berekenMaxAfstand niet!"
+    });
+    tests.push({
+      name: "Conventie: hergebruik via super.berekenMaxAfstand(...)",
+      ok: /super\.berekenMaxAfstand\s*\(/.test(clean),
+      detail: /super\.berekenMaxAfstand\s*\(/.test(clean) ? "OK" : "Gebruik super.berekenMaxAfstand(uren) voor efficiënt hergebruik!"
+    });
+    tests.push({
+      name: "Conventie: instanceof ElektrischeFiets gebruikt",
+      ok: /instanceof\s+ElektrischeFiets/.test(clean),
+      detail: /instanceof\s+ElektrischeFiets/.test(clean) ? "OK" : "Gebruik instanceof ElektrischeFiets in telElektrischeFietsen."
+    });
+
+    class Fiets {
+      constructor(snelheid) { this.snelheid = snelheid; }
+      getSnelheid() { return this.snelheid; }
+      berekenMaxAfstand(uren) { return this.snelheid * uren; }
+    }
+
+    let EF;
+    try {
+      const jsClass = transpileSimpleJavaClass(code, "ElektrischeFiets");
+      EF = new Function("Fiets", jsClass + "\nreturn ElektrischeFiets;")(Fiets);
+    } catch (e) {
+      tests.push({ name: "Compilatie ElektrischeFiets", ok: false, detail: e.message });
+      return tests;
+    }
+
+    try {
+      const ef = new EF(25, 60);
+      const a1 = ef.berekenMaxAfstand(2);
+      const a2 = ef.berekenMaxAfstand(4);
+      tests.push({ name: "Afstand onder bereik: 25 km/u * 2u (bereik 60) -> 50", ok: a1 === 50, detail: a1 === 50 ? "OK (50)" : `Verwacht 50, kreeg ${a1}` });
+      tests.push({ name: "Afstand geplafonneerd op bereik: 25 km/u * 4u (bereik 60) -> 60", ok: a2 === 60, detail: a2 === 60 ? "OK (60)" : `Verwacht 60, kreeg ${a2}` });
+      const vloot = [new Fiets(18), new EF(25, 60), new Fiets(20), new EF(28, 80)];
+      const count = EF.telElektrischeFietsen(vloot);
+      tests.push({ name: "telElektrischeFietsen([F, EF, F, EF]) -> 2", ok: count === 2, detail: count === 2 ? "OK (2)" : `Verwacht 2, kreeg ${count}` });
+    } catch (e) {
+      tests.push({ name: "Uitvoering unit-tests", ok: false, detail: e.message });
+    }
+    return tests;
+  },
+
+  p6_dto(code) {
+    const clean = stripJavaComments(code);
+    const tests = [];
+    const recOk = /public\s+record\s+PlantDTO\s*\(\s*String\s+naam\s*,\s*char\s+soortCode\s*,\s*int\s+hoogteInCm\s*\)/.test(clean);
+    tests.push({
+      name: "Record PlantDTO(String naam, char soortCode, int hoogteInCm)",
+      ok: recOk,
+      detail: recOk ? "OK: exacte record-definitie en parametervolgorde" : "Controleer: public record PlantDTO(String naam, char soortCode, int hoogteInCm) {}"
+    });
+    const m = extractMethodJS(code, "zetOmNaarDTOs");
+    if (!m) {
+      tests.push({ name: "Methode zetOmNaarDTOs", ok: false, detail: "Methode zetOmNaarDTOs niet gevonden." });
+      return tests;
+    }
+
+    class PlantDTO {
+      constructor(naam, soortCode, hoogteInCm) { this._n = naam; this._s = soortCode; this._h = hoogteInCm; }
+      naam() { return this._n; }
+      soortCode() { return this._s; }
+      hoogteInCm() { return this._h; }
+    }
+    class Plant {
+      constructor(n, s, h) { this._n = n; this._s = s; this._h = h; }
+      getNaam() { return this._n; }
+      getSoortCode() { return this._s; }
+      getHoogteInCm() { return this._h; }
+    }
+
+    try {
+      const fn = new Function("PlantDTO", ...m.params, m.jsBody);
+      const input = [new Plant("Rufa", "A", 60), new Plant("Buxus", "C", 120)];
+      const res = fn(PlantDTO, input);
+      const ok = Array.isArray(res) && res.length === 2
+        && res[0] instanceof PlantDTO && res[0].naam() === "Rufa" && res[0].soortCode() === "A" && res[0].hoogteInCm() === 60
+        && res[1] instanceof PlantDTO && res[1].naam() === "Buxus" && res[1].hoogteInCm() === 120;
+      tests.push({ name: "Conversie van 2 Planten naar PlantDTO[]", ok, detail: ok ? "OK: alle DTO-velden correct overgenomen" : "Controleer het aanmaken en vullen van PlantDTO[]." });
+      const empty = fn(PlantDTO, []);
+      tests.push({ name: "Lege lijst -> lege PlantDTO[]", ok: Array.isArray(empty) && empty.length === 0, detail: "OK" });
+    } catch (e) {
+      tests.push({ name: "Uitvoering zetOmNaarDTOs", ok: false, detail: e.message });
+    }
+    return tests;
+  },
+
+  p7_spel(code) {
+    const tests = [];
+    let SpelClass;
+    try {
+      const jsClass = transpileSimpleJavaClass(code, "Spel");
+      SpelClass = new Function("IllegalArgumentException", jsClass + "\nreturn Spel;")(IllegalArgumentException);
+    } catch (e) {
+      return [{ name: "Compilatie klasse Spel", ok: false, detail: e.message }];
+    }
+
+    const cases = [
+      { s: 1, c: 1, exp: "Gelijk", l: "Schaar vs Schaar -> Gelijk" },
+      { s: 1, c: 3, exp: "Speler", l: "Schaar (1) vs Papier (3) -> Speler" },
+      { s: 2, c: 1, exp: "Speler", l: "Steen (2) vs Schaar (1) -> Speler" },
+      { s: 3, c: 2, exp: "Speler", l: "Papier (3) vs Steen (2) -> Speler" },
+      { s: 1, c: 2, exp: "Computer", l: "Schaar (1) vs Steen (2) -> Computer" },
+      { s: 3, c: 1, exp: "Computer", l: "Papier (3) vs Schaar (1) -> Computer" }
+    ];
+    for (const tc of cases) {
+      try {
+        const sp = new SpelClass(tc.s, tc.c);
+        const res = sp.bepaalWinnaar();
+        tests.push({ name: tc.l, ok: res === tc.exp, detail: res === tc.exp ? "OK" : `Verwacht "${tc.exp}", kreeg "${res}"` });
+      } catch (e) {
+        tests.push({ name: tc.l, ok: false, detail: e.message });
+      }
+    }
+    try {
+      new SpelClass(0, 2);
+      tests.push({ name: "Ongeldige keuze (0) werpt IllegalArgumentException", ok: false, detail: "Geen exception gegooid!" });
+    } catch (e) {
+      tests.push({ name: "Ongeldige keuze (0) werpt IllegalArgumentException", ok: e instanceof IllegalArgumentException, detail: e instanceof IllegalArgumentException ? "OK" : e.message });
+    }
+    try {
+      new SpelClass(2, 4);
+      tests.push({ name: "Ongeldige keuze (4) werpt IllegalArgumentException", ok: false, detail: "Geen exception gegooid!" });
+    } catch (e) {
+      tests.push({ name: "Ongeldige keuze (4) werpt IllegalArgumentException", ok: e instanceof IllegalArgumentException, detail: e instanceof IllegalArgumentException ? "OK" : e.message });
+    }
+    return tests;
+  },
+
+  p8_lift(code) {
+    const clean = stripJavaComments(code);
+    const tests = [];
+    // 1. Test Lift class
+    let LiftClass;
+    try {
+      const jsClass = transpileSimpleJavaClass(code, "Lift");
+      LiftClass = new Function("IllegalArgumentException", jsClass + "\nreturn Lift;")(IllegalArgumentException);
+    } catch (e) {
+      tests.push({ name: "Compilatie klasse Lift", ok: false, detail: e.message });
+      return tests;
+    }
+
+    try {
+      const l = new LiftClass(5);
+      l.gaNaarOmhoog(2);
+      tests.push({ name: "Lift(5): gaNaarOmhoog(2) -> verdieping 2", ok: l.getVerdieping() === 2, detail: `Verdieping = ${l.getVerdieping()}` });
+      l.gaNaarOmhoog(10);
+      tests.push({ name: "Plafonneren: daarna gaNaarOmhoog(10) -> verdieping 5", ok: l.getVerdieping() === 5, detail: `Verdieping = ${l.getVerdieping()}` });
+    } catch (e) {
+      tests.push({ name: "Normale werking Lift", ok: false, detail: e.message });
+    }
+
+    for (const bad of [0, -2]) {
+      try {
+        const l = new LiftClass(5);
+        l.gaNaarOmhoog(bad);
+        tests.push({ name: `gaNaarOmhoog(${bad}) werpt IllegalArgumentException`, ok: false, detail: "Geen exception gegooid!" });
+      } catch (e) {
+        tests.push({ name: `gaNaarOmhoog(${bad}) werpt IllegalArgumentException`, ok: e instanceof IllegalArgumentException, detail: e instanceof IllegalArgumentException ? "OK" : e.message });
+      }
+    }
+
+    // 2. Test JUnit 5 structuur (BVA grens 0 + negatief + assertThrows met lambda)
+    const hasParam = /@ParameterizedTest/.test(clean);
+    const vsMatch = clean.match(/@ValueSource\s*\(\s*ints\s*=\s*\{([^}]*)\}\s*\)/);
+    const nums = vsMatch ? vsMatch[1].split(",").map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n)) : [];
+    const hasZeroAndNeg = nums.includes(0) && nums.some(n => n < 0);
+    const hasAssertThrows = /assertThrows\s*\(\s*IllegalArgumentException\.class\s*,\s*\(\s*\)\s*->\s*lift\.gaNaarOmhoog\s*\(\s*aantal\s*\)\s*\)/.test(clean);
+
+    tests.push({
+      name: "JUnit 5: @ParameterizedTest + @ValueSource met grens 0 en negatieve waarde",
+      ok: hasParam && hasZeroAndNeg,
+      detail: (hasParam && hasZeroAndNeg) ? `OK (getest: ${nums.join(", ")})` : "Zet minstens grenswaarde 0 en een negatief getal (bv. -1) in @ValueSource(ints = { 0, -1, -5 })."
+    });
+    tests.push({
+      name: "JUnit 5: assertThrows(IllegalArgumentException.class, () -> lift.gaNaarOmhoog(aantal))",
+      ok: hasAssertThrows,
+      detail: hasAssertThrows ? "OK: juiste lambda-syntax in assertThrows" : "Gebruik: assertThrows(IllegalArgumentException.class, () -> lift.gaNaarOmhoog(aantal));"
+    });
+    return tests;
+  }
+};
+
+/* ============================================================================
+   3. STATE MANAGEMENT (localStorage)
+   ============================================================================ */
+
+const STORAGE_KEY = "oosd1_hogent_2627_v1";
+
+function defaultState() {
+  return {
+    view: "part",       // "part" | "exam" | "cheatsheet"
+    activePartId: 1,
+    activeTab: "learn", // "learn" | "quiz"
+    quizIndex: 0,
+    answers: {},        // { qid: { correct: bool, userVal: any, submitted: bool, testResults?: [] } }
+    codeDrafts: {},     // { qid: string }
+    hintsShown: {},     // { qid: number }
+    examState: null,    // { qIds: [], idx: 0, answers: {}, finished: false }
+    examBestScore: null // op 20
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    return Object.assign(defaultState(), JSON.parse(raw));
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function confirmReset() {
+  if (confirm("Alle opgeslagen quizscores en code-oplossingen voor OOSD I wissen?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState();
+    renderAll();
+  }
+}
+
+/* ============================================================================
+   4. HELPER FUNCTIES VOOR SCORES & DIAGRAMMEN
+   ============================================================================ */
+
+function getPartScore(partId) {
+  const part = COURSE_PARTS.find(p => p.id === partId);
+  let correct = 0, answered = 0;
+  for (const q of part.questions) {
+    const a = state.answers[q.id];
+    if (a && a.submitted) {
+      answered++;
+      if (a.correct) correct++;
+    }
+  }
+  return { correct, answered, total: part.questions.length };
+}
+
+function getGlobalScore() {
+  let correct = 0, total = 0;
+  for (const p of COURSE_PARTS) {
+    const s = getPartScore(p.id);
+    correct += s.correct;
+    total += s.total;
+  }
+  return { correct, total };
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderDiagram(type) {
+  if (type === "three-layer") {
+    return `
+      <div class="my-3 p-4 rounded-lg border border-[var(--border)] bg-[var(--sidebar)] overflow-x-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch text-xs">
+          <div class="p-3 rounded-md bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between">
+            <div>
+              <div class="font-bold text-[var(--primary)]">1. Presentatielaag (cui)</div>
+              <div class="text-[var(--muted-foreground)] mt-1">TuincentrumApplicatie</div>
+              <ul class="mt-2 space-y-1 text-[var(--foreground)] list-disc list-inside">
+                <li>Menu &amp; Scanner invoer</li>
+                <li><code>printf</code> uitvoer</li>
+                <li><code>try-catch</code> foutmeldingen</li>
+              </ul>
+            </div>
+            <div class="mt-2 pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)]">Kent ENKEL <code>DomeinController</code> &amp; <code>DTO</code></div>
+          </div>
+
+          <div class="p-3 rounded-md bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between">
+            <div>
+              <div class="font-bold text-[var(--primary)]">2. Domeinlaag (domein + dto)</div>
+              <div class="text-[var(--muted-foreground)] mt-1">DomeinController · Tuincentrum · Plant · PlantDTO</div>
+              <ul class="mt-2 space-y-1 text-[var(--foreground)] list-disc list-inside">
+                <li>Domeinregels &amp; validatie</li>
+                <li>Berekeningen (Expert)</li>
+                <li>Omzetting domein → DTO</li>
+              </ul>
+            </div>
+            <div class="mt-2 pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)]">NOOIT <code>Scanner</code> of <code>println</code>!</div>
+          </div>
+
+          <div class="p-3 rounded-md bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between">
+            <div>
+              <div class="font-bold text-[var(--primary)]">3. Persistentielaag (persistentie)</div>
+              <div class="text-[var(--muted-foreground)] mt-1">PlantMapper</div>
+              <ul class="mt-2 space-y-1 text-[var(--foreground)] list-disc list-inside">
+                <li>Startdata / databank</li>
+                <li>Levert domeinobjecten aan Repository</li>
+              </ul>
+            </div>
+            <div class="mt-2 pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)]">Enkel aangesproken door Repository</div>
+          </div>
+        </div>
+        <div class="text-xs text-center text-[var(--muted-foreground)] mt-2.5">
+          Richting van aanroepen: <strong>main.StartUp</strong> → <strong>cui</strong> → <strong>DomeinController</strong> → <strong>Domein/Repository</strong> → <strong>persistentie.Mapper</strong>
+        </div>
+      </div>`;
+  }
+  if (type === "uml-legend") {
+    return `
+      <div class="my-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="uml-box rounded-md overflow-hidden">
+          <div class="px-3 py-2 text-center font-bold bg-[var(--sidebar)]">Plant</div>
+          <div class="uml-divider px-3 py-2 space-y-1">
+            <div>- naam : String {readOnly}</div>
+            <div>- hoogteInCm : int</div>
+            <div class="underline">- MAX_HOOGTE : int = 400 {readOnly}</div>
+          </div>
+          <div class="uml-divider px-3 py-2 space-y-1">
+            <div>+ &lt;&lt;create&gt;&gt; Plant(naam: String, ...)</div>
+            <div>+ berekenVerkoopprijs() : double</div>
+            <div>- controleerNaam(naam: String) : void</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+          <div class="font-bold text-[var(--foreground)]">UML → Java Cheat-Tabel</div>
+          <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[var(--foreground)]">
+            <code>-</code><span><code>private</code></span>
+            <code>+</code><span><code>public</code></span>
+            <code>#</code><span><code>protected</code></span>
+            <code><u>onderstreept</u></code><span><code>static</code></span>
+            <code>{readOnly}</code><span><code>final</code></span>
+            <code><em>cursieve naam</em></code><span><code>abstract</code></span>
+            <code>A ──▷ B</code><span><code>A extends B</code> (overerving)</span>
+            <code>A ───&gt; B (1)</code><span><code>private B rolnaam;</code> in A</span>
+            <code>A ───&gt; B (0..*)</code><span><code>private List&lt;B&gt; rolnaam;</code></span>
+          </div>
+        </div>
+      </div>`;
+  }
+  return "";
+}
+
+/* ============================================================================
+   5. RENDERING — SIDEBAR, HEADER, UITLEG, QUIZ, EINDEXAMEN, SPIEKBRIEF
+   ============================================================================ */
+
+function toggleSidebar(open) {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("mobileOverlay");
+  if (open) {
+    sb.classList.add("open");
+    ov.classList.remove("hidden");
+  } else {
+    sb.classList.remove("open");
+    ov.classList.add("hidden");
+  }
+}
+
+function openPart(partId, tab = "learn") {
+  state.view = "part";
+  state.activePartId = partId;
+  state.activeTab = tab;
+  if (tab === "quiz") state.quizIndex = 0;
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openView(viewName) {
+  state.view = viewName;
+  if (viewName === "exam" && !state.examState) startNewExam();
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderSidebar() {
+  const nav = document.getElementById("sidebarNav");
+  nav.innerHTML = COURSE_PARTS.map(p => {
+    const s = getPartScore(p.id);
+    const isActive = state.view === "part" && state.activePartId === p.id;
+    let badgeClass = "text-[var(--muted-foreground)]";
+    let badgeText = `${s.correct}/${s.total}`;
+    if (s.answered === 0) badgeText = "Start";
+    else if (s.correct === s.total) badgeClass = "badge-ok px-1.5 py-0.5 rounded font-semibold";
+    else if (s.answered === s.total) badgeClass = "badge-mix px-1.5 py-0.5 rounded font-semibold";
+
+    return `
+      <button onclick="openPart(${p.id}, 'learn')" class="nav-item ${isActive ? "active" : ""} w-full text-left px-3 py-2 rounded-md flex items-center justify-between gap-2 text-xs">
+        <span class="truncate text-[var(--foreground)] ${isActive ? "font-semibold" : ""}">
+          <span class="text-[var(--muted-foreground)] mr-1">${p.id}.</span>${p.shortTitle}
+        </span>
+        <span class="shrink-0 tabular-nums text-xs ${badgeClass}">${badgeText}</span>
+      </button>`;
+  }).join("");
+
+  const g = getGlobalScore();
+  const pct = Math.round((g.correct / g.total) * 100);
+  document.getElementById("globalScoreText").textContent = `${g.correct} / ${g.total} (${pct}%)`;
+  document.getElementById("globalProgressBar").style.width = pct + "%";
+
+  document.getElementById("nav-exam").classList.toggle("active", state.view === "exam");
+  document.getElementById("nav-cheatsheet").classList.toggle("active", state.view === "cheatsheet");
+  document.getElementById("examBestBadge").textContent = state.examBestScore !== null ? `${state.examBestScore}/20` : "—";
+}
+
+function renderHeader() {
+  const eyebrow = document.getElementById("headerEyebrow");
+  const title = document.getElementById("headerTitle");
+  const tabs = document.getElementById("headerModeTabs");
+
+  if (state.view === "part") {
+    const part = COURSE_PARTS.find(p => p.id === state.activePartId);
+    const s = getPartScore(part.id);
+    eyebrow.textContent = `Deel ${part.id} van ${COURSE_PARTS.length} · ${part.examWeight}`;
+    title.textContent = part.title;
+    tabs.innerHTML = `
+      <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
+        <button onclick="switchPartTab('learn')" class="px-3 py-1 rounded font-medium transition-colors ${state.activeTab === "learn" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+          Uitleg
+        </button>
+        <button onclick="switchPartTab('quiz')" class="px-3 py-1 rounded font-medium transition-colors flex items-center gap-1.5 ${state.activeTab === "quiz" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+          Quiz <span class="tabular-nums opacity-85">(${s.correct}/${s.total})</span>
+        </button>
+      </div>`;
+  } else if (state.view === "exam") {
+    eyebrow.textContent = "Cumulatieve toets over alle 8 delen · Quotering op 20 zoals op HOGENT";
+    title.textContent = "Eindexamen Mix (10 vragen)";
+    tabs.innerHTML = `<button onclick="startNewExam()" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">Nieuwe trekking</button>`;
+  } else {
+    eyebrow.textContent = "Open-boek snelle referentie voor Examen Deel 1 & Deel 2";
+    title.textContent = "HOGENT OOSD I Spiekbrief";
+    tabs.innerHTML = "";
+  }
+}
+
+function switchPartTab(tab) {
+  state.activeTab = tab;
+  saveState();
+  renderAll();
+}
+
+function renderLearnView(part) {
+  const s = getPartScore(part.id);
+  const prevBtn = part.id > 1
+    ? `<button onclick="openPart(${part.id - 1}, 'learn')" class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">← Deel ${part.id - 1}</button>`
+    : `<span></span>`;
+
+  return `
+    <div class="space-y-5">
+      <!-- In 30 seconden -->
+      <section class="callout-tip rounded-lg p-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)] mb-1">In 30 seconden</div>
+        <p class="text-sm text-[var(--foreground)] m-0">${part.summary30s}</p>
+      </section>
+
+      <!-- Compacte uitlegblokken -->
+      ${part.sections.map(sec => `
+        <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
+          <p class="text-sm text-[var(--foreground)] m-0">${sec.body}</p>
+          ${sec.diagram ? renderDiagram(sec.diagram) : ""}
+          ${sec.code ? `<pre class="code-block rounded-md p-3.5 overflow-x-auto m-0"><code>${escapeHtml(sec.code)}</code></pre>` : ""}
+        </section>
+      `).join("")}
+
+      <!-- Examen-valkuilen -->
+      <section class="callout-trap rounded-lg p-4 space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Examen-valkuilen (hier verlies je punten op HOGENT)</div>
+        <ul class="space-y-1.5 text-sm text-[var(--foreground)] list-disc list-inside m-0">
+          ${part.traps.map(t => `<li>${t}</li>`).join("")}
+        </ul>
+      </section>
+
+      <!-- Actiebalk -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        ${prevBtn}
+        <button onclick="switchPartTab('quiz')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition-opacity">
+          ${s.answered > 0 ? `Verder met Quiz (${s.correct}/${s.total})` : `Start Quiz van Deel ${part.id} (5 vragen)`} →
+        </button>
+      </div>
+    </div>`;
+}
+
+function renderQuestionCard(q, context) {
+  // context: { mode: "part" | "exam", idx, total, ansObj }
+  const ans = context.ansObj || {};
+  const submitted = Boolean(ans.submitted);
+  const typeLabel = q.type === "code" ? "Java Codeeropdracht" : q.type === "short" ? "Kort antwoord" : "Meerkeuze";
+
+  let badges = `<span class="text-xs font-semibold px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${typeLabel}</span>`;
+  if (q.mixLabel) {
+    badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-mix">${q.mixLabel}</span>`;
+  }
+  if (q.type === "code") {
+    badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-code">Live JUnit-controle</span>`;
+  }
+  if (submitted) {
+    badges += ans.correct
+      ? `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-ok">Juist</span>`
+      : `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-err">Nog niet juist</span>`;
+  }
+
+  let bodyHtml = "";
+
+  if (q.type === "mcq") {
+    bodyHtml = `
+      <div class="space-y-2.5 mt-4">
+        ${q.options.map((opt, idx) => {
+          let cls = "option-btn";
+          if (submitted) {
+            if (idx === q.correct) cls += " correct";
+            else if (idx === ans.userVal && idx !== q.correct) cls += " wrong";
+          } else if (ans.userVal === idx) {
+            cls += " selected";
+          }
+          const letter = String.fromCharCode(65 + idx);
+          return `
+            <button ${submitted ? "disabled" : ""} onclick="selectMcq('${q.id}', ${idx}, '${context.mode}')"
+              class="${cls} w-full text-left p-3.5 rounded-lg border border-[var(--border)] bg-[var(--card)] flex items-start gap-3 text-sm text-[var(--foreground)]">
+              <span class="shrink-0 w-6 h-6 rounded-full border border-[var(--border)] flex items-center justify-center text-xs font-bold">${letter}</span>
+              <span class="min-w-0 break-words">${escapeHtml(opt)}</span>
+            </button>`;
+        }).join("")}
+      </div>
+      ${!submitted ? `
+        <div class="mt-4">
+          <button onclick="submitMcq('${q.id}', '${context.mode}')" ${ans.userVal === undefined ? "disabled" : ""}
+            class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold disabled:opacity-40">
+            Controleer antwoord
+          </button>
+        </div>` : ""}`;
+  } else if (q.type === "short") {
+    const val = ans.userVal !== undefined ? ans.userVal : "";
+    const hintVisible = (state.hintsShown[q.id] || 0) > 0;
+    bodyHtml = `
+      <div class="mt-4 space-y-3">
+        <div class="flex flex-wrap gap-2">
+          <input id="shortInput-${q.id}" type="text" value="${escapeHtml(val)}" ${submitted ? "disabled" : ""}
+            placeholder="${escapeHtml(q.placeholder || "Typ je antwoord...")}"
+            onkeydown="if(event.key==='Enter') submitShort('${q.id}', '${context.mode}')"
+            class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-sm font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          ${!submitted ? `
+            <button onclick="submitShort('${q.id}', '${context.mode}')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">
+              Controleer
+            </button>` : ""}
+        </div>
+        ${!submitted && q.hint ? `
+          <div>
+            ${hintVisible
+              ? `<div class="text-xs p-2.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-[var(--muted-foreground)]"><strong>Hint:</strong> ${q.hint}</div>`
+              : `<button onclick="showNextHint('${q.id}')" class="text-xs text-[var(--link)] hover:underline">Toon hint</button>`}
+          </div>` : ""}
+        ${submitted && !ans.correct ? `<div class="text-xs text-[var(--foreground)]">Verwacht antwoord: <code class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--border)]">${escapeHtml(q.accepted[0])}</code></div>` : ""}
+      </div>`;
+  } else if (q.type === "code") {
+    const draft = state.codeDrafts[q.id] !== undefined ? state.codeDrafts[q.id] : q.starterCode;
+    const hintCount = state.hintsShown[q.id] || 0;
+    const tests = ans.testResults || [];
+    const passedCount = tests.filter(t => t.ok).length;
+    const showSol = Boolean(ans.showSolution);
+
+    bodyHtml = `
+      <div class="mt-4 space-y-3">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>Java-editor (Tab voegt 4 spaties in)</span>
+          <div class="flex items-center gap-3">
+            ${q.hints && hintCount < q.hints.length ? `<button onclick="showNextHint('${q.id}')" class="text-[var(--link)] hover:underline">Hint (${hintCount}/${q.hints.length})</button>` : ""}
+            <button onclick="resetCodeDraft('${q.id}')" class="hover:text-[var(--foreground)]">Reset code</button>
+            <button onclick="toggleSolution('${q.id}', '${context.mode}')" class="hover:text-[var(--foreground)]">${showSol ? "Verberg modeloplossing" : "Toon modeloplossing"}</button>
+          </div>
+        </div>
+
+        <textarea id="codeEditor-${q.id}" rows="13" spellcheck="false"
+          oninput="saveCodeDraft('${q.id}', this.value)"
+          onkeydown="handleCodeTab(event, '${q.id}')"
+          class="code-editor rounded-md p-3.5">${escapeHtml(draft)}</textarea>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="runCodeGrader('${q.id}', '${context.mode}')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">
+            Voer Java-tests uit
+          </button>
+          ${tests.length ? `<span class="text-xs font-semibold tabular-nums ${passedCount === tests.length ? "text-[var(--success)]" : "text-[var(--error)]"}">${passedCount} / ${tests.length} testen geslaagd</span>` : ""}
+        </div>
+
+        ${hintCount > 0 ? `
+          <div class="space-y-1.5">
+            ${q.hints.slice(0, hintCount).map((h, i) => `
+              <div class="text-xs p-2.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-[var(--foreground)]">
+                <strong>Hint ${i + 1}:</strong> ${h}
+              </div>`).join("")}
+          </div>` : ""}
+
+        ${tests.length ? `
+          <div class="rounded-md border border-[var(--border)] bg-[var(--sidebar)] overflow-hidden">
+            <div class="px-3 py-2 border-b border-[var(--border)] text-xs font-bold text-[var(--foreground)] flex items-center justify-between">
+              <span>JUnit-stijl testresultaten</span>
+              <span class="tabular-nums">${passedCount}/${tests.length}</span>
+            </div>
+            <div class="divide-y divide-[var(--border)]">
+              ${tests.map(t => `
+                <div class="px-3 py-2 text-xs flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="font-bold mr-1.5 ${t.ok ? "text-[var(--success)]" : "text-[var(--error)]"}">${t.ok ? "✓" : "✗"}</span>
+                    <span class="text-[var(--foreground)]">${escapeHtml(t.name)}</span>
+                    ${!t.ok ? `<div class="text-[var(--error)] mt-0.5 pl-4">${escapeHtml(t.detail)}</div>` : ""}
+                  </div>
+                  <span class="shrink-0 font-semibold ${t.ok ? "text-[var(--success)]" : "text-[var(--error)]"}">${t.ok ? "PASS" : "FAIL"}</span>
+                </div>`).join("")}
+            </div>
+          </div>` : ""}
+
+        ${showSol ? `
+          <div class="rounded-md border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2">
+            <div class="text-xs font-bold text-[var(--primary)]">Modeloplossing (HOGENT-stijl)</div>
+            <pre class="code-block rounded p-3 overflow-x-auto m-0"><code>${escapeHtml(q.solution)}</code></pre>
+          </div>` : ""}
+      </div>`;
+  }
+
+  return `
+    <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="text-xs font-bold text-[var(--muted-foreground)]">Vraag ${context.idx + 1} van ${context.total}</div>
+        <div class="flex flex-wrap items-center gap-1.5">${badges}</div>
+      </div>
+
+      <div class="text-sm sm:text-base font-medium text-[var(--foreground)] leading-relaxed">${q.prompt}</div>
+      ${q.code ? `<pre class="code-block rounded-md p-3.5 overflow-x-auto mt-3 mb-0"><code>${escapeHtml(q.code)}</code></pre>` : ""}
+
+      ${bodyHtml}
+
+      ${submitted ? `
+        <div class="mt-4 p-3.5 rounded-lg ${ans.correct ? "callout-ok" : "callout-tip"} text-sm text-[var(--foreground)]">
+          <div class="text-xs font-bold uppercase tracking-wider mb-1 ${ans.correct ? "text-[var(--success)]" : "text-[var(--primary)]"}">
+            ${ans.correct ? "Sterk gewerkt! Uitleg:" : "Uitleg & waarom:"}
+          </div>
+          <div>${q.explanation}</div>
+        </div>` : ""}
+    </div>`;
+}
+
+function renderQuizView(part) {
+  const s = getPartScore(part.id);
+  const idx = Math.min(state.quizIndex, part.questions.length - 1);
+  const q = part.questions[idx];
+  const ans = state.answers[q.id];
+
+  const pills = part.questions.map((item, i) => {
+    const a = state.answers[item.id];
+    let cls = "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]";
+    if (a && a.submitted) {
+      cls = a.correct ? "badge-ok" : "badge-err";
+    }
+    if (i === idx) cls += " ring-2 ring-[var(--primary)]";
+    return `<button onclick="setQuizIndex(${i})" class="px-3 py-1.5 rounded-md border text-xs font-semibold tabular-nums ${cls}">
+      ${i + 1}${item.type === "code" ? " · Code" : item.mixLabel ? " · Mix" : ""}
+    </button>`;
+  }).join("");
+
+  const allDone = s.answered === s.total;
+  const nextPartBtn = part.id < COURSE_PARTS.length
+    ? `<button onclick="openPart(${part.id + 1}, 'learn')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Ga naar Deel ${part.id + 1}: ${COURSE_PARTS[part.id].shortTitle} →</button>`
+    : `<button onclick="openView('exam')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Start Eindexamen Mix (10 vragen) →</button>`;
+
+  return `
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">${pills}</div>
+        <div class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">
+          Score Deel ${part.id}: <span class="text-[var(--foreground)]">${s.correct} / ${s.total}</span>
+        </div>
+      </div>
+
+      ${renderQuestionCard(q, { mode: "part", idx, total: part.questions.length, ansObj: ans })}
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <button onclick="setQuizIndex(${idx - 1})" ${idx === 0 ? "disabled" : ""}
+          class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--foreground)] disabled:opacity-40">
+          ← Vorige vraag
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="resetPartQuiz(${part.id})" class="px-3 py-2 rounded-md border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            Herstart quiz
+          </button>
+          ${idx < part.questions.length - 1
+            ? `<button onclick="setQuizIndex(${idx + 1})" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Volgende vraag →</button>`
+            : nextPartBtn}
+        </div>
+      </div>
+
+      ${allDone ? `
+        <div class="rounded-lg p-4 border border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-[var(--foreground)]">
+              Deel ${part.id} afgerond: ${s.correct} / ${s.total} (${Math.round(s.correct / s.total * 100)}%)
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              ${s.correct >= 4 ? "Topniveau! Je bent klaar voor het volgende deel (en de cumulatieve mixvragen)." : "Bekijk de uitleg bij de gemiste vragen of klik op 'Herstart quiz' om dit deel 100% vast te zetten."}
+            </div>
+          </div>
+          ${nextPartBtn}
+        </div>` : ""}
+    </div>`;
+}
+
+/* ============================================================================
+   6. EINDEXAMEN SIMULATOR (10 WILLEKEURIGE VRAGEN OP 20 PUNTEN)
+   ============================================================================ */
+
+function getAllQuestionsFlat() {
+  const list = [];
+  for (const p of COURSE_PARTS) {
+    for (const q of p.questions) list.push({ ...q, partId: p.id, partShort: p.shortTitle });
+  }
+  return list;
+}
+
+function startNewExam() {
+  // Kies 8 theorie/analyse vragen + 2 Java-codeeropdrachten verdeeld over de 8 delen
+  const all = getAllQuestionsFlat();
+  const nonCode = all.filter(q => q.type !== "code").sort(() => Math.random() - 0.5).slice(0, 8);
+  const codeQs = all.filter(q => q.type === "code").sort(() => Math.random() - 0.5).slice(0, 2);
+  const picked = [...nonCode, ...codeQs].sort(() => Math.random() - 0.5);
+  state.examState = {
+    qIds: picked.map(q => q.id),
+    idx: 0,
+    answers: {},
+    finished: false
+  };
+  saveState();
+  renderAll();
+}
+
+function renderExamView() {
+  if (!state.examState) startNewExam();
+  const ex = state.examState;
+  const flatMap = Object.fromEntries(getAllQuestionsFlat().map(q => [q.id, q]));
+  const qs = ex.qIds.map(id => flatMap[id]).filter(Boolean);
+  const q = qs[ex.idx];
+  const ans = ex.answers[q.id];
+
+  let correctCount = 0, answeredCount = 0;
+  for (const item of qs) {
+    const a = ex.answers[item.id];
+    if (a && a.submitted) {
+      answeredCount++;
+      if (a.correct) correctCount++;
+    }
+  }
+  const scoreOn20 = correctCount * 2;
+  if (answeredCount === qs.length && (state.examBestScore === null || scoreOn20 > state.examBestScore)) {
+    state.examBestScore = scoreOn20;
+    saveState();
+  }
+
+  const pills = qs.map((item, i) => {
+    const a = ex.answers[item.id];
+    let cls = "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]";
+    if (a && a.submitted) cls = a.correct ? "badge-ok" : "badge-err";
+    if (i === ex.idx) cls += " ring-2 ring-[var(--primary)]";
+    return `<button onclick="setExamIndex(${i})" class="px-2.5 py-1 rounded border text-xs font-semibold tabular-nums ${cls}">${i + 1}</button>`;
+  }).join("");
+
+  return `
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">${pills}</div>
+        <div class="text-xs font-semibold text-[var(--foreground)] tabular-nums">
+          Huidige score: ${scoreOn20} / 20 (${answeredCount}/${qs.length} beantwoord)
+        </div>
+      </div>
+
+      <div class="text-xs text-[var(--muted-foreground)]">Brononderdeel: <strong>Deel ${q.partId} — ${q.partShort}</strong></div>
+      ${renderQuestionCard(q, { mode: "exam", idx: ex.idx, total: qs.length, ansObj: ans })}
+
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="setExamIndex(${ex.idx - 1})" ${ex.idx === 0 ? "disabled" : ""}
+          class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold disabled:opacity-40">
+          ← Vorige
+        </button>
+        ${ex.idx < qs.length - 1
+          ? `<button onclick="setExamIndex(${ex.idx + 1})" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Volgende →</button>`
+          : `<button onclick="startNewExam()" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Nieuwe eindexamen-set trekken</button>`}
+      </div>
+
+      ${answeredCount === qs.length ? `
+        <div class="rounded-lg p-5 ${scoreOn20 >= 10 ? "callout-ok" : "callout-trap"} space-y-1">
+          <div class="text-base font-bold text-[var(--foreground)]">Eindresultaat simulatie: ${scoreOn20} / 20 ${scoreOn20 >= 10 ? "— Geslaagd!" : "— Nog extra oefenen"}</div>
+          <div class="text-xs text-[var(--foreground)]">Opgelet: OOSD I (7 studiepunten) is op HOGENT een <strong>niet-delibereerbaar</strong> vak — je moet minstens 10/20 behalen. Streef in deze simulator naar 16/20 of hoger!</div>
+        </div>` : ""}
+    </div>`;
+}
+
+/* ============================================================================
+   7. SPIEKBRIEF (OPEN-BOEK EXAMEN REFERENTIE)
+   ============================================================================ */
+
+function renderCheatsheetView() {
+  return `
+    <div class="space-y-4">
+      <div class="callout-tip rounded-lg p-4 text-sm text-[var(--foreground)]">
+        <strong>Examenstructuur HOGENT OOSD I (open boek op PC):</strong>
+        <ul class="list-disc list-inside mt-1.5 space-y-1 text-xs sm:text-sm">
+          <li><strong>Deel 1 (40p):</strong> Volledig Java-project op basis van een DCD (<code>domein</code>, <code>dto</code> record, <code>cui</code> menu + <code>printf</code>, <code>main.StartUp</code>).</li>
+          <li><strong>Deel 2 (35p):</strong> Vraag 1 (10p) Code aanvullen (overerving/polymorfisme/<code>super</code>/<code>instanceof</code>) · Vraag 2 (15p) DCD tekenen met GRASP in Visual Paradigm · Vraag 3 (10p) EP/BVA testcases + JUnit 5 <code>@ParameterizedTest</code>.</li>
+        </ul>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[var(--foreground)] m-0">1. Validatie &amp; Inkapseling</h3>
+          <pre class="code-block rounded p-3 overflow-x-auto m-0"><code>// Niet wijzigbaar attribuut:
+private final String naam;
+private void controleerNaam(String naam) {
+    if (naam == null || naam.isBlank())
+        throw new IllegalArgumentException("...");
+}
+
+// Constructor chaining (altijd 1e regel!):
+public Plant(String naam, char code) {
+    this(naam, code, 100);
+}</code></pre>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[var(--foreground)] m-0">2. DTO Record &amp; 3-Lagenregels</h3>
+          <pre class="code-block rounded p-3 overflow-x-auto m-0"><code>// package dto
+public record PlantDTO(
+    String naam, char soortCode, int hoogte) {}
+
+// Accessors ZONDER get:
+dto.naam(); dto.soortCode(); dto.hoogte();
+
+// CUI mag ENKEL importeren:
+// - domein.DomeinController
+// - dto.*  (NOOIT domein.Plant!)</code></pre>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[var(--foreground)] m-0">3. Scanner &amp; printf Opmaak</h3>
+          <pre class="code-block rounded p-3 overflow-x-auto m-0"><code>int keuze = input.nextInt();
+input.nextLine(); // buffer leegmaken!
+String tekst = input.nextLine();
+char code = input.next().charAt(0);
+
+// Kolommen van 20 breed + 2 decimalen:
+System.out.printf("%20s%20d%n", "Titel", 42);
+System.out.printf("EUR %.2f%n", bedrag);</code></pre>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[var(--foreground)] m-0">4. JUnit 5 &amp; BVA</h3>
+          <pre class="code-block rounded p-3 overflow-x-auto m-0"><code>@ParameterizedTest
+@NullAndEmptySource
+@ValueSource(strings = { "   ", "\\t" })
+void maak_ongeldig_werptException(String s) {
+    assertThrows(IllegalArgumentException.class,
+        () -> new Plant(s, 'A'));
+}
+
+// Double met delta:
+assertEquals(22.9779, res, 0.0001);</code></pre>
+        </div>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
+        <h3 class="text-sm font-bold text-[var(--foreground)] m-0">5. GRASP Checklist voor DCD (Visual Paradigm)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs text-[var(--foreground)]">
+          <div class="p-2.5 rounded bg-[var(--sidebar)] border border-[var(--border)]"><strong>Controller:</strong> Alle systeemoperaties uit het SSD komen op <code>DomeinController</code>.</div>
+          <div class="p-2.5 rounded bg-[var(--sidebar)] border border-[var(--border)]"><strong>Creator:</strong> Klasse A maakt B aan als A B bevat/registreert of de init-data bezit.</div>
+          <div class="p-2.5 rounded bg-[var(--sidebar)] border border-[var(--border)]"><strong>Information Expert:</strong> Leg elke methode bij de klasse die de nodige attributen heeft.</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================================
+   8. INTERACTIE-HANDLERS
+   ============================================================================ */
+
+function getTargetStore(mode) {
+  return mode === "exam" ? state.examState.answers : state.answers;
+}
+
+function findQuestionById(qid) {
+  for (const p of COURSE_PARTS) {
+    const q = p.questions.find(x => x.id === qid);
+    if (q) return q;
+  }
+  return null;
+}
+
+function selectMcq(qid, idx, mode) {
+  const store = getTargetStore(mode);
+  store[qid] = { ...(store[qid] || {}), userVal: idx };
+  saveState();
+  renderAll();
+}
+
+function submitMcq(qid, mode) {
+  const q = findQuestionById(qid);
+  const store = getTargetStore(mode);
+  const cur = store[qid];
+  if (!cur || cur.userVal === undefined) return;
+  store[qid] = { ...cur, submitted: true, correct: cur.userVal === q.correct };
+  saveState();
+  renderAll();
+}
+
+function submitShort(qid, mode) {
+  const q = findQuestionById(qid);
+  const inp = document.getElementById("shortInput-" + qid);
+  const val = (inp ? inp.value : "").trim();
+  if (!val) return;
+  const ok = q.accepted.some(a => a.toLowerCase() === val.toLowerCase());
+  const store = getTargetStore(mode);
+  store[qid] = { userVal: val, submitted: true, correct: ok };
+  saveState();
+  renderAll();
+}
+
+function showNextHint(qid) {
+  state.hintsShown[qid] = (state.hintsShown[qid] || 0) + 1;
+  saveState();
+  renderAll();
+}
+
+function saveCodeDraft(qid, val) {
+  state.codeDrafts[qid] = val;
+  saveState();
+}
+
+function resetCodeDraft(qid) {
+  const q = findQuestionById(qid);
+  state.codeDrafts[qid] = q.starterCode;
+  saveState();
+  renderAll();
+}
+
+function toggleSolution(qid, mode) {
+  const store = getTargetStore(mode);
+  store[qid] = { ...(store[qid] || {}), showSolution: !(store[qid] && store[qid].showSolution) };
+  saveState();
+  renderAll();
+}
+
+function handleCodeTab(e, qid) {
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const el = e.target;
+    const s = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.substring(0, s) + "    " + el.value.substring(end);
+    el.selectionStart = el.selectionEnd = s + 4;
+    saveCodeDraft(qid, el.value);
+  }
+}
+
+function runCodeGrader(qid, mode) {
+  const q = findQuestionById(qid);
+  const el = document.getElementById("codeEditor-" + qid);
+  const code = el ? el.value : (state.codeDrafts[qid] || q.starterCode);
+  state.codeDrafts[qid] = code;
+  const grader = GRADERS[q.graderId];
+  const results = grader ? grader(code) : [{ name: "Grader", ok: false, detail: "Onbekende grader." }];
+  const allPass = results.length > 0 && results.every(r => r.ok);
+  const store = getTargetStore(mode);
+  store[qid] = { ...(store[qid] || {}), submitted: true, correct: allPass, testResults: results };
+  saveState();
+  renderAll();
+}
+
+function setQuizIndex(i) {
+  const part = COURSE_PARTS.find(p => p.id === state.activePartId);
+  if (i < 0 || i >= part.questions.length) return;
+  state.quizIndex = i;
+  saveState();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setExamIndex(i) {
+  if (!state.examState || i < 0 || i >= state.examState.qIds.length) return;
+  state.examState.idx = i;
+  saveState();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetPartQuiz(partId) {
+  const part = COURSE_PARTS.find(p => p.id === partId);
+  for (const q of part.questions) {
+    delete state.answers[q.id];
+    delete state.hintsShown[q.id];
+  }
+  state.quizIndex = 0;
+  saveState();
+  renderAll();
+}
+
+function renderAll() {
+  renderSidebar();
+  renderHeader();
+  const main = document.getElementById("mainContent");
+  if (state.view === "part") {
+    const part = COURSE_PARTS.find(p => p.id === state.activePartId) || COURSE_PARTS[0];
+    main.innerHTML = state.activeTab === "learn" ? renderLearnView(part) : renderQuizView(part);
+  } else if (state.view === "exam") {
+    main.innerHTML = renderExamView();
+  } else {
+    main.innerHTML = renderCheatsheetView();
+  }
+  syncNotesScope();
+}
+
+const FONT_SCALE_KEY = "hogent_study_font_scale";
+
+function loadFontScale() {
+  try {
+    const v = parseFloat(localStorage.getItem(FONT_SCALE_KEY));
+    return (!isNaN(v) && v >= 0.85 && v <= 1.75) ? v : 1.0;
+  } catch { return 1.0; }
+}
+
+function applyFontScale(scale) {
+  const clamped = Math.round(Math.min(1.75, Math.max(0.85, scale)) * 100) / 100;
+  document.documentElement.style.fontSize = (16 * clamped) + "px";
+  const lbl = document.getElementById("fontScaleLabel");
+  if (lbl) lbl.textContent = Math.round(clamped * 100) + "%";
+  try { localStorage.setItem(FONT_SCALE_KEY, String(clamped)); } catch {}
+}
+
+function changeFontScale(delta) {
+  applyFontScale(loadFontScale() + delta);
+}
+
+function resetFontScale() {
+  applyFontScale(1.0);
+}
+
+/* ============================================================================
+   SPLIT-SCREEN NOTITIES & APPLE PENCIL PAPIER (50/50 + per onderdeel opgeslagen)
+   ============================================================================ */
+const NOTES_SUBJECT = "oosd1";
+const NOTES_PREFS_KEY = "hogent_notes_prefs_v1";
+
+function loadNotesPrefs() {
+  try {
+    return Object.assign({ open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 },
+      JSON.parse(localStorage.getItem(NOTES_PREFS_KEY) || "{}"));
+  } catch {
+    return { open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 };
+  }
+}
+
+let notesPrefs = loadNotesPrefs();
+let currentNotesScope = null;
+let drawUndoStack = [];
+let isDrawing = false;
+let activePointerId = null;
+let lastPt = null;
+let notesCanvasReady = false;
+
+function saveNotesPrefs() {
+  try { localStorage.setItem(NOTES_PREFS_KEY, JSON.stringify(notesPrefs)); } catch {}
+}
+
+function getNotesScope() {
+  if (state.view === "part") {
+    const part = COURSE_PARTS.find(p => p.id === state.activePartId) || COURSE_PARTS[0];
+    return { key: `part_${part.id}`, label: `Deel ${part.id}: ${part.shortTitle}` };
+  }
+  if (state.view === "exam") return { key: "exam", label: "Eindexamen Mix" };
+  return { key: "cheatsheet", label: "Spiekbrief" };
+}
+
+function notesTextKey(scopeKey) { return `hogent_nt_${NOTES_SUBJECT}_${scopeKey}`; }
+function notesDrawKey(scopeKey) { return `hogent_nd_${NOTES_SUBJECT}_${scopeKey}`; }
+
+function scopeHasNotes(scopeKey) {
+  try {
+    const t = (localStorage.getItem(notesTextKey(scopeKey)) || "").trim();
+    const d = localStorage.getItem(notesDrawKey(scopeKey)) || "";
+    return t.length > 0 || d.length > 0;
+  } catch { return false; }
+}
+
+function updateNotesLayout() {
+  const pane = document.getElementById("notesPane");
+  const toggleBtn = document.getElementById("notesToggleBtn");
+  const widthBtn = document.getElementById("notesWidthBtn");
+  const sidebar = document.getElementById("sidebar");
+  const menuBtn = document.querySelector("header button[onclick='toggleSidebar(true)']");
+  if (!pane) return;
+
+  pane.classList.toggle("hidden", !notesPrefs.open);
+  pane.classList.toggle("wide", notesPrefs.wide);
+  if (toggleBtn) {
+    toggleBtn.classList.toggle("bg-[var(--primary)]", notesPrefs.open);
+    toggleBtn.classList.toggle("text-[var(--primary-foreground)]", notesPrefs.open);
+  }
+  if (widthBtn) widthBtn.textContent = notesPrefs.wide ? "Smal" : "50/50";
+
+  // In 50/50 modus schuift de zijbalk automatisch weg zodat uitleg & papier elk een volle helft krijgen
+  const tuckSidebar = notesPrefs.open && notesPrefs.wide;
+  if (sidebar) {
+    if (tuckSidebar && !sidebar.classList.contains("open")) {
+      sidebar.style.display = "none";
+    } else if (!tuckSidebar) {
+      sidebar.style.display = "";
+    }
+  }
+  if (menuBtn) {
+    menuBtn.style.display = tuckSidebar ? "inline-flex" : "";
+  }
+
+  // Tabs binnen notitiepaneel
+  const txtSec = document.getElementById("notesTextSection");
+  const drwSec = document.getElementById("notesDrawSection");
+  if (txtSec) txtSec.classList.toggle("hidden", notesPrefs.mode === "draw");
+  if (drwSec) drwSec.classList.toggle("hidden", notesPrefs.mode === "text");
+  for (const m of ["text", "draw", "both"]) {
+    const b = document.getElementById("nMode-" + m);
+    if (!b) continue;
+    const active = notesPrefs.mode === m;
+    b.style.background = active ? "var(--primary)" : "transparent";
+    b.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+  }
+  updateDrawToolbarUI();
+}
+
+function toggleNotesPane(force) {
+  notesPrefs.open = typeof force === "boolean" ? force : !notesPrefs.open;
+  saveNotesPrefs();
+  updateNotesLayout();
+  if (notesPrefs.open) {
+    initNotesCanvasOnce();
+    syncNotesScope(true);
+  }
+}
+
+function toggleNotesWidth() {
+  notesPrefs.wide = !notesPrefs.wide;
+  saveNotesPrefs();
+  updateNotesLayout();
+}
+
+function setNotesMode(mode) {
+  notesPrefs.mode = mode;
+  saveNotesPrefs();
+  updateNotesLayout();
+  if (mode !== "text") {
+    initNotesCanvasOnce();
+    loadDrawingForScope(currentNotesScope);
+  }
+}
+
+function syncNotesScope(forceReload) {
+  const scope = getNotesScope();
+  const dot = document.getElementById("notesHasDataDot");
+  if (dot) dot.classList.toggle("hidden", !scopeHasNotes(scope.key));
+
+  const titleEl = document.getElementById("notesScopeTitle");
+  if (titleEl) titleEl.textContent = "Papier · " + scope.label;
+
+  if (!forceReload && currentNotesScope === scope.key) return;
+  currentNotesScope = scope.key;
+
+  const ta = document.getElementById("notesTextarea");
+  if (ta) {
+    try { ta.value = localStorage.getItem(notesTextKey(scope.key)) || ""; } catch { ta.value = ""; }
+  }
+  if (notesPrefs.open) {
+    initNotesCanvasOnce();
+    loadDrawingForScope(scope.key);
+  }
+}
+
+function setSaveStatus(txt) {
+  const el = document.getElementById("notesSaveStatus");
+  if (el) el.textContent = txt;
+}
+
+function onNotesTextInput(val) {
+  const scope = getNotesScope();
+  try { localStorage.setItem(notesTextKey(scope.key), val); } catch {}
+  setSaveStatus("Tekst opgeslagen ✓");
+  const dot = document.getElementById("notesHasDataDot");
+  if (dot) dot.classList.toggle("hidden", !scopeHasNotes(scope.key));
+}
+
+function updateDrawToolbarUI() {
+  for (const t of ["pen", "highlighter", "eraser"]) {
+    const b = document.getElementById("dTool-" + t);
+    if (!b) continue;
+    const on = notesPrefs.tool === t;
+    b.style.background = on ? "var(--primary)" : "var(--sidebar)";
+    b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const po = document.getElementById("dPencilOnly");
+  if (po) {
+    po.style.background = notesPrefs.pencilOnly ? "var(--primary)" : "var(--sidebar)";
+    po.style.color = notesPrefs.pencilOnly ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const mapCol = { auto: "dCol-auto", "#2563eb": "dCol-blue", "#dc2626": "dCol-red", "#16a34a": "dCol-green" };
+  for (const [val, id] of Object.entries(mapCol)) {
+    const el = document.getElementById(id);
+    if (el) el.style.outline = notesPrefs.color === val ? "2px solid var(--primary)" : "none";
+  }
+  const sz = document.getElementById("dSizeSelect");
+  if (sz) sz.value = String(notesPrefs.size);
+  const pp = document.getElementById("dPaperSelect");
+  if (pp) pp.value = notesPrefs.paper;
+  const wrap = document.getElementById("canvasPaperWrap");
+  if (wrap) {
+    wrap.classList.remove("canvas-paper-blank", "canvas-paper-lines", "canvas-paper-grid");
+    wrap.classList.add("canvas-paper-" + notesPrefs.paper);
+  }
+}
+
+function setDrawTool(t) { notesPrefs.tool = t; saveNotesPrefs(); updateDrawToolbarUI(); }
+function setDrawColor(c) { notesPrefs.color = c; if (notesPrefs.tool === "eraser") notesPrefs.tool = "pen"; saveNotesPrefs(); updateDrawToolbarUI(); }
+function setDrawSize(s) { notesPrefs.size = s; saveNotesPrefs(); updateDrawToolbarUI(); }
+function setPaperStyle(p) { notesPrefs.paper = p; saveNotesPrefs(); updateDrawToolbarUI(); }
+function togglePencilOnly() { notesPrefs.pencilOnly = !notesPrefs.pencilOnly; saveNotesPrefs(); updateDrawToolbarUI(); }
+
+function getResolvedInkColor() {
+  if (notesPrefs.color !== "auto") return notesPrefs.color;
+  return getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim() || "#111827";
+}
+
+function getCanvasPoint(canvas, e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (canvas.width / rect.width),
+    y: (e.clientY - rect.top) * (canvas.height / rect.height),
+    p: (e.pointerType === "pen" && e.pressure > 0) ? e.pressure : 0.5
+  };
+}
+
+function initNotesCanvasOnce() {
+  if (notesCanvasReady) return;
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !canvas.getContext) return;
+  notesCanvasReady = true;
+  const ctx = canvas.getContext("2d");
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (notesPrefs.pencilOnly && e.pointerType === "touch") return;
+    e.preventDefault();
+    isDrawing = true;
+    activePointerId = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    // Bewaar snapshot voor Undo
+    try {
+      drawUndoStack.push(canvas.toDataURL("image/png"));
+      if (drawUndoStack.length > 20) drawUndoStack.shift();
+    } catch {}
+    lastPt = getCanvasPoint(canvas, e);
+    drawSegment(ctx, lastPt, lastPt);
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!isDrawing || e.pointerId !== activePointerId) return;
+    if (notesPrefs.pencilOnly && e.pointerType === "touch") return;
+    e.preventDefault();
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of events) {
+      const pt = getCanvasPoint(canvas, ev);
+      drawSegment(ctx, lastPt, pt);
+      lastPt = pt;
+    }
+  });
+
+  const endStroke = (e) => {
+    if (!isDrawing || e.pointerId !== activePointerId) return;
+    isDrawing = false;
+    activePointerId = null;
+    lastPt = null;
+    saveCurrentDrawing();
+  };
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+}
+
+function drawSegment(ctx, p1, p2) {
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (notesPrefs.tool === "eraser") {
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineWidth = notesPrefs.size * 5.5;
+    ctx.strokeStyle = "rgba(0,0,0,1)";
+  } else if (notesPrefs.tool === "highlighter") {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 0.24;
+    ctx.lineWidth = notesPrefs.size * 5;
+    ctx.strokeStyle = notesPrefs.color === "auto" ? "#eab308" : notesPrefs.color;
+  } else {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    const pressureFactor = 0.65 + p2.p * 0.85;
+    ctx.lineWidth = Math.max(1.2, notesPrefs.size * pressureFactor);
+    ctx.strokeStyle = getResolvedInkColor();
+  }
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function saveCurrentDrawing() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !currentNotesScope) return;
+  try {
+    localStorage.setItem(notesDrawKey(currentNotesScope), canvas.toDataURL("image/png"));
+    setSaveStatus("Tekening opgeslagen ✓");
+    const dot = document.getElementById("notesHasDataDot");
+    if (dot) dot.classList.toggle("hidden", !scopeHasNotes(currentNotesScope));
+  } catch {
+    setSaveStatus("Opslag vol — download als PNG");
+  }
+}
+
+function loadDrawingForScope(scopeKey) {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawUndoStack = [];
+  let dataUrl = "";
+  try { dataUrl = localStorage.getItem(notesDrawKey(scopeKey)) || ""; } catch {}
+  if (dataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+    img.src = dataUrl;
+  }
+}
+
+function undoDraw() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !drawUndoStack.length) return;
+  const prev = drawUndoStack.pop();
+  const ctx = canvas.getContext("2d");
+  const img = new Image();
+  img.onload = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    saveCurrentDrawing();
+  };
+  img.src = prev;
+}
+
+function clearDraw() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  if (!confirm("Tekening voor dit onderdeel wissen?")) return;
+  const ctx = canvas.getContext("2d");
+  try { drawUndoStack.push(canvas.toDataURL("image/png")); } catch {}
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  try { localStorage.removeItem(notesDrawKey(currentNotesScope)); } catch {}
+  setSaveStatus("Tekening gewist");
+  const dot = document.getElementById("notesHasDataDot");
+  if (dot) dot.classList.toggle("hidden", !scopeHasNotes(currentNotesScope));
+}
+
+function downloadDrawPng() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const tmp = document.createElement("canvas");
+  tmp.width = canvas.width; tmp.height = canvas.height;
+  const tctx = tmp.getContext("2d");
+  tctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#ffffff";
+  tctx.fillRect(0, 0, tmp.width, tmp.height);
+  tctx.drawImage(canvas, 0, 0);
+  const a = document.createElement("a");
+  a.download = `${NOTES_SUBJECT}_${currentNotesScope || "notitie"}.png`;
+  a.href = tmp.toDataURL("image/png");
+  a.click();
+}
+
+function exportSubjectNotes() {
+  let out = `=== Notities ${NOTES_SUBJECT.toUpperCase()} (HOGENT 26/27) ===\n\n`;
+  for (const p of COURSE_PARTS) {
+    const txt = (localStorage.getItem(notesTextKey("part_" + p.id)) || "").trim();
+    if (txt) out += `--- Deel ${p.id}: ${p.shortTitle} ---\n${txt}\n\n`;
+  }
+  const ex = (localStorage.getItem(notesTextKey("exam")) || "").trim();
+  if (ex) out += `--- Eindexamen Mix ---\n${ex}\n\n`;
+  const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${NOTES_SUBJECT}_notities.txt`;
+  a.click();
+}
+
+// Zorg dat mobiele/tucked sidebar knop altijd zichtbaar blijft wanneer opengeklapt
+const _origToggleSidebar = toggleSidebar;
+toggleSidebar = function(open) {
+  const sb = document.getElementById("sidebar");
+  if (sb && open) sb.style.display = "";
+  _origToggleSidebar(open);
+  if (!open) updateNotesLayout();
+};
+
+
+const THEME_KEY = "hogent_study_theme";
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.textContent = t === "dark" ? "Licht" : "Donker";
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+}
+applyTheme(getInitialTheme());
+
+applyFontScale(loadFontScale());
+updateNotesLayout();
+renderAll();
+</script>
+</body>
+</html>

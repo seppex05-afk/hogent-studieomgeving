@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HOGENT Studie" />
+  <title>Cybersecurity — HOGENT Interactieve Leeromgeving (26/27)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html[data-theme="dark"] {
+      --background: #0f172a;
+      --content: #0f172a;
+      --card: #1e293b;
+      --sidebar: #162033;
+      --border: #334155;
+      --card-border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #334155;
+      --secondary-foreground: #f1f5f9;
+      --accent: #1e3a5f;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .code-block {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+    .nav-item {
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .nav-item:hover { background: var(--accent); }
+    .nav-item.active {
+      background: var(--accent);
+      border-left: 3px solid var(--primary);
+    }
+    .option-btn {
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--accent);
+    }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--accent);
+    }
+    .option-btn.correct {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 14%, transparent);
+    }
+    .option-btn.wrong {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 14%, transparent);
+    }
+    .badge-mix {
+      background: color-mix(in srgb, var(--warning) 18%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+    }
+    .badge-lab {
+      background: color-mix(in srgb, var(--primary) 16%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-ok {
+      background: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 38%, transparent);
+    }
+    .badge-err {
+      background: color-mix(in srgb, var(--error) 16%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 38%, transparent);
+    }
+    .callout-trap {
+      background: color-mix(in srgb, var(--error) 9%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));
+    }
+    .callout-tip {
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+    }
+    .callout-ok {
+      background: color-mix(in srgb, var(--success) 10%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--success) 35%, var(--border));
+    }
+    .progress-fill {
+      background: var(--primary);
+      transition: width 280ms ease;
+    }
+    .sidebar-desktop { width: 280px; }
+    .notes-pane {
+      width: 390px;
+      border-left: 1px solid var(--border);
+      background: var(--card);
+    }
+    .notes-pane.wide { width: 50%; min-width: 420px; }
+    .canvas-paper-blank { background-color: transparent; }
+    .canvas-paper-lines {
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, color-mix(in srgb, var(--border) 75%, transparent) 28px);
+    }
+    .canvas-paper-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 65%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 65%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .draw-canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    select.lab-select {
+      background: var(--sidebar);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+    }
+    select.lab-select:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    @media (max-width: 900px) {
+      .sidebar-desktop { display: none; }
+      .sidebar-desktop.open {
+        display: flex;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(315px, 86vw);
+        z-index: 50;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      }
+    }
+    @media (max-width: 767px) {
+      .notes-pane, .notes-pane.wide {
+        position: fixed;
+        inset: 38% 0 0 0;
+        width: 100%;
+        min-width: 0;
+        z-index: 45;
+        border-left: none;
+        border-top: 2px solid var(--primary);
+        box-shadow: 0 -10px 30px rgba(0,0,0,0.28);
+      }
+      .notes-pane.wide { inset: 8% 0 0 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/40 z-40 hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Zijbalk -->
+    <aside id="sidebar" class="sidebar-desktop shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col">
+      <div class="p-4 border-b border-[var(--border)]">
+        <a href="index.html" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] hover:underline mb-2 no-underline">← Alle vakken</a>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">HOGENT · TI + TIAO 26/27</div>
+            <h1 class="text-base font-bold text-[var(--foreground)] mt-0.5 leading-snug">Cybersecurity</h1>
+          </div>
+          <button onclick="toggleSidebar(false)" class="lg:hidden px-2 py-1 text-xs rounded border border-[var(--border)] text-[var(--muted-foreground)]">Sluit</button>
+        </div>
+
+        <div class="mt-3">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1">
+            <span>Totale beheersing</span>
+            <span id="globalScoreText" class="font-semibold text-[var(--foreground)] tabular-nums">0 / 45</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="globalProgressBar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-2 space-y-1" id="sidebarNav" aria-label="Cursusonderdelen"></nav>
+
+      <div class="p-3 border-t border-[var(--border)] space-y-1.5">
+        <button onclick="openView('exam')" id="nav-exam" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>Eindexamen Mix (10 vragen)</span>
+          <span id="examBestBadge" class="text-xs text-[var(--muted-foreground)] tabular-nums">—</span>
+        </button>
+        <button onclick="openView('cheatsheet')" id="nav-cheatsheet" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>Afkortingen &amp; Spiekbrief</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Ref</span>
+        </button>
+        <button onclick="confirmReset()" class="w-full text-left px-3 py-1.5 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition-colors">
+          Voortgang wissen
+        </button>
+      </div>
+    </aside>
+
+    <!-- Hoofdinhoud + Split-Screen Notities -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] shrink-0">
+            Menu
+          </button>
+          <div class="min-w-0">
+            <div id="headerEyebrow" class="text-xs text-[var(--muted-foreground)] truncate">Deel 1 van 9 · 3 studiepunten (Schriftelijk examen)</div>
+            <div id="headerTitle" class="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">Data, CIA-driehoek &amp; Cybersecurity Kubus</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs" role="group" aria-label="Tekstgrootte">
+            <button onclick="changeFontScale(-0.15)" title="Tekst kleiner maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A−</button>
+            <button id="fontScaleLabel" onclick="resetFontScale()" title="Tekstgrootte terugzetten naar 100%" class="px-1.5 py-1 rounded hover:bg-[var(--accent)] text-[var(--muted-foreground)] tabular-nums">100%</button>
+            <button onclick="changeFontScale(0.15)" title="Tekst groter maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A+</button>
+          </div>
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]" title="Wissel licht/donker thema">Donker</button>
+          <button id="notesToggleBtn" onclick="toggleNotesPane()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] flex items-center gap-1.5" title="Open split-screen notities &amp; Apple Pencil tekencanvas">
+            <span>Notities</span>
+            <span id="notesHasDataDot" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+          </button>
+          <div class="flex items-center gap-2 shrink-0" id="headerModeTabs"></div>
+        </div>
+      </header>
+
+      <div class="flex-1 flex min-w-0 relative">
+        <main id="mainContent" class="flex-1 min-w-0 px-4 sm:px-6 py-6 w-full mx-auto" style="max-width: 960px;"></main>
+
+        <!-- Split-Screen Notities & Apple Pencil Paneel -->
+        <aside id="notesPane" class="notes-pane hidden shrink-0 flex flex-col sticky top-[57px] h-[calc(100vh-57px)] overflow-hidden" aria-label="Notities en tekenen">
+          <div class="px-3 py-2.5 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[var(--foreground)] truncate" id="notesScopeTitle">Notities · H1</div>
+              <div class="text-xs text-[var(--muted-foreground)]" id="notesSaveStatus">Automatisch opgeslagen</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="toggleNotesWidth()" id="notesWidthBtn" title="Wissel tussen smal paneel en 50/50 split-screen" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] hover:bg-[var(--accent)]">50/50</button>
+              <button onclick="toggleNotesPane(false)" title="Notities sluiten" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+            </div>
+          </div>
+
+          <div class="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-0.5">
+              <button onclick="setNotesMode('text')" id="nMode-text" class="px-2.5 py-1 rounded font-semibold">Tekst</button>
+              <button onclick="setNotesMode('draw')" id="nMode-draw" class="px-2.5 py-1 rounded font-semibold">Tekenen</button>
+              <button onclick="setNotesMode('both')" id="nMode-both" class="px-2.5 py-1 rounded font-semibold">Beide</button>
+            </div>
+            <button onclick="exportSubjectNotes()" class="text-xs text-[var(--link)] hover:underline">Exporteer</button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-3 space-y-3 flex flex-col min-h-0">
+            <!-- Tekstnotities -->
+            <div id="notesTextSection" class="flex flex-col flex-1 min-h-[160px]">
+              <textarea id="notesTextarea" oninput="onNotesTextInput(this.value)" placeholder="Typ je eigen samenvatting, ezelsbruggetjes of schrijf met Apple Pencil Scribble voor dit hoofdstuk..."
+                class="flex-1 w-full min-h-[160px] p-3 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-sm text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] resize-y leading-relaxed"></textarea>
+            </div>
+
+            <!-- Apple Pencil Tekencanvas -->
+            <div id="notesDrawSection" class="flex flex-col space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button onclick="setDrawTool('pen')" id="dTool-pen" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Pen</button>
+                <button onclick="setDrawTool('highlighter')" id="dTool-highlighter" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Markeer</button>
+                <button onclick="setDrawTool('eraser')" id="dTool-eraser" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Gum</button>
+                <button onclick="togglePencilOnly()" id="dPencilOnly" title="Alleen Apple Pencil tekenen (palm rejection voor iPad)" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Alleen Pencil</button>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="setDrawColor('auto')" id="dCol-auto" title="Standaard inkt" class="w-5 h-5 rounded-full border-2 border-[var(--foreground)] bg-[var(--foreground)]"></button>
+                  <button onclick="setDrawColor('#2563eb')" id="dCol-blue" title="Blauw" class="w-5 h-5 rounded-full border-2 border-transparent" style="background:#2563eb"></button>
+                  <button onclick="setDrawColor('#dc2626')" id="dCol-red" title="Rood" class="w-5 h-5 rounded-full border-2 border-transparent" style="background:#dc2626"></button>
+                  <button onclick="setDrawColor('#16a34a')" id="dCol-green" title="Groen" class="w-5 h-5 rounded-full border-2 border-transparent" style="background:#16a34a"></button>
+                  <select id="dSizeSelect" onchange="setDrawSize(Number(this.value))" class="ml-1 px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--foreground)]">
+                    <option value="2">Dun</option>
+                    <option value="3.5" selected>Middel</option>
+                    <option value="6">Dik</option>
+                  </select>
+                  <select id="dPaperSelect" onchange="setPaperStyle(this.value)" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--foreground)]">
+                    <option value="grid" selected>Ruitjes</option>
+                    <option value="lines">Lijntjes</option>
+                    <option value="blank">Blanco</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="undoDraw()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--foreground)]">Undo</button>
+                  <button onclick="clearDraw()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--error)]">Wis</button>
+                  <button onclick="downloadDrawPng()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--foreground)]">PNG</button>
+                </div>
+              </div>
+              <div id="canvasPaperWrap" class="canvas-paper-grid rounded-md border border-[var(--border)] overflow-hidden bg-[var(--background)]">
+                <canvas id="notesCanvas" width="800" height="900" class="draw-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   1. CURSUSDATA — ALLE 9 HOOFDSTUKKEN CYBERSECURITY (HOGENT TI + TIAO 26/27)
+      Gebaseerd op officiële HOGENT ECTS-fiche (3 SP), samenvattingen 2024/2025,
+      Afkortingen.docx, Praktijk-labo's, Meerkeuzevragen & Examentips.
+   ============================================================================ */
+
+const COURSE_PARTS = [
+  /* --------------------------------------------------------------------------
+     DEEL 1 — H1: Data, CIA-driehoek & Cybersecurity Kubus
+  -------------------------------------------------------------------------- */
+  {
+    id: 1,
+    shortTitle: "Data, CIA & Kubus",
+    title: "Deel 1: Data, CIA-driehoek, AAA & Cybersecurity Kubus",
+    examWeight: "Examen: Meerkeuze + Krantenartikel analyseren + Verbindvragen",
+    summary30s: "Alles in cybersecurity draait rond het beschermen van data in 3 staten (in rust, in verzending, in verwerking) via de 3 CIA-principes (Confidentiality, Integrity, Availability) en 3 soorten maatregelen (technologie, beleid/procedures, personen). Samen vormen die 3 dimensies de Cybersecurity Kubus.",
+    sections: [
+      {
+        heading: "1. De Cybersecurity Kubus (3 × 3 × 3)",
+        body: "Op het HOGENT-examen moet je de 3 dimensies van de Cybersecurity Kubus (McCumber Cube) vlot kunnen toepassen op een praktijkvoorbeeld of krantenartikel:",
+        diagram: "cyber-cube"
+      },
+      {
+        heading: "2. Het AAA-framework & Wachtwoordbeleid",
+        body: "Toegangscontrole rust op het <strong>AAA-framework</strong> (denk aan een bankautomaat!) en sterke wachtwoorden. Onthoud de HOGENT-regel: <strong>lengte weegt zwaarder dan complexiteit</strong>, gebruik een password manager (bv. Bitwarden), 2FA/MFA en time-delay bij foute pogingen.",
+        code: `AAA-framework (voorbeeld: bankautomaat)
+  - Authenticatie : WIE ben je?           -> Bankkaart + juiste pincode
+  - Autorisatie   : WAT mag je doen?      -> Max. daglimiet afhalen, geen rekening van anderen zien
+  - Accounting    : WIE deed WAT wanneer? -> Bankafschrift / logboek (= non-repudiation!)
+
+3 Staten van data:
+  1. In rust / opslag : HDD, USB, NAS, Cloud (risico: diefstal, kapotte schijf)
+  2. In verzending    : Sneakernet (USB), bedraad (koper/fiber), draadloos (risico: afluisteren/aanpassen/verstoren)
+  3. In verwerking    : Invoer, berekening, compressie, encryptie (risico: corrupte data -> invoervalidatie!)`
+      }
+    ],
+    traps: [
+      "Verwar <strong>Authenticatie</strong> (wie ben je?) niet met <strong>Autorisatie</strong> (wat mag je doen?) — op het examen krijg je vaak een weblog of bankcase waarbij je exact één van de drie A's moet kiezen.",
+      "<em>\"Data in transformatie\"</em> is een klassieke strikvraag bij de 3 staten van data: de juiste 3 zijn <strong>in rust (opslag), in verzending en in verwerking</strong>.",
+      "<strong>Accounting</strong> wordt in de cursus ook gekoppeld aan <strong>non-repudiation</strong> (niet kunnen ontkennen dat jij een actie uitvoerde, bewezen via logs)."
+    ],
+    questions: [
+      {
+        id: "c1q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Een ziekenhuis wordt getroffen door een cyberaanval waardoor artsen tijdelijk niet meer aan patiëntendossiers kunnen, hoewel er geen gegevens gestolen of gewijzigd zijn. Welk CIA-principe is hier primair geschonden?",
+        options: [
+          "Confidentiality (Vertrouwelijkheid)",
+          "Integrity (Integriteit)",
+          "Availability (Beschikbaarheid)",
+          "Non-repudiation (Accounting)"
+        ],
+        correct: 2,
+        explanation: "De dossiers zijn onbereikbaar op het moment dat artsen ze nodig hebben: dat is een schending van <strong>Availability (Beschikbaarheid)</strong>. Er lekte niets uit (Confidentiality intact) en niets werd vervalst (Integrity intact)."
+      },
+      {
+        id: "c1q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke staat behoort <strong>NIET</strong> tot de 3 staten van data in de Cybersecurity Kubus?",
+        options: [
+          "Data in rust (opslag)",
+          "Data tijdens verzending (inclusief sneakernet)",
+          "Data in transformatie",
+          "Data in verwerking"
+        ],
+        correct: 2,
+        explanation: "De 3 officiële staten van data zijn: <strong>in rust/opslag</strong>, <strong>in verzending</strong> (bedraad, draadloos of sneakernet) en <strong>in verwerking</strong>. \"Data in transformatie\" bestaat niet in de kubus."
+      },
+      {
+        id: "c1q3",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke maatregel voorkomt het best dat data <strong>corrupt</strong> raakt tijdens de staat <em>data in verwerking</em> (bv. bij manuele invoer of bestandsupload)?",
+        options: [
+          "Bestandsencryptie met AES-256",
+          "Validatie van invoer (input validation)",
+          "Geautomatiseerde offline back-ups",
+          "Het gebruik van een VPN"
+        ],
+        correct: 1,
+        explanation: "Tijdens verwerking (invoer, berekening, aanpassing) voorkom je dat foutieve of kwaadaardige input data corrupt maakt door <strong>invoervalidatie</strong> (data validation checks)."
+      },
+      {
+        id: "c1q4",
+        type: "short",
+        mixLabel: null,
+        prompt: "Welke term gebruikt de HOGENT-cursus voor het fysiek verplaatsen van data tussen twee computers via verwijderbare opslagmedia zoals een USB-stick? (1 Engels woord)",
+        placeholder: "1 woord...",
+        accepted: ["sneakernet", "sneaker net"],
+        hint: "Denk aan sportschoenen (sneakers) waarmee je van pc naar pc wandelt...",
+        explanation: "<strong>Sneakernet</strong> is het overdragen van data via fysieke opslagmedia zoals een USB-stick of externe harde schijf (valt onder <em>data in verzending</em>)."
+      },
+      {
+        id: "c1q5",
+        type: "match",
+        mixLabel: null,
+        prompt: "<strong>Praktijkcase (Examen verbindvraag):</strong> Koppel elk voorbeeld aan het exact juiste begrip uit CIA of het AAA-framework.",
+        items: [
+          { left: "1. Een medewerker logt in met zijn gebruikersnaam, wachtwoord en vingerafdruk.", answer: "Authenticatie" },
+          { left: "2. Een stagiair mag klantgegevens wel lezen maar geen facturen verwijderen.", answer: "Autorisatie" },
+          { left: "3. Een weblog registreert exact wie om 14:03 het tarief aanpaste (non-repudiation).", answer: "Accounting" },
+          { left: "4. Een hacker wijzigt stiekem het bedrag van een overschrijving tijdens verzending.", answer: "Integriteit (schending)" },
+          { left: "5. Medische dossiers worden versleuteld zodat onbevoegden ze niet kunnen lezen.", answer: "Confidentialiteit" }
+        ],
+        choices: ["Authenticatie", "Autorisatie", "Accounting", "Confidentialiteit", "Integriteit (schending)"],
+        explanation: "<strong>Authenticatie</strong> = identiteit bewijzen, <strong>Autorisatie</strong> = rechten beperken, <strong>Accounting</strong> = loggen wie wat deed, <strong>Confidentialiteit</strong> = geheimhouden, <strong>Integriteit</strong> = juistheid/ongewijzigdheid van data."
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 2 — H2: Experten, Criminelen & Wetgeving
+  -------------------------------------------------------------------------- */
+  {
+    id: 2,
+    shortTitle: "Hackers, Normen & Wetgeving",
+    title: "Deel 2: Experten, Cybercriminelen, Wetgeving & Instanties",
+    examWeight: "Examen: Begrippen & definities verbinden (NIS2, GDPR, ISO, FCCU)",
+    summary30s: "Niet elke hacker is een crimineel: White hats helpen beveiligen, Black hats werken voor eigen gewin en Gray hats zitten ertussenin. Omdat verdedigen moeilijker is dan aanvallen, werken bedrijven en overheden met normen (ISO/IEC 27000, NIST), EU-wetten (GDPR/AVG, NIS/NIS2) en instanties (FCCU, CCB, ENISA).",
+    sections: [
+      {
+        heading: "1. Soorten Hackers & Cybercriminelen",
+        body: "Ken het precieze motief achter elke categorie — op het examen krijg je een korte situatieschets en moet je de juiste term aanduiden:",
+        code: `White hat            : Ethisch hacker -> zoekt zwaktes MET toestemming om beveiliging te verbeteren
+Gray hat             : Zit ertussenin (meldt fout soms wel/niet, afhankelijk van eigen agenda)
+Black hat            : Crimineel -> breekt in voor financieel gewin of schade
+
+Scriptkiddies        : Beginners/hobbyisten met weinig kennis; gebruiken kant-en-klare tools
+Vulnerability brokers: Gray hats die exploits/bugs opsporen en verkopen (aan hoogste bieder of bug bounty)
+Hacktivisten         : Gray hats met politiek/sociaal protestdoel (bv. lekken van data, DDoS)
+State-sponsored      : Opereren in opdracht van een overheid (spionage, sabotage, APT's)`
+      },
+      {
+        heading: "2. Wetgeving, Standaarden & Instanties",
+        body: "Haal <strong>privacywetgeving</strong> (GDPR), <strong>cybersecurity-richtlijn</strong> (NIS/NIS2) en <strong>vrijwillige standaarden</strong> (ISO/IEC 27000, NIST) nooit door elkaar!",
+        code: `GDPR / AVG     : EU-privacywet voor persoonsgegevens (correct doel, dataminimalisatie,
+                 beperkte bewaarduur, duidelijke & intrekbare toestemming -> GBA houdt toezicht)
+NIS (2016)     : 1e EU-brede cybersecuritywetgeving
+NIS2 (2023/24) : Verduidelijkt regels, verplicht MEER sectoren/bedrijven, sterkere EU-samenwerking & handhaving
+ISO/IEC 27000  : Internationale norm/checklist voor informatiebeveiliging (niet wettelijk verplicht!)
+NIST           : Amerikaans cybersecurity framework + beheert de NVD (National Vulnerability Database)
+
+Instanties:
+  Nationaal (België) : FCCU (Federal Computer Crime Unit), CCB (Centre for Cybersecurity Belgium)
+  Internationaal     : Europol, ENISA (EU), Interpol, CERT / US-CERT`
+      }
+    ],
+    traps: [
+      "<strong>ISO/IEC 27000</strong> is een vrijwillige internationale <em>standaard/norm</em> (checklist), géén wettelijke verplichting zoals GDPR of NIS2!",
+      "<strong>Vulnerability brokers</strong> zijn volgens de HOGENT-cursus <em>gray hats</em> die kwetsbaarheden opsporen en verhandelen — verwar ze niet met white hats of scriptkiddies.",
+      "Verschil <strong>Threat vs. Vulnerability</strong> (terugkerende examenvraag!): een <em>vulnerability</em> is een zwakke plek in software/configuratie; een <em>threat</em> is de mogelijke schadelijke gebeurtenis/aanvaller die deze zwakke plek kan misbruiken."
+    ],
+    questions: [
+      {
+        id: "c2q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke uitspraak beschrijft het verschil tussen <strong>NIS</strong> en <strong>NIS2</strong> het nauwkeurigst?",
+        options: [
+          "NIS2 vervangt de GDPR voor persoonsgegevens binnen Europa.",
+          "NIS2 verplicht meer sectoren en organisaties tot cybersecuritymaatregelen, versterkt de samenwerking tussen EU-lidstaten en zorgt voor strengere handhaving.",
+          "NIS2 is een vrijwillige checklist opgesteld door ISO en IEC.",
+          "NIS2 geldt enkel voor de gezondheidssector en ziekenhuizen."
+        ],
+        correct: 1,
+        explanation: "NIS2 (ingevoerd in 2023, omzetting 2024) breidt de originele NIS-richtlijn (2016) uit naar veel meer sectoren, versterkt de samenwerking tussen lidstaten bij grote dreigingen en verplicht strengere handhaving."
+      },
+      {
+        id: "c2q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Een hobbyist downloadt zonder diepgaande programmeerkennis een kant-en-klaar aanvalsscript van het internet en voert voor de grap een DDoS-aanval uit op de website van zijn school. Welke term past hier exact?",
+        options: [
+          "Vulnerability broker",
+          "State-sponsored hacker",
+          "Scriptkiddie",
+          "White hat hacker"
+        ],
+        correct: 2,
+        explanation: "<strong>Scriptkiddies</strong> zijn beginnende aanvallers met beperkte technische kennis die bestaande tools en scripts van anderen gebruiken, vaak uit verveling of voor vandalisme/grappen."
+      },
+      {
+        id: "c2q3",
+        type: "short",
+        mixLabel: null,
+        prompt: "Welke Belgische politiedienst (4-letterige afkorting) is specifiek belast met de bestrijding van computercriminaliteit op nationaal niveau?",
+        placeholder: "4 letters",
+        accepted: ["FCCU"],
+        hint: "Federal Computer Crime Unit.",
+        explanation: "<strong>FCCU</strong> staat voor <em>Federal Computer Crime Unit</em> (Federale Politie België), naast het CCB (<em>Centre for Cybersecurity Belgium</em>)."
+      },
+      {
+        id: "c2q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 1 + 2",
+        prompt: "Een webshop slaat bij elke bestelling het rijksregisternummer van klanten op \"voor het geval we het later ooit nodig hebben\", en bewaart dat onbeperkt zonder expliciete toestemming. Welke regel én welk CIA-principe komen hier in het gedrang als de database lekt?",
+        options: [
+          "ISO 27000 en Availability",
+          "GDPR/AVG (dataminimalisatie, doelbinding, bewaarduur, toestemming) en Confidentiality",
+          "NIS2 en Integrity",
+          "NIST en Non-repudiation"
+        ],
+        correct: 1,
+        explanation: "De <strong>GDPR/AVG</strong> eist een geldig doel, enkel noodzakelijke gegevens, beperkte bewaarduur en duidelijke toestemming. Als de database vervolgens lekt, is <strong>Confidentiality</strong> geschonden."
+      },
+      {
+        id: "c2q5",
+        type: "match",
+        mixLabel: "Mix · Deel 1 + 2",
+        prompt: "<strong>Examen verbindvraag:</strong> Koppel elke beschrijving aan de exacte term uit H1–H2.",
+        items: [
+          { left: "1. Een zwakke plek of bug in software die een systeem vatbaar maakt voor een aanval.", answer: "Vulnerability" },
+          { left: "2. De mogelijkheid dat een schadelijke gebeurtenis of aanval zich daadwerkelijk voordoet.", answer: "Threat" },
+          { left: "3. Gray hat aanvaller die politieke of sociale standpunten kracht bijzet via hacks/DDoS.", answer: "Hacktivist" },
+          { left: "4. Vrijwillige internationale norm/checklist voor informatiebeveiliging in bedrijven.", answer: "ISO/IEC 27000" },
+          { left: "5. Langdurige, geavanceerde, gerichte aanval die onder de radar blijft (vaak state-sponsored).", answer: "APT" }
+        ],
+        choices: ["Vulnerability", "Threat", "Hacktivist", "ISO/IEC 27000", "APT"],
+        explanation: "Let vooral op het verschil tussen <strong>Vulnerability</strong> (de fout/zwakte) en <strong>Threat</strong> (de dreiging/aanvaller), én onthoud <strong>APT</strong> (Advanced Persistent Threat)."
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 3 — H3: Bedreigingen, Malware & Aanvallen
+  -------------------------------------------------------------------------- */
+  {
+    id: 3,
+    shortTitle: "Malware & Cyberaanvallen",
+    title: "Deel 3: Malware, Social Engineering, Netwerk- & Webaanvallen",
+    examWeight: "Examen: Soorten malware/phishing onderscheiden + XSS & SQLi uitleggen!",
+    summary30s: "Aanvallen komen van binnenuit (vaak schadelijker wegens directe toegang!) of buitenaf via malware, social engineering (de mens als zwakste schakel) of technische zwakheden zoals MitM, DDoS, XSS en SQL-injection. Gouden verdedigingsregel voor applicaties: beschouw alle gebruikersinvoer als vijandig!",
+    sections: [
+      {
+        heading: "1. Malware uit elkaar houden (Favoriete examenvraag!)",
+        body: "De verschillen tussen <strong>virus</strong>, <strong>worm</strong> en <strong>trojaans paard</strong> worden bijna elk jaar gevraagd:",
+        code: `Virus          : Kwaadaardige code in UITVOERBAAR bestand; heeft gebruikersactie & host-programma nodig
+Worm           : Repliceert zichzelf ZONDER host of gebruikersactie via netwerkkwetsbaarheid -> vertraagt netwerk!
+Trojaans paard : Vermomd als onschuldig/gewenst bestand (foto, game, pdf); kopieert zichzelf NIET
+Logic bomb     : Sluimert tot een specifieke trigger (datum, actie, programma) afgaat
+Ransomware     : Versleutelt bestanden/systeem en eist losgeld (geen garantie op decryptie!)
+Rootkit        : Past het OS aan om onzichtbaar te blijven en een backdoor (zonder authenticatie) te creëren
+Keylogger      : Spyware (software of fysieke hardware-plug) die toetsaanslagen logt en doorstuurt`
+      },
+      {
+        heading: "2. Social Engineering, Netwerk- & Applicatie-aanvallen",
+        body: "Let op het verschil tussen <strong>Phishing</strong> (lokken via mail/link) en <strong>Pharming</strong> (DNS manipuleren zonder klik-interactie!), en tussen <strong>XSS</strong> (kwaadaardig script in webpagina voor slachtoffer) en <strong>SQL Injection</strong> (kwaadaardige SQL-code in invoerveld naar database).",
+        code: `Social Engineering:
+  - Spear phishing : Gericht op 1 specifieke persoon/organisatie (Whaling = topmanager/CEO)
+  - Vishing / SMiShing / Quishing : Phishing via telefoon / SMS / QR-code
+  - Pharming       : DNS-verwijzing kapen -> slachtoffers belanden automatisch op nepsite (geen klik op link nodig!)
+  - Pretexting     : Verzonnen scenario om info los te krijgen | Tailgating/Piggybacking : fysiek meeglippen
+  - Typosquatting  : Misbruik van tikfout in URL (bv. goggle.com) | SEO poisoning : malafide site hoog in Google
+  - Adware (pop-ups) vs. Scareware (bang maken: "Uw pc heeft 47 virussen!")
+
+Netwerk & Web:
+  - DDoS (botnet -> overbelasten -> Availability) | TDoS (telefonische DoS op VoIP-noodnummers)
+  - Sniffing (passief afluisteren) | Spoofing (identiteit/IP/e-mailheader vervalsen)
+  - MitM (verkeer tussen 2 partijen onderscheppen/aanpassen, bv. via Rogue Access Point)
+  - Zero-day : Misbruik van kwetsbaarheid die nog onbekend is (nog geen patch beschikbaar!)
+  - XSS (Cross-Site Scripting) : Kwaadaardig JavaScript injecteren in webpagina -> draait in browser van slachtoffer!
+  - SQL Injection (SQLi)       : SQL injecteren in login/formulier, bv. ' OR 1=1;-- -> omzeilt login / dropt tabel!
+  - Buffer overflow (geheugenbuffer overschrijden -> crash/code) | RCE (Remote Code Execution)`
+      }
+    ],
+    traps: [
+      "<strong>Interne aanvallen</strong> richten vaak <em>meer schade</em> aan dan externe omdat insiders fysieke toegang, netwerkkennis en soms beheerdersrechten hebben.",
+      "<strong>Worm vs. Virus</strong>: een worm heeft géén gebruikersinteractie (na initiële infectie) en géén hostbestand nodig om zichzelf te verspreiden!",
+      "<strong>Pharming</strong> vereist geen klik op een phishinglink: door DNS-manipulatie wordt de gebruiker automatisch omgeleid naar de nepsite."
+    ],
+    questions: [
+      {
+        id: "c3q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke eigenschap onderscheidt een <strong>worm</strong> het duidelijkst van een klassiek <strong>virus</strong> en een <strong>trojaans paard</strong>?",
+        options: [
+          "Een worm versleutelt altijd alle bestanden en vraagt losgeld.",
+          "Een worm kan zelfstandig draaien en repliceert zich automatisch over het netwerk zonder hostbestand of gebruikersactie, waardoor het netwerk vertraagt.",
+          "Een worm wacht altijd op een specifieke datum voordat hij schade aanricht.",
+          "Een worm zit altijd verstopt in een onschuldige foto en kan zichzelf niet kopiëren."
+        ],
+        correct: 1,
+        explanation: "Een <strong>worm</strong> verspreidt zich autonoom via netwerkkwetsbaarheden (geen hostbestand of klik nodig) en vreet bandbreedte. Een virus heeft een host/actie nodig, een trojan kopieert zichzelf niet, en een logic bomb wacht op een trigger."
+      },
+      {
+        id: "c3q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke aanval leidt grote groepen gebruikers automatisch naar een nagemaakte website door de <strong>DNS-verwijzing</strong> te manipuleren, zonder dat het slachtoffer op een verdachte e-maillink hoeft te klikken?",
+        options: [
+          "Spear phishing",
+          "Pharming",
+          "Pretexting",
+          "Quishing"
+        ],
+        correct: 1,
+        explanation: "Bij <strong>Pharming</strong> wordt de DNS-resolutie gekaapt zodat zelfs een correct ingetypde URL naar de valse website van de aanvaller leidt — er is dus geen directe interactie met een phishingmail nodig."
+      },
+      {
+        id: "c3q3",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Op het examen moet je <strong>XSS (Cross-Site Scripting)</strong> kunnen uitleggen. Welke omschrijving is exact juist?",
+        options: [
+          "Een aanvaller injecteert SQL-commando's in een inlogveld om de volledige databank te wissen.",
+          "Een aanvaller injecteert kwaadaardige scripts (bv. JavaScript) in een webpagina zodat die code wordt uitgevoerd in de browser van andere bezoekers.",
+          "Een aanvaller overbelast een webserver met duizenden requests vanaf een botnet.",
+          "Een aanvaller vervalst het afzenderadres in de header van een e-mail."
+        ],
+        correct: 1,
+        explanation: "Bij <strong>XSS</strong> injecteert de aanvaller kwaadaardige scriptcode in een kwetsbare webpagina; wanneer slachtoffers die pagina laden, voert hun eigen browser het script uit (bv. om sessiecookies te stelen)."
+      },
+      {
+        id: "c3q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 1 + 2 + 3",
+        prompt: "Een cybercrimineel plaatst een <strong>Rogue Access Point</strong> (\"Gratis_Station_WiFi\") en gebruikt een <strong>zero-day</strong> in een mobiele browser om bankverkeer af te luisteren én aan te passen. Welke combinatie van feiten klopt volledig?",
+        options: [
+          "Dit is een MitM-aanval die zowel Confidentiality als Integrity van data in verzending schendt; omdat het een zero-day is, bestaat er nog geen patch.",
+          "Dit is een DDoS-aanval op data in rust; een antivirus met handtekeningen stopt elke zero-day onmiddellijk.",
+          "Dit is een interne aanval door een white hat; enkel Availability is in gevaar.",
+          "Dit is uitsluitend social engineering; de data in verzending blijft volledig onaangetast."
+        ],
+        correct: 0,
+        explanation: "Een <strong>Rogue Access Point</strong> maakt een <strong>Man-in-the-Middle</strong> aanval mogelijk op <em>data in verzending</em>: afluisteren schendt <strong>Confidentiality</strong>, aanpassen schendt <strong>Integrity</strong>. Een <strong>zero-day</strong> is een nog onbekende kwetsbaarheid waarvoor nog geen patch bestaat."
+      },
+      {
+        id: "c3q5",
+        type: "sqli",
+        mixLabel: "Mix · Deel 1 + 3",
+        prompt: "<strong>Hands-on SQL Injection Lab (uit HOGENT Praktijk H3!):</strong> De kwetsbare login-code plakt jouw gebruikersnaam rechtstreeks in een SQL-query:<br><code>SELECT * FROM accounts WHERE username = '<span id='sqliPreviewHint'>JOUW_INPUT</span>' AND password = '...'</code><br>1. Typ een klassieke <strong>SQLi-payload</strong> voor het veld <code>username</code> zodat de <code>WHERE</code>-voorwaarde altijd waar is en de rest van de query uitgecommentarieerd wordt.<br>2. Kies de beste verdediging voor programmeurs.",
+        placeholder: "bv. ' OR 1=1;--",
+        defenseQuestion: "Welke maatregel in code voorkomt SQL-injection fundamenteel?",
+        defenseOptions: [
+          "De wachtwoorden versleutelen met Base64 in de browser",
+          "Gebruikersinvoer valideren én geparameteriseerde queries (Prepared Statements) gebruiken",
+          "Enkel HTTPS inschakelen op de webserver",
+          "De naam van de tabel wijzigen naar iets geheim (obscurity)"
+        ],
+        defenseCorrect: 1,
+        hints: [
+          "Sluit eerst het enkele aanhalingsteken af met <code>'</code>, voeg een altijd-ware voorwaarde toe zoals <code>OR 1=1</code>, en sluit af met SQL-commentaar <code>--</code> (of <code>/*</code> zoals in het HOGENT-labo).",
+          "Voorbeeld uit het HOGENT praktijkdocument: <code>' OR 1=1;--</code> of <code>' OR '1'='1'--</code>."
+        ],
+        solutionText: "Payload: ' OR 1=1;--   (of ' OR 1=1;/* )  |  Verdediging: Invoervalidatie + geparameteriseerde queries (Prepared Statements).",
+        explanation: "Door <code>' OR 1=1;--</code> in te vullen wordt de query <code>SELECT * FROM accounts WHERE username = '' OR 1=1;--' AND password = '...'</code>. De <code>--</code> maakt de wachtwoordcheck tot commentaar en <code>1=1</code> is altijd waar! Met <strong>Prepared Statements</strong> wordt invoer strikt als data behandeld en nooit als uitvoerbare SQL-code."
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 4 — H4: Confidentiality & Cryptografie
+  -------------------------------------------------------------------------- */
+  {
+    id: 4,
+    shortTitle: "Confidentiality & Cryptografie",
+    title: "Deel 4: Cryptografie, Encryptie, Sleutels & Data Verduisteren",
+    examWeight: "Examen: Symmetrisch vs. Asymmetrisch + Bob/Alice sleutelschema + Praktijktools!",
+    summary30s: "Encryptie zet plaintext om in ciphertext (omkeerbaar met sleutel). Symmetrische encryptie (AES) gebruikt 1 gedeelde sleutel en is razendsnel, maar de sleutel veilig delen is lastig. Asymmetrische encryptie (RSA, ECC) gebruikt een sleutelpaar (public + private): trager, maar lost het sleuteluitwisselingsprobleem op!",
+    sections: [
+      {
+        heading: "1. Symmetrisch vs. Asymmetrisch (Kern van H4!)",
+        body: "Op het examen moet je de voor- en nadelen van beide families kunnen vergelijken én precies weten welke sleutel Alice en Bob gebruiken (<em>blokgroottes van AES moet je NIET van buiten kennen!</em>):",
+        diagram: "crypto-compare"
+      },
+      {
+        heading: "2. Praktijktools, Kraken & Data Verduisteren",
+        body: "Verbind de praktijk-labo's uit H4 direct met de theorie (exact gevraagd volgens <em>Tips_examencybersecurity.txt</em>):",
+        code: `Sleuteluitwisseling & Tunneling:
+  - Diffie-Hellman : Laat 2 partijen over een onveilig netwerk veilig een gedeelde symmetrische sessiesleutel maken
+  - IKE            : Internet Key Exchange (wisselt sleutels uit voor IPsec/VPN)
+  - SSH-sleutelpaar: ssh-keygen -> id_rsa (PRIVATE, geheim!) + id_rsa.pub (PUBLIC, op server in authorized_keys)
+
+Kraken & Beveiligen (Praktijklabo's):
+  - John the Ripper : Wachtwoorden/zip kraken geoptimaliseerd voor CPU (dictionary attack -> daarna brute force)
+  - Hashcat         : Zelfde doel, maar geoptimaliseerd voor GPU (veel sneller!)
+  - 7-Zip ("poor man's encryption") : AES-256 archief; zip-in-zip verbergt bestandsnamen
+  - VeraCrypt       : Versleutelde virtuele schijf met 'hidden volumes' -> plausible deniability bij afpersing!
+  - PRNG & Seed     : Computers maken pseudorandom getallen; echte willekeur via natuur (random.org ruis, Cloudflare lavalampen)
+
+Data verduisteren (zonder standaard encryptie):
+  - Masking (maskering)        : Gevoelige data vervangen door realistische nepdata (bv. om te testen)
+  - Steganografie (OpenStego)  : Geheime boodschap onopvallend verbergen IN een onschuldig cover-bestand (foto)
+  - Obfuscation (verduistering): Boodschap/code opzettelijk verwarrend of onleesbaar maken`
+      }
+    ],
+    traps: [
+      "<strong>Bob stuurt een GEHEIM bericht naar Alice (Confidentialiteit):</strong> Bob versleutelt met de <strong>PUBLIEKE sleutel van Alice</strong>; enkel Alice kan ontsleutelen met haar eigen <strong>PRIVATE sleutel</strong>! (Wissel dit nooit om met digitale handtekeningen uit H5!)",
+      "<strong>DES en 3DES</strong> zijn NIET meer veilig! <strong>AES</strong> is het aanbevolen symmetrische algoritme; <strong>RSA</strong> en <strong>ECC</strong> (kleinere sleutels!) zijn veilige asymmetrische algoritmes.",
+      "<strong>John the Ripper</strong> draait vooral op de <strong>CPU</strong>, terwijl <strong>Hashcat</strong> geoptimaliseerd is voor de <strong>GPU</strong>."
+    ],
+    questions: [
+      {
+        id: "c4q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Bob wil een strikt vertrouwelijk document sturen naar Alice met <strong>asymmetrische encryptie</strong> (bv. GPG/Kleopatra). Welke sleutel gebruikt Bob om te versleutelen, en welke sleutel gebruikt Alice om te ontsleutelen?",
+        options: [
+          "Bob versleutelt met zijn eigen private key; Alice ontsleutelt met Bobs publieke sleutel.",
+          "Bob versleutelt met Alice's publieke sleutel; Alice ontsleutelt met haar eigen private sleutel.",
+          "Bob versleutelt met Alice's private sleutel; Alice ontsleutelt met haar publieke sleutel.",
+          "Beiden gebruiken dezelfde vooraf afgesproken AES-sleutel."
+        ],
+        correct: 1,
+        explanation: "Voor <strong>Confidentialiteit</strong> versleutel je altijd met de <strong>publieke sleutel van de ontvanger</strong> (die mag iedereen kennen!). Enkel de ontvanger bezit de bijhorende <strong>private sleutel</strong> om het bericht terug leesbaar te maken."
+      },
+      {
+        id: "c4q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Waarom gebruikt een beveiligde verbinding (zoals VPN/TLS) vaak <strong>Diffie-Hellman (of RSA)</strong> gecombineerd met <strong>AES</strong> in plaats van alles met RSA te versleutelen?",
+        options: [
+          "Omdat AES geen sleutel nodig heeft.",
+          "Omdat asymmetrische cryptografie / Diffie-Hellman het veilig uitwisselen van een sessiesleutel oplost, terwijl symmetrische encryptie (AES) veel sneller is voor grote hoeveelheden data.",
+          "Omdat RSA onveilig is en AES twee sleutels gebruikt.",
+          "Omdat Diffie-Hellman een hash-algoritme is."
+        ],
+        correct: 1,
+        explanation: "Hybride cryptografie combineert het beste van twee werelden: <strong>Diffie-Hellman / asymmetrisch</strong> om veilig een gedeelde sessiesleutel af te spreken, en <strong>AES (symmetrisch)</strong> om de eigenlijke datastroom razendsnel te versleutelen."
+      },
+      {
+        id: "c4q3",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke tool uit het HOGENT-praktijklabo creëert een versleutelde virtuele schijfcontainer waarbij je via <em>hidden volumes</em> <strong>plausible deniability</strong> krijgt (bij afpersing geef je een wachtwoord dat enkel onschuldige bestanden toont)?",
+        options: [
+          "OpenStego",
+          "VeraCrypt",
+          "John the Ripper",
+          "Burp Suite"
+        ],
+        correct: 1,
+        explanation: "<strong>VeraCrypt</strong> (opvolger van TrueCrypt) maakt versleutelde containers met optionele <em>hidden volumes</em>, zodat niemand kan bewijzen dat er nog verborgen data in de container zit (<em>plausible deniability</em>)."
+      },
+      {
+        id: "c4q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 1 + 3 + 4",
+        prompt: "Een aanvaller bemachtigt een met 7-Zip (AES-256) versleuteld wachtwoordarchief en laat <strong>John the Ripper</strong> los. Wat doet John the Ripper typisch, en waarom helpt een <strong>lang wachtwoord</strong> (bv. een wachtwoordzin van 20 tekens) veel beter dan een kort complex wachtwoord van 7 tekens?",
+        options: [
+          "JtR gebruikt eerst een dictionary attack (veelvoorkomende wachtwoorden) en daarna brute force op CPU; elke extra tekenpositie laat het aantal brute-force combinaties exponentieel exploderen.",
+          "JtR breekt de wiskunde van AES-256 rechtstreeks in enkele seconden, ongeacht de lengte.",
+          "JtR werkt uitsluitend via steganografie om het wachtwoord uit de foto te lezen.",
+          "Een wachtwoord van 7 tekens met symbolen is altijd sterker dan een unieke zin van 20 letters."
+        ],
+        correct: 0,
+        explanation: "<strong>John the Ripper</strong> (CPU-geoptimaliseerd) probeert eerst woordenlijsten (<em>dictionary attack</em>) en gaat dan over op <em>brute force</em>. Zoals in H1 geleerd: wachtwoordlengte doet het aantal mogelijke combinaties exponentieel groeien!"
+      },
+      {
+        id: "c4q5",
+        type: "match",
+        mixLabel: "Mix · Deel 1 + 4",
+        prompt: "<strong>Cryptografie & Praktijk Lab:</strong> Koppel elk scenario aan de exact juiste techniek of term.",
+        items: [
+          { left: "1. Een geheime tekst onzichtbaar verbergen binnen een gewone Vakantiefoto.png (OpenStego).", answer: "Steganografie" },
+          { left: "2. Klantnamen en IBAN-nummers vervangen door realistische nepgegevens voor een testomgeving.", answer: "Data Masking" },
+          { left: "3. Bestand id_rsa.pub dat je veilig mag kopiëren naar ~/.ssh/authorized_keys op een Linux-server.", answer: "Publieke SSH-sleutel" },
+          { left: "4. Asymmetrisch alternatief voor RSA dat met veel kleinere sleutels even sterk is.", answer: "ECC" },
+          { left: "5. Verouderd symmetrisch algoritme (en zijn 3-sleutel variant) dat NIET langer veilig is.", answer: "DES / 3DES" }
+        ],
+        choices: ["Steganografie", "Data Masking", "Publieke SSH-sleutel", "ECC", "DES / 3DES"],
+        explanation: "Onthoud dit scherp: <code>id_rsa</code> is je geheime <strong>private</strong> key, <code>id_rsa.pub</code> is je <strong>publieke</strong> key! <strong>Steganografie</strong> verbergt het bestaan van de boodschap; <strong>Masking</strong> vervangt gevoelige data door nepdata voor tests."
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 5 — H5: Integrity, Hashing & Digitale Handtekeningen
+  -------------------------------------------------------------------------- */
+  {
+    id: 5,
+    shortTitle: "Integrity, Hashing & Handtekening",
+    title: "Deel 5: Hashing, Salting, HMAC & Digitale Handtekeningen",
+    examWeight: "Examen: 1-richting, Salting/Rainbow tables, Collisions, Digitale handtekening!",
+    summary30s: "Hashing is eenrichtingsverkeer: je kan een hash nooit terugrekenen naar de oorspronkelijke input, de outputlengte is altijd vast, en 1 bit verschil verandert de hele hash. Voeg een random salt toe bij wachtwoorden tegen rainbow tables, en versleutel een hash met je PRIVATE key voor een digitale handtekening!",
+    sections: [
+      {
+        heading: "1. Eigenschappen van Hashing, Collisions & Salting",
+        body: "Haal <strong>encryptie</strong> (omkeerbaar, doel = Confidentialiteit) en <strong>hashing</strong> (onomkeerbaar, doel = Integriteit & wachtwoorden) nooit door elkaar!",
+        code: `4 Kerneigenschappen van een cryptografische hashfunctie:
+  1. Eenrichtingsfunctie (onomkeerbaar!) -> je kan een wachtwoord niet terug berekenen uit een hash
+  2. Vaste outputlengte (bv. SHA-256 is ALTIJD 256 bits, of input nu 3 letters of 4 GB groot is)
+  3. Deterministisch (dezelfde input geeft altijd exact dezelfde hash)
+  4. Lawine-effect (1 lettertje wijzigen verandert de volledige hash drastisch)
+
+Veiligheid & Aanvallen:
+  - Collision (botsing) : Twee VERSCHILLENDE inputs geven DEZELFDE hash!
+    -> MD5 (128-bit) en SHA-1 zijn kwetsbaar voor botsingen (ONVEILIG!)
+    -> SHA-2 (bv. SHA-256) en SHA-3 zijn sterk (VEILIG!)
+  - Rainbow table       : Vooraf berekende tabel van veelvoorkomende wachtwoorden -> hashes
+  - Salting             : Unieke willekeurige bytes toevoegen aan elk wachtwoord vóór het hashen!
+    -> Twee gebruikers met hetzelfde wachtwoord krijgen toch een totaal andere hash -> rainbow tables nutteloos!
+  - Vertraagde hash     : Bv. bcrypt/Argon2 -> opzettelijk traag om brute force af te remmen!`
+      },
+      {
+        heading: "2. HMAC vs. Digitale Handtekening (Let op de sleutelrichting!)",
+        body: "Zowel HMAC als digitale handtekeningen bewijzen <strong>integriteit én authenticiteit</strong>, maar ze werken met een ander type sleutel:",
+        code: `HMAC (Hash-based Message Authentication Code):
+  = Hash + gedeelde SYMMETRISCHE geheime sleutel -> beschermt berichten tegen MitM-aanpassing!
+
+Digitale Handtekening (ASYMMETRISCH):
+  1. Verzender (Alice) berekent hash van document
+  2. Alice versleutelt die hash met HAAR EIGEN PRIVATE KEY (= de digitale handtekening!)
+  3. Ontvanger (Bob) berekent zelf de hash van het ontvangen document
+  4. Bob ontsleutelt de handtekening met ALICE'S PUBLIC KEY en vergelijkt beide hashes!
+     -> Gelijken ze? Dan is het document NIET gewijzigd (Integriteit) EN zeker van Alice (Authenticiteit / Non-repudiation)!`
+      }
+    ],
+    traps: [
+      "<strong>Grootste verwarring op het examen:</strong> Encryptie voor geheimhouding gebruikt de <em>publieke sleutel van de ontvanger</em>; een <strong>digitale handtekening</strong> gebruikt de <em>private sleutel van de verzender</em>!",
+      "<strong>Torrent/ISO download praktijk (H5):</strong> downloaden → <em>nog NIET openen!</em> → zelf SHA-256 hash berekenen (bv. via 7-Zip) → vergelijken met officiële checksum op de website. Gebruik géén online hash-website voor vertrouwelijke documenten!",
+      "<strong>Salting</strong> voorkomt <em>rainbow table</em>-aanvallen en verbergt dat twee gebruikers hetzelfde wachtwoord kozen (het is géén encryptiesleutel!)."
+    ],
+    questions: [
+      {
+        id: "c5q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke uitspraak over een <strong>cryptografische hashfunctie</strong> (zoals SHA-256) is <strong>WAAR</strong>?",
+        options: [
+          "De lengte van de hash-output groeit mee met de bestandsgrootte van de input.",
+          "Met de juiste private sleutel kan je de oorspronkelijke tekst terug uit een SHA-256 hash reconstrueren.",
+          "Een kleine wijziging van 1 karakter in de input zorgt voor een totaal andere output van vaste lengte.",
+          "MD5 en SHA-1 zijn de sterkst aanbevolen hashfuncties omdat ze geen collisions kunnen hebben."
+        ],
+        correct: 2,
+        explanation: "Hashing is onomkeerbaar (geen sleutel om terug te rekenen), geeft altijd een <strong>vaste outputlengte</strong> en vertoont het lawine-effect. MD5 en SHA-1 zijn kwetsbaar voor <em>collisions</em>."
+      },
+      {
+        id: "c5q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Een webapplicatie slaat wachtwoorden op als <code>SHA-256(wachtwoord)</code> zónder salt. Een hacker steelt de database. Waarom vormen <strong>rainbow tables</strong> nu een groot gevaar, en hoe lost <strong>salting</strong> dit op?",
+        options: [
+          "Rainbow tables kraken AES-sleutels; salting versleutelt de hele database.",
+          "Rainbow tables bevatten vooraf berekende wachtwoord-hashes waardoor identieke/zwakke wachtwoorden direct herkend worden; een unieke random salt per gebruiker zorgt dat elke hash uniek wordt waardoor vooraf berekende tabellen waardeloos zijn.",
+          "Salting maakt de hash korter zodat de database sneller werkt.",
+          "Rainbow tables werken alleen op asymmetrische sleutels."
+        ],
+        correct: 1,
+        explanation: "Zonder salt hebben twee accounts met wachtwoord <code>Welkom123</code> exact dezelfde hash die rechtstreeks op te zoeken is in een <strong>rainbow table</strong>. Met een unieke <strong>salt</strong> per gebruiker werkt geen enkele vooraf berekende rainbow table meer."
+      },
+      {
+        id: "c5q3",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Wat bewijst een geldige <strong>HMAC</strong> (Keyed-Hash Message Authentication Code) over een ontvangen netwerkbericht?",
+        options: [
+          "Uitsluitend Confidentialiteit (dat niemand het bericht kon meelezen).",
+          "Integriteit (niet gewijzigd onderweg) én Authenticiteit (afkomstig van iemand die de geheime symmetrische sleutel kent).",
+          "Uitsluitend Availability (dat de server online blijft).",
+          "Dat het bericht ondertekend is door een Root Certificate Authority."
+        ],
+        correct: 1,
+        explanation: "Een <strong>HMAC</strong> combineert een hashfunctie met een geheime sleutel. Een MitM-aanvaller zonder sleutel kan het bericht niet ongemerkt aanpassen → dus garantie voor zowel <strong>integriteit</strong> als <strong>authenticiteit</strong>."
+      },
+      {
+        id: "c5q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 4 + 5",
+        prompt: "<strong>Klassieke HOGENT-combinatievraag:</strong> Alice wil een contract sturen naar Bob dat zowel <strong>geheim</strong> blijft voor anderen ALS <strong>digitaal ondertekend</strong> is door Alice. Welke sleutels gebruikt Alice?",
+        options: [
+          "Ondertekenen met Bobs publieke sleutel, versleutelen met Alice's private sleutel.",
+          "Ondertekenen (hash versleutelen) met Alice's PRIVATE sleutel, en het bericht versleutelen met Bobs PUBLIEKE sleutel.",
+          "Zowel ondertekenen als versleutelen met Alice's publieke sleutel.",
+          "Ondertekenen met AES en versleutelen met SHA-256."
+        ],
+        correct: 1,
+        explanation: "Gouden ezelsbruggetje: <strong>Handtekening = eigen PRIVATE key</strong> (alleen jij kan jouw handtekening zetten!). <strong>Geheimhouding = ontvangers PUBLIC key</strong> (alleen de ontvanger kan openen met zijn private key!)."
+      },
+      {
+        id: "c5q5",
+        type: "match",
+        mixLabel: "Mix · Deel 1 + 4 + 5",
+        prompt: "<strong>Integriteit & Checksum Lab:</strong> Je downloadt <code>ubuntu-24.04.iso</code> via qBittorrent (officiële SHA-256: <code>9f86d0...a1b2</code>) en analyseert cryptografische scenario's. Koppel elke situatie aan de juiste conclusie.",
+        items: [
+          { left: "1. Je berekent met 7-Zip de SHA-256 van je gedownloade ISO: uitkomst is 4c12ee...99ff.", answer: "Bestand is gewijzigd of corrupt — NIET openen!" },
+          { left: "2. Twee verschillende PDF-bestanden leveren exact dezelfde MD5-hash op.", answer: "Collision (bewijst dat MD5 zwak is)" },
+          { left: "3. Bob controleert Alice's digitale handtekening op een contract.", answer: "Gebruikt Alice's publieke sleutel" },
+          { left: "4. Waarom upload je een geheim HR-document NIET naar een online hash-calculator?", answer: "Schending Confidentialiteit (je stuurt data naar derden)" },
+          { left: "5. Opzettelijk trage hashfunctie gebruikt bij wachtwoordopslag.", answer: "Vertraagt brute-force aanvallen" }
+        ],
+        choices: [
+          "Bestand is gewijzigd of corrupt — NIET openen!",
+          "Collision (bewijst dat MD5 zwak is)",
+          "Gebruikt Alice's publieke sleutel",
+          "Schending Confidentialiteit (je stuurt data naar derden)",
+          "Vertraagt brute-force aanvallen"
+        ],
+        explanation: "Een afwijkende checksum betekent: bestand niet vertrouwen en nooit uitvoeren! Een <strong>collision</strong> maakt MD5 ongeschikt voor beveiliging, en online hash-tools lekken vertrouwelijke documenten naar een externe server."
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 6 — H6: Availability, 5x9-principe & Back-ups
+  -------------------------------------------------------------------------- */
+  {
+    id: 6,
+    shortTitle: "Availability, 5×9 & Back-ups",
+    title: "Deel 6: Hoge Beschikbaarheid (5×9), Redundantie & Back-ups",
+    examWeight: "Examen: 5×9, SPoF, 3-2-1(-1-0), Incrementeel vs. Full, Disaster Recovery",
+    summary30s: "Hoge beschikbaarheid streeft naar het 5×9-principe (99,999% uptime = maximaal 5 min 15 sec downtime per jaar!). Dat bereik je door Single Points of Failure (SPoF) te elimineren via redundantie (RAID, dubbele voeding), monitoring, een Disaster Recovery Plan en waterdichte back-ups (3-2-1-1-0 regel).",
+    sections: [
+      {
+        heading: "1. Het 5×9-principe, SPoF & Redundantie",
+        body: "Kritieke sectoren (gezondheidszorg, banken, nooddiensten, nutsvoorzieningen, telecom, transport) kunnen zich amper uitval veroorloven:",
+        code: `5×9 (Five Nines)   : 99,999% uptime per jaar = maximaal 5 minuten en 15,36 seconden downtime/jaar!
+SPoF               : Single Point of Failure = één enkel onderdeel waarvan uitval het hele systeem platlegt
+Redundantie        : Minstens 1 reserve-element dat automatisch overneemt (bv. RAID-schijven, dubbele UPS/generator,
+                     twee internetlijnen, load balancing)
+Self-healing & Monitoring : Omdat elk systeem ooit faalt -> fouten direct detecteren, rapporteren & automatisch herstellen
+Disaster Recovery  : Herstelplan bij rampen: (1) Natuurrampen (brand, overstroming) of (2) Menselijk (storing, aanval, fout)`
+      },
+      {
+        heading: "2. Back-upregels (3-2-1 & 3-2-1-1-0) & Soorten Back-ups",
+        body: "Een back-up op dezelfde server is géén back-up (ransomware of brand wist beide!). Ken de cijfers van de back-upregels uit het hoofd:",
+        code: `3-2-1 regel   : 3 kopieën van je data · op minstens 2 verschillende media · waarvan minstens 1 op andere locatie (off-site)
+3-2-1-1-0     : + 1 kopie OFFLINE (air-gapped, bescherming tegen ransomware!) · en 0 fouten (regelmatig getest!)
+4-3-2 regel   : Overal 1 extra (4 kopieën, 3 media, 2 off-site locaties)
+
+Soorten back-ups:
+  - Full backup          : Volledige kopie van alle data (traag & veel opslag, maar snelst om terug te zetten)
+  - Incrementele backup  : Bewaart ENKEL wijzigingen sinds de LAATSTE (full of incrementele) backup
+                           -> snelst en kleinst, maar herstel vereist de full + ALLE incrementele backups op rij!
+Media: HDD (gevoelig voor schokken/magneten; hot ~6-7j, cold ~5j), SSD, NAS, Cloud (automatisch, maar privacyrisico & kosten)`
+      }
+    ],
+    traps: [
+      "<strong>Ransomware + Cloud-sync valkuil:</strong> automatische synchronisatie (bv. OneDrive/Google Drive) is géén volwaardige back-up tegen ransomware omdat versleutelde bestanden mee gesynchroniseerd worden — daarom eist <strong>3-2-1-1-0</strong> een <em>air-gapped (offline)</em> kopie!",
+      "<strong>Incrementele back-up</strong> bewaart enkel wijzigingen sinds de <em>laatste back-up</em> (niet sinds de laatste full backup — dat is een differentiële back-up).",
+      "Onthoud het exacte cijfer van <strong>5×9</strong>: <code>99,999%</code> ≈ <strong>5 minuten en 15 seconden</strong> per jaar (geen 5 uur!)."
+    ],
+    questions: [
+      {
+        id: "c6q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Wat betekent het <strong>5×9-principe (Five Nines)</strong> voor een kritieke IT-dienst?",
+        options: [
+          "Maximaal 5 uur downtime per jaar (99,9% uptime).",
+          "Een beschikbaarheid van 99,999% per jaar, wat neerkomt op ongeveer 5 minuten en 15 seconden toegestane downtime per jaar.",
+          "Minstens 5 back-ups op 9 verschillende geografische locaties.",
+          "Minstens 5 firewalls en 9 redundante servers."
+        ],
+        correct: 1,
+        explanation: "<code>99,999%</code> uptime betekent dat een systeem slechts <code>0,001%</code> van een jaar (= 365 dagen × 24u × 60m × 0,00001 ≈ <strong>5 min 15 sec</strong>) onbeschikbaar mag zijn."
+      },
+      {
+        id: "c6q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Een bedrijf maakt wekelijks op zondag een <em>Full back-up</em> en van maandag t.e.m. zaterdag een <strong>incrementele back-up</strong>. Wat slaat de back-up van woensdag precies op?",
+        options: [
+          "Opnieuw de volledige dataset van het bedrijf.",
+          "Alle wijzigingen sinds zondag (de laatste full back-up).",
+          "Enkel de wijzigingen sinds dinsdag (de laatste back-up).",
+          "Enkel verwijderde bestanden die offline opgeslagen zijn."
+        ],
+        correct: 2,
+        explanation: "Een <strong>incrementele back-up</strong> bewaart uitsluitend de veranderingen sinds de <em>allerlaatste back-up</em> (dus sinds dinsdag). Dat bespaart veel tijd en schijfruimte."
+      },
+      {
+        id: "c6q3",
+        type: "short",
+        mixLabel: null,
+        prompt: "In de uitgebreide <strong>3-2-1-1-0</strong> back-upregel staat de extra <code>1</code> voor een kopie die fysiek losgekoppeld is van het netwerk (zodat ransomware er niet bij kan). Met welke Engelse term (2 woorden of koppelteken) duidt de cursus dit aan?",
+        placeholder: "Engelse term...",
+        accepted: ["air-gapped", "air gapped", "offline"],
+        hint: "Er zit letterlijk lucht ('air') tussen de back-up en het netwerk...",
+        explanation: "Een <strong>air-gapped</strong> (offline) back-up is fysiek gescheiden van het netwerk. De <code>0</code> staat voor <strong>0 fouten</strong> (regelmatig controleren/testen of herstel effectief lukt!)."
+      },
+      {
+        id: "c6q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 1 + 3 + 6",
+        prompt: "Een KMO heeft al zijn servers aangesloten op één enkele niet-redundante stroomaansluiting én synct bestanden enkel naar één cloudmap. Tijdens een <strong>ransomware-aanval</strong> worden de bestanden lokaal én in de gesyncte cloudmap versleuteld. Welke twee concepten ontbraken hier pijnlijk?",
+        options: [
+          "Redundantie tegen een SPoF (stroom) én een offline/air-gapped back-up (3-2-1-1-0).",
+          "Steganografie én een DNS-server.",
+          "Diffie-Hellman én een hardware keylogger.",
+          "NIS1 én een white-box pentest."
+        ],
+        correct: 0,
+        explanation: "De enkele stroomaansluiting is een <strong>Single Point of Failure (SPoF)</strong> (op te lossen met UPS/generator-redundantie), en live cloud-sync verspreidt ransomware mee — enkel een <strong>air-gapped (offline)</strong> back-up redt je data!"
+      },
+      {
+        id: "c6q5",
+        type: "match",
+        mixLabel: "Mix · Deel 1 + 5 + 6",
+        prompt: "<strong>Beschikbaarheid & Herstel Lab:</strong> Koppel elke maatregel of situatie aan het juiste begrip.",
+        items: [
+          { left: "1. Meerdere harde schijven koppelen zodat uitval van 1 schijf geen dataverlies geeft.", answer: "RAID (Redundantie)" },
+          { left: "2. Eén centrale router zonder reserve: als die uitvalt, ligt heel de campus plat.", answer: "SPoF" },
+          { left: "3. 3 kopieën, 2 verschillende media, 1 op externe locatie.", answer: "3-2-1 regel" },
+          { left: "4. Plan om na een brand in het datacenter zo snel mogelijk terug operationeel te zijn.", answer: "Disaster Recovery Plan" },
+          { left: "5. Belangrijk nadeel van bestanden bewaren in een gratis publieke cloud.", answer: "Privacyrisico's" }
+        ],
+        choices: ["RAID (Redundantie)", "SPoF", "3-2-1 regel", "Disaster Recovery Plan", "Privacyrisico's"],
+        explanation: "Met <strong>RAID</strong> elimineer je de enkele schijf als <strong>SPoF</strong>. De <strong>3-2-1 regel</strong> + <strong>Disaster Recovery Plan</strong> garanderen dat je ook bij fysieke rampen herstelt."
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 7 — H7: Certificaten, PKI, HTTPS & VPN
+  -------------------------------------------------------------------------- */
+  {
+    id: 7,
+    shortTitle: "Certificaten, PKI, HTTPS & VPN",
+    title: "Deel 7: Digitale Certificaten (X.509), CA/PKI, HTTPS & VPN",
+    examWeight: "Examen: Rol van Root CA, CSR-proces, HTTPS-misvatting, VPN = bewuste MitM",
+    summary30s: "Asymmetrische encryptie heeft één zwakke plek: hoe weet je dat een publieke sleutel écht van jouw bank is en niet van een MitM-aanvaller? Digitale certificaten (X.509) lossen dat op: een vertrouwde Certificate Authority (CA) verifieert de identiteit en ondertekent het certificaat met haar eigen private key!",
+    sections: [
+      {
+        heading: "1. Hoe werkt een X.509 Certificaat & PKI?",
+        body: "Een certificaat koppelt een <strong>publieke sleutel</strong> officieel aan een <strong>identiteit</strong> (domein/organisatie). Volg exact de 5 stappen van het HOGENT-cursusmodel:",
+        diagram: "pki-flow"
+      },
+      {
+        heading: "2. HTTPS & VPN (Inclusief de 2 beroemde examenuitspraken!)",
+        body: "Ken de nuance achter zowel HTTPS als VPN — op het examen testen ze of je de beperkingen snapt:",
+        code: `HTTPS (HTTP over TLS/SSL):
+  - Gebruikt asymmetrische encryptie + X.509 certificaat om de server te verifiëren en een sessiesleutel af te spreken
+  - Versleutelt daarna al het verkeer (beschermt tegen afluisteren & MitM)
+  - LET OP: een HTTPS-slotje bewijst ENKEL dat de verbinding versleuteld is en bij dat domein hoort —
+    het biedt GEEN bescherming tegen een kwaadaardige phishingsite die zelf een certificaat aanvroeg!
+
+VPN (Virtual Private Network):
+  - Maakt een versleutelde tunnel over een openbaar netwerk (bv. thuiswerken -> bedrijfsnetwerk, privacy, geo-restrictions)
+  - Verbergt jouw echte IP-adres voor websites (ze zien het IP van de VPN-server)
+  - LET OP: Een VPN is technisch een BEWUSTE Man-in-the-Middle! De VPN-server ziet al jouw verkeer ->
+    daarom zijn gratis VPN's risicovol (kunnen je surfgedrag verkopen/loggen)!`
+      }
+    ],
+    traps: [
+      "<strong>Root CA certificaten</strong> zijn <em>self-signed</em> en zitten <strong>vooraf geïnstalleerd</strong> in je besturingssysteem en browser — anders zou er een oneindige keten ontstaan!",
+      "<strong>HTTPS-strikvraag:</strong> \"Als een website HTTPS heeft, is de site veilig om mijn bankgegevens in te vullen.\" → <strong>FOUT!</strong> Ook criminelen kunnen voor een typosquatting-domein (bv. <code>ing-be-veilig.com</code>) een geldig certificaat krijgen!",
+      "<strong>Zonder certificaten</strong> kan een MitM-aanvaller eenvoudig zijn eigen publieke sleutel aan jou doorgeven en zich voordoen als de echte bankserver."
+    ],
+    questions: [
+      {
+        id: "c7q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Hoe kan jouw browser de digitale handtekening van een <strong>Root Certificate Authority (Root CA)</strong> op een website-certificaat vertrouwen zonder die eerst via het internet op te vragen?",
+        options: [
+          "De gebruiker typt de publieke sleutel van elke CA handmatig in bij het openen van een site.",
+          "De certificaten (met publieke sleutels) van vertrouwde Root CA's zitten vooraf geïnstalleerd in je besturingssysteem en browser.",
+          "De browser vraagt de private sleutel van de CA op via DNS.",
+          "Een Root CA gebruikt geen encryptie maar enkel MD5."
+        ],
+        correct: 1,
+        explanation: "De <strong>Root CA's</strong> staan met hun eigen <em>self-signed</em> root-certificaat (inclusief publieke sleutel) voorgeïnstalleerd in Windows/macOS/Linux en browsers."
+      },
+      {
+        id: "c7q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Waarom waarschuwt de HOGENT-cursus specifiek tegen <strong>gratis VPN-diensten</strong>?",
+        options: [
+          "Gratis VPN's kunnen geen enkel IP-adres verbergen.",
+          "Een VPN werkt technisch als een bewuste Man-in-the-Middle: de VPN-aanbieder ziet al jouw onversleutelde verkeer en kan je data loggen of verkopen.",
+          "Gratis VPN's werken alleen met HTTP en blokkeren HTTPS altijd.",
+          "Gratis VPN's veroorzaken automatisch buffer overflows."
+        ],
+        correct: 1,
+        explanation: "Al je netwerkverkeer gaat door de tunnel naar de VPN-server. De VPN-provider kan dus alles zien wat de tunnel verlaat (een <strong>bewuste MitM</strong>) — kies dus enkel een betrouwbare VPN-provider!"
+      },
+      {
+        id: "c7q3",
+        type: "short",
+        mixLabel: null,
+        prompt: "Welke 3-letterige afkorting staat voor het aanvraagbestand dat een website-eigenaar genereert en naar een Certificate Authority stuurt om een digitaal certificaat aan te vragen?",
+        placeholder: "3 letters",
+        accepted: ["CSR"],
+        hint: "Certificate Signing Request.",
+        explanation: "<strong>CSR</strong> = <em>Certificate Signing Request</em>. De CA controleert daarna de identiteit van de aanvrager en ondertekent het X.509-certificaat met de private key van de CA."
+      },
+      {
+        id: "c7q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 3 + 4 + 5 + 7",
+        prompt: "Je ontvangt een mail met een link naar <code>https://belfius-beveiliging-check.com</code>. Je browser toont een groen/grijs <strong>HTTPS-slotje</strong> zonder certificaatwaarschuwing. Welke conclusie is 100% juist?",
+        options: [
+          "De website is gegarandeerd eigendom van Belfius, want een CA controleert dat.",
+          "De verbinding naar dat domein is versleuteld tegen MitM, maar het kan nog steeds een phishing/typosquatting-site zijn waarvan de crimineel zelf een geldig certificaat voor dat nepdomein aanvroeg.",
+          "Er wordt een self-signed certificaat gebruikt zonder CA.",
+          "HTTPS voorkomt dat je wachtwoord bij de eigenaar van die nepsite terechtkomt."
+        ],
+        correct: 1,
+        explanation: "Het certificaat bewijst enkel dat de verbinding versleuteld is met de eigenaar van <code>belfius-beveiliging-check.com</code> — niet dat die eigenaar te vertrouwen is of echt Belfius is!"
+      },
+      {
+        id: "c7q5",
+        type: "match",
+        mixLabel: "Mix · Deel 4 + 5 + 7",
+        prompt: "<strong>PKI & Certificaatketen Lab:</strong> Koppel elke stap (1 t.e.m. 5) van de uitgifte en verificatie van een X.509-certificaat aan de juiste beschrijving.",
+        items: [
+          { left: "Stap 1 — Aanvraag opstellen", answer: "Website genereert sleutelpaar en stuurt CSR naar CA" },
+          { left: "Stap 2 — Identiteitscontrole", answer: "CA verifieert dat aanvrager echt eigenaar van domein is" },
+          { left: "Stap 3 — Ondertekening", answer: "CA ondertekent het X.509-certificaat met CA private key" },
+          { left: "Stap 4 — Verbinding opzetten", answer: "Webserver stuurt certificaat (incl. eigen public key) naar browser" },
+          { left: "Stap 5 — Verificatie door browser", answer: "Browser controleert CA-handtekening via voorgeïnstalleerde CA public key" }
+        ],
+        choices: [
+          "Website genereert sleutelpaar en stuurt CSR naar CA",
+          "CA verifieert dat aanvrager echt eigenaar van domein is",
+          "CA ondertekent het X.509-certificaat met CA private key",
+          "Webserver stuurt certificaat (incl. eigen public key) naar browser",
+          "Browser controleert CA-handtekening via voorgeïnstalleerde CA public key"
+        ],
+        explanation: "Merk hoe mooi H4, H5 en H7 hier samenkomen: de CA zet een <strong>digitale handtekening</strong> (met haar <em>private</em> key) op jouw <em>publieke</em> sleutel, en elke browser verifieert die met de voorgeïnstalleerde <em>publieke</em> sleutel van de CA!"
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 8 — H8: Red Team (5 Aanvalsfasen & Pentesting)
+  -------------------------------------------------------------------------- */
+  {
+    id: 8,
+    shortTitle: "Red Team & 5 Aanvalsfasen",
+    title: "Deel 8: Red Team — De 5 Aanvalsfasen, Tools & Pentesting",
+    examWeight: "Examen: Fase herkennen uit voorbeeld + Nmap poortstatussen + Pentest box-types",
+    summary30s: "Het Red Team denkt als de aanvaller om zwaktes bloot te leggen via 5 cyclische fasen: (1) Reconnaissance, (2) Scanning & Enumeration, (3) Gaining Access, (4) Maintaining Access, (5) Covering Tracks. Enkel passieve reconnaissance is zonder toestemming legaal — voor al de rest is een pentest-contract met Scope en NDA verplicht!",
+    sections: [
+      {
+        heading: "1. De 5 Fasen van een Cyberaanval (Cyber Attack Cycle)",
+        body: "De fasen zijn <strong>cyclisch</strong>: een ontdekking in fase 3 of 4 leidt vaak opnieuw tot reconnaissance! Op het examen krijg je een korte actie en moet je exact de fase (en tool) herkennen:",
+        code: `Fase 1: Reconnaissance (Footprinting)
+  - Passief (geen direct contact, anoniem): Google dorks (filetype:pdf), vacatures, social media, Whois,
+    DNS (nslookup, dig), Shodan (IoT), openbare databanken (NBB/Staatsblad), HTTrack, theHarvester, Maltego
+  - Actief (wel direct contact, subtiel): bellen, social engineering, solliciteren
+
+Fase 2: Scanning & Enumeration (Technischer & actief!)
+  - Ping (toestel online?), Traceroute/tracert (route in netwerk; '*' = 1 gemiste ping, 3x = Request timed out)
+  - Poortscanning (Nmap, Masscan): controleert poorten (22=SSH, 80=HTTP, 443=HTTPS, 3306=MySQL)
+      -> Open       : programma luistert en aanvaardt connecties (interessant!)
+      -> Gesloten   : bereikbaar, maar geen actief programma op die poort
+      -> Gefilterd  : geen antwoord (waarschijnlijk een FIREWALL die pakketten blokkeert!)
+  - Vulnerability scanners (OpenVAS, Nessus) zoeken gekende CVE's | Enumeration = info op applicatieniveau
+
+Fase 3: Gaining Access       -> Exploits, login ontfutselen (social engineering), password cracking, Burp Suite
+Fase 4: Maintaining Access   -> Persistence (backdoor, rootkit, reverse shell, nieuw account), Privilege Escalation, Pivoting
+Fase 5: Covering Tracks      -> Logs AANPASSEN (NIET verwijderen — dat valt op!), timestamps wijzigen, tools verbergen`
+      },
+      {
+        heading: "2. Pentesting, Audit Report & Risk-formule",
+        body: "Ken de 3 testvormen en de 4 kernbegrippen uit het Audit Report:",
+        code: `Pentest-afspraken : Scope (wat mag wel/niet?) + NDA (Non-Disclosure Agreement)
+  - White box : Red team kent systeem volledig (snel & zeer gericht)
+  - Black box : Geen voorkennis, zoals echte externe hacker (duurder/trager, wel realistisch & unbiased)
+  - Grey box  : Beperkte voorkennis (bv. IP-range) -> meest gebruikt in praktijk!
+  - Audit report : Begrijpelijke samenvatting voor management + technische lijst (momentopname, nooit 100% veilig!)
+
+Kernformule:
+  Vulnerability (zwakte/bug) -> Exploit (manier om zwakte te misbruiken) -> Threat (iemand die exploit gebruikt)
+  Risk = Threat × Vulnerability`
+      }
+    ],
+    traps: [
+      "<strong>Covering Tracks valkuil:</strong> een ervaren aanvaller <em>verwijdert</em> logbestanden meestal NIET volledig (een lege log valt meteen op bij het SOC!), maar <em>past</em> specifieke regels en timestamps aan.",
+      "<strong>Nmap 'Gefilterd' vs. 'Gesloten':</strong> <em>Gesloten</em> betekent dat het toestel reageert maar er geen service draait; <em>Gefilterd</em> betekent géén antwoord, meestal door een <strong>firewall</strong>.",
+      "<strong>Pivoting</strong> hoort bij <em>Fase 4 (Maintaining Access)</em>: vanuit één gehackt toestel verder springen naar andere toestellen in het interne netwerk!"
+    ],
+    questions: [
+      {
+        id: "c8q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Een pentester bekijkt openstaande IT-vacatures van een bedrijf om te ontdekken welke databasesoftware er draait, en zoekt via <code>Shodan</code> en <code>Whois</code> publieke info op. In welke fase en welk type zit hij?",
+        options: [
+          "Fase 1: Passieve Reconnaissance",
+          "Fase 1: Actieve Reconnaissance",
+          "Fase 2: Scanning & Enumeration",
+          "Fase 4: Maintaining Access"
+        ],
+        correct: 0,
+        explanation: "Vacatures, Whois en Shodan raadplegen gebeurt zonder rechtstreeks contact met het doelwit: dat is <strong>Passieve Reconnaissance (Fase 1)</strong>."
+      },
+      {
+        id: "c8q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Na het binnendringen op een webserver gebruikt de aanvaller een lokale exploit om root-rechten te krijgen (<em>privilege escalation</em>), installeert een backdoor en springt via die server verder naar de interne databaseserver (<em>pivoting</em>). Welke fase is dit?",
+        options: [
+          "Fase 2: Scanning & Enumeration",
+          "Fase 3: Gaining Access",
+          "Fase 4: Maintaining Access",
+          "Fase 5: Covering Tracks"
+        ],
+        correct: 2,
+        explanation: "<strong>Persistence</strong> (backdoors/rootkits), <strong>privilege escalation</strong> en <strong>pivoting</strong> naar andere interne toestellen horen allemaal bij <strong>Fase 4: Maintaining Access</strong>."
+      },
+      {
+        id: "c8q3",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Wat is het grootste verschil tussen <strong>Wireshark</strong> en <strong>Burp Suite</strong> (uit de HOGENT praktijklabo's)?",
+        options: [
+          "Wireshark luistert enkel passief netwerkverkeer af (sniffing) zonder iets aan te passen; met Burp Suite kan je HTTP(S)-requests actief onderscheppen, wijzigen en brute-forcen (Intruder).",
+          "Wireshark is een poortscanner; Burp Suite is een back-uptool.",
+          "Burp Suite werkt enkel op fysieke USB-kabels; Wireshark enkel op SQL-databases.",
+          "Beide tools doen exact hetzelfde en zijn volledig uitwisselbaar."
+        ],
+        correct: 0,
+        explanation: "Uit <em>Samenvatting_Praktijk.pdf</em>: <strong>Wireshark</strong> = enkel luisteren, niets aanpassen; <strong>Burp Suite</strong> = HTTP(S)-verkeer onderscheppen, analyseren, aanpassen en parameters brute-forcen (bv. tegen WebGoat)."
+      },
+      {
+        id: "c8q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 2 + 3 + 8",
+        prompt: "Een bedrijf huurt ethische hackers in die enkel de publieke IP-range krijgen (geen broncode of intern netwerkplan) en vooraf een <strong>NDA</strong> en <strong>Scope</strong> tekenen. Ze vinden een bekende CVE in een verouderde webserver. Welke beschrijving klopt volledig?",
+        options: [
+          "Black hat aanval met een zero-day zonder contract.",
+          "White hat team dat een Grey box pentest uitvoert; een gekende CVE is géén zero-day meer.",
+          "Scriptkiddies die een White box pentest uitvoeren.",
+          "State-sponsored Black box aanval zonder scope."
+        ],
+        correct: 1,
+        explanation: "Met toestemming + Scope + NDA zijn het <strong>White hats</strong>; een beetje voorkennis (enkel IP-range) is een <strong>Grey box</strong> pentest; en een gepubliceerde <strong>CVE</strong> is een gekende kwetsbaarheid (dus geen zero-day!)."
+      },
+      {
+        id: "c8q5",
+        type: "match",
+        mixLabel: "Mix · Deel 4 + 8",
+        prompt: "<strong>Hands-on Nmap & Red Team Lab:</strong> Je voert een scan uit op doelwit <code>10.0.4.20</code> en krijgt:<br><code>22/tcp open ssh | 80/tcp filtered http | 3306/tcp closed mysql</code><br>Koppel elke observatie of actie aan de juiste interpretatie / aanvalsfase.",
+        items: [
+          { left: "1. Poort 22/tcp staat op 'open' (SSH).", answer: "Service aanvaardt connecties (interessant doelwit)" },
+          { left: "2. Poort 80/tcp staat op 'filtered'.", answer: "Geen antwoord — waarschijnlijk geblokkeerd door firewall" },
+          { left: "3. Poort 3306/tcp staat op 'closed'.", answer: "Toestel reageert, maar geen actief programma op die poort" },
+          { left: "4. Aanvaller wijzigt log-entries en timestamps (zonder heel het logbestand te wissen).", answer: "Fase 5: Covering Tracks" },
+          { left: "5. Commando 'tracert hogent.be' toont op hop 4 drie sterretjes (* * *).", answer: "Request timed out (geen antwoord op de 3 pings)" }
+        ],
+        choices: [
+          "Service aanvaardt connecties (interessant doelwit)",
+          "Geen antwoord — waarschijnlijk geblokkeerd door firewall",
+          "Toestel reageert, maar geen actief programma op die poort",
+          "Fase 5: Covering Tracks",
+          "Request timed out (geen antwoord op de 3 pings)"
+        ],
+        explanation: "Zowel de 3 Nmap-poortstatussen (<strong>open / gesloten / gefilterd</strong>) als <code>tracert</code> (3 pings per hop, <code>*</code> bij geen antwoord) en <strong>Covering Tracks</strong> komen rechtstreeks uit de HOGENT praktijk- en Red Team-lessen!"
+      }
+    ]
+  },
+
+  /* --------------------------------------------------------------------------
+     DEEL 9 — H9: Blue Team (Defense in Depth, Hardening & SOC/SIEM)
+  -------------------------------------------------------------------------- */
+  {
+    id: 9,
+    shortTitle: "Blue Team, Hardening & SOC",
+    title: "Deel 9: Blue Team — Diepe Verdediging, Hardening & SOC/SIEM",
+    examWeight: "Examen: 5 principes + NAC/IDS/IPS/HIDS/SIEM/SOC/NOC + Autorisatiemodellen",
+    summary30s: "Het Blue Team verdedigt via Defense in Depth (5 principes: Layering, Limiting, Diversity, Obscurity, Simplicity). Ze beveiligen op 5 lagen — van fysieke toegang en gebruikers (AAA, MFA, RBAC/MAC/DAC) over hosts (patching, HIDS, WPA2, sandboxing) en servers (SSH/SFTP i.p.v. Telnet) tot netwerken (Firewall, NAC, IDS/IPS, SOC + SIEM) en Asset Management.",
+    sections: [
+      {
+        heading: "1. De 5 Verdedigingsprincipes & Toegangscontrole",
+        body: "Steun nooit op één enkele maatregel! Combineer deze 5 principes en beperk gebruikersrechten maximaal (<em>Least Privilege</em>):",
+        code: `5 Principes van Diepe Verdediging (Defense in Depth):
+  1. Layering (gelaagdheid)   : Meerdere lagen achter elkaar (bv. firewall -> DMZ -> interne firewall)
+  2. Limiting (beperking)     : Minimale rechten geven (1 account gehackt != hele bedrijf gehackt)
+  3. Diversity (diversiteit)  : Verschillende technologieën/algoritmes per laag (1 bug breekt niet alles)
+  4. Obscurity (verduistering): Details verbergen voor buitenwereld (maar nooit als enige verdediging!)
+  5. Simplicity (eenvoud)     : Houd eigen beveiliging overzichtelijk -> complexiteit veroorzaakt beheerfouten!
+
+MFA-factoren (minstens 2 van 3 verschillende categorieën!):
+  - What you know (wachtwoord, PIN) | What you have (smartphone, smartcard) | Who you are (biometrie: vingerafdruk)
+
+Autorisatiemodellen:
+  - MAC  (Mandatory)     : Centrale veiligheidsniveaus (bv. leger: Confidential < Secret < Top Secret)
+  - DAC  (Discretionary) : Eigenaar van bestand bepaalt rechten (bv. Linux rwxrwxrwx)
+  - RBAC (Role-Based)    : Rechten op basis van functie/rol (bv. enkel artsen zien patiëntendossier)`
+      },
+      {
+        heading: "2. Host-, Server- & Netwerk Hardening (NAC, IDS, IPS, SOC, SIEM)",
+        body: "Deze afkortingen worden in de HOGENT-examentips letterlijk als must-know genoemd:",
+        code: `Host Hardening:
+  - OS-updates/patches, onnodige software weg, anti-malware, host-firewall, HIDS (detectie op 1 toestel)
+  - Wi-Fi: WEP (ONVEILIG!) -> WPA2/WPA3 (gebaseerd op AES) + wederzijdse authenticatie tegen MitM
+  - Publieke pc's: Disk Cloning (ISO-image), Deep Freeze (wist alle wijzigingen na reboot), Kiosk Mode, Sandboxing
+
+Server Hardening:
+  - Telnet (plaintext -> ONVEILIG!) vervangen door SSH; bestanden veilig overzetten via SCP of SFTP (beide over SSH!)
+  - Onnodige poorten sluiten, admin/root-accounts extra beveiligen, Group Policies (Windows AD), logboeken
+
+Netwerk Hardening & Operations:
+  - NAC  : Network Access Control -> laat enkel toestellen op netwerk als ze aan eisen voldoen (bv. actieve antivirus/patches)
+  - IDS  : Intrusion Detection System -> DETECTEERT & RAPPORTEERT verdachte activiteit (passief alarm!)
+  - IPS  : Intrusion Prevention System -> BLOKKEERT & STOPT verdacht verkeer actief!
+  - NOC  : Network Operations Center -> bewaakt netwerkstatus & connectiviteit (routers/switches)
+  - SOC  : Security Operations Center -> bewaakt specifiek beveiliging & reageert op threats
+  - SIEM : Security Information & Event Management -> software in SOC die logs verzamelt, filtert, dreigingen detecteert & analyseert
+  - Asset Management : Volledige inventaris van alle hardware, OS, netwerkapparaten, apps, firmware & runtimes`
+      }
+    ],
+    traps: [
+      "<strong>IDS vs. IPS:</strong> een <strong>IDS</strong> <em>detecteert en meldt</em> enkel (alarmbel); een <strong>IPS</strong> <em>grijpt actief in en blokkeert</em> het verkeer!",
+      "<strong>NOC vs. SOC:</strong> een <strong>NOC</strong> focust op netwerkwerking & beschikbaarheid (routers/switches); een <strong>SOC</strong> focust op security-incidenten en gebruikt daarvoor <strong>SIEM</strong>-software.",
+      "<strong>2× 'What you know' (bv. wachtwoord + geheime vraag)</strong> is GEEN echte Multi-Factor Authentication (MFA)! Je hebt minstens 2 <em>verschillende</em> factoren nodig (know / have / are)."
+    ],
+    questions: [
+      {
+        id: "c9q1",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Welke netwerkmaatregel controleert bij het inpluggen van een laptop of die een actieve antivirus en recente updates heeft, en <strong>weigert toegang tot het bedrijfsnetwerk</strong> als dat niet zo is?",
+        options: [
+          "IDS (Intrusion Detection System)",
+          "NAC (Network Access Control)",
+          "SCP (Secure Copy Protocol)",
+          "NOC (Network Operations Center)"
+        ],
+        correct: 1,
+        explanation: "<strong>NAC (Network Access Control)</strong> dwingt beveiligingseisen af (zoals geïnstalleerde antivirus/patches) voordat een toestel toegang krijgt tot het netwerk."
+      },
+      {
+        id: "c9q2",
+        type: "mcq",
+        mixLabel: null,
+        prompt: "Een ziekenhuis stelt in dat iedereen met de functie <em>\"Verpleegkundige\"</em> medicatielijsten mag bekijken, terwijl alleen <em>\"Artsen\"</em> voorschriften mogen wijzigen. Welk autorisatiemodel is dit?",
+        options: [
+          "MAC (Mandatory Access Control)",
+          "DAC (Discretionary Access Control)",
+          "RBAC (Role-Based Access Control)",
+          "Deep Freeze"
+        ],
+        correct: 2,
+        explanation: "Rechten toekennen op basis van functie of rol is <strong>RBAC (Role-Based Access Control)</strong>. Bij DAC kiest de eigenaar zelf (Linux <code>rwx</code>); bij MAC gelden vaste classificatieniveaus (Secret/Top Secret)."
+      },
+      {
+        id: "c9q3",
+        type: "short",
+        mixLabel: null,
+        prompt: "Welke 4-letterige afkorting staat voor de software in een SOC die centraal logbestanden en netwerkgebeurtenissen verzamelt, filtert en bedreigingen detecteert en classificeert?",
+        placeholder: "4 letters",
+        accepted: ["SIEM"],
+        hint: "Security Information and Event Management.",
+        explanation: "<strong>SIEM</strong> (<em>Security Information and Event Management</em>) is de kernsoftware van een SOC (Security Operations Center) om logs te correleren en aanvallen op te sporen."
+      },
+      {
+        id: "c9q4",
+        type: "mcq",
+        mixLabel: "Mix · Deel 1 + 4 + 8 + 9",
+        prompt: "Een systeembeheerder beheert een Linux-server vanop afstand via <strong>Telnet</strong> (poort 23) op een publieke Wi-Fi met <strong>WEP</strong>. Waarom is dit een dubbele ramp, en wat is de juiste Blue Team vervanging?",
+        options: [
+          "Zowel Telnet (plaintext CLI) als WEP (gebroken Wi-Fi-encryptie) zijn onveilig tegen sniffing/MitM; vervang door SSH (evt. over VPN) en WPA2/WPA3 (op basis van AES).",
+          "Telnet is traag maar versleuteld; vervang WEP door MD5.",
+          "Telnet is enkel gevaarlijk voor Availability; vervang door HTTP en 3DES.",
+          "WEP gebruikt AES-256 en is veilig, maar Telnet moet vervangen worden door FTP."
+        ],
+        correct: 0,
+        explanation: "<strong>Telnet</strong> stuurt wachtwoorden en commando's in leesbare <em>plaintext</em> (vervang door <strong>SSH</strong>, en gebruik <strong>SCP/SFTP</strong> voor bestanden). <strong>WEP</strong> is al jaren gekraakt (vervang door <strong>WPA2/WPA3</strong> op basis van AES)."
+      },
+      {
+        id: "c9q5",
+        type: "match",
+        mixLabel: "Mix · Deel 3 + 6 + 8 + 9",
+        prompt: "<strong>Blue Team Incident & Hardening Lab:</strong> Koppel elke bedrijfsbehoefte aan de best passende Blue Team oplossing.",
+        items: [
+          { left: "1. Verdacht netwerkverkeer niet alleen opmerken, maar ook automatisch blokkeren.", answer: "IPS" },
+          { left: "2. Verdachte activiteiten en bestandswijzigingen op één specifieke werkstation-pc detecteren.", answer: "HIDS" },
+          { left: "3. Publieke bibliotheek-pc's die na elke herstart alle wijzigingen en downloads wissen.", answer: "Deep Freeze" },
+          { left: "4. Een verdacht e-mailbijlagebestand veilig openen in een geïsoleerde omgeving.", answer: "Sandboxing" },
+          { left: "5. Volledige inventaris bijhouden van alle laptops, routers, OS-versies en Java-runtimes.", answer: "Asset Management" }
+        ],
+        choices: ["IPS", "HIDS", "Deep Freeze", "Sandboxing", "Asset Management"],
+        explanation: "Let op het subtiele verschil: <strong>IPS</strong> blokkeert actief op netwerkniveau, <strong>HIDS</strong> detecteert op een individuele host, <strong>Deep Freeze</strong> bevriest de schijfpartitie voor publieke pc's, <strong>Sandboxing</strong> isoleert uitvoering en <strong>Asset Management</strong> houdt de volledige hard- en software-inventaris bij."
+      }
+    ]
+  }
+];
+
+/* ============================================================================
+   2. OFFICIËLE HOGENT AFKORTINGENLIJST (uit Afkortingen.docx + H1–H9)
+   ============================================================================ */
+
+const ABBREVIATIONS = [
+  { abbr: "CIA", full: "Confidentiality, Integrity, Availability", cat: "H1", note: "De 3 basisprincipes van cybersecurity" },
+  { abbr: "AAA", full: "Authentication, Authorisation, Accounting", cat: "H1/H9", note: "Wie ben je? Wat mag je? Wie deed wat?" },
+  { abbr: "MFA / 2FA", full: "Multi-Factor / Two-Factor Authentication", cat: "H1/H9", note: "Minstens 2 van 3: know / have / are" },
+  { abbr: "GDPR / AVG", full: "General Data Protection Regulation", cat: "H2", note: "Europese privacywetgeving" },
+  { abbr: "NIS / NIS2", full: "Network and Information Security Directive", cat: "H2", note: "EU-cybersecuritywetgeving voor essentiële sectoren" },
+  { abbr: "ISO / IEC", full: "International Organization for Standardization / Electrotechnical Commission", cat: "H2", note: "ISO/IEC 27000 vrijwillige beveiligingsstandaard" },
+  { abbr: "NIST", full: "National Institute of Standards and Technology", cat: "H2", note: "Cybersecurity framework + beheerder van NVD" },
+  { abbr: "FCCU / CCB", full: "Federal Computer Crime Unit / Centre for Cybersecurity Belgium", cat: "H2", note: "Belgische instanties tegen cybercrime" },
+  { abbr: "APT", full: "Advanced Persistent Threat", cat: "H2/H3", note: "Langdurige, gerichte aanval onder de radar" },
+  { abbr: "BYOD / IoT", full: "Bring Your Own Device / Internet of Things", cat: "H3", note: "Vergroten aanvalsoppervlak & updatebeheer-risico" },
+  { abbr: "DoS / DDoS / TDoS", full: "(Distributed / Telephonic) Denial of Service", cat: "H3", note: "Schendt Availability door overbelasting" },
+  { abbr: "MitM", full: "Man-in-the-Middle", cat: "H3", note: "Onderscheppen & wijzigen van verkeer tussen 2 partijen" },
+  { abbr: "XSS", full: "Cross-Site Scripting", cat: "H3", note: "Kwaadaardig script injecteren in webpagina" },
+  { abbr: "SQLi", full: "SQL Injection", cat: "H3", note: "SQL-code injecteren in invoerveld (bv. ' OR 1=1;--)" },
+  { abbr: "RCE", full: "Remote Code Execution", cat: "H3", note: "Code vanop afstand uitvoeren via kwetsbaarheid" },
+  { abbr: "AES", full: "Advanced Encryption Standard", cat: "H4", note: "Aanbevolen veilige symmetrische encryptie" },
+  { abbr: "DES / 3DES", full: "(Triple) Data Encryption Standard", cat: "H4", note: "Verouderde symmetrische encryptie — ONVEILIG" },
+  { abbr: "IDEA / PGP", full: "International Data Encryption Algorithm / Pretty Good Privacy", cat: "H4", note: "Symmetrisch algoritme gebruikt in PGP" },
+  { abbr: "RSA / ECC", full: "Rivest-Shamir-Adleman / Elliptic Curve Cryptography", cat: "H4", note: "Veilige asymmetrische encryptie (ECC = kleinere sleutels)" },
+  { abbr: "IKE / IPsec", full: "Internet Key Exchange / Internet Protocol Security", cat: "H4", note: "Sleuteluitwisseling & beveiliging voor VPN" },
+  { abbr: "MD5 / SHA", full: "Message Digest 5 / Secure Hash Algorithm", cat: "H5", note: "MD5 & SHA-1 gebroken (collisions); SHA-2 & SHA-3 veilig" },
+  { abbr: "HMAC", full: "Keyed-Hash Message Authentication Code", cat: "H5", note: "Hash + geheime sleutel (integriteit + authenticiteit)" },
+  { abbr: "SPoF", full: "Single Point of Failure", cat: "H6", note: "Zwakke schakel waarvan uitval hele systeem platlegt" },
+  { abbr: "5×9", full: "99,999% uptime per jaar", cat: "H6", note: "Max. 5 min 15,36 sec downtime per jaar" },
+  { abbr: "PKI / CA / RCA", full: "Public Key Infrastructure / (Root) Certificate Authority", cat: "H7", note: "Instanties die X.509-certificaten uitgeven & ondertekenen" },
+  { abbr: "CSR", full: "Certificate Signing Request", cat: "H7", note: "Aanvraagbestand om certificaat bij CA te bekomen" },
+  { abbr: "TLS / SSL / HTTPS", full: "Transport Layer Security / Secure Sockets Layer / HTTP Secure", cat: "H7", note: "Versleutelde webverbinding met certificaten" },
+  { abbr: "VPN", full: "Virtual Private Network", cat: "H7", note: "Versleutelde tunnel over publiek netwerk (bewuste MitM)" },
+  { abbr: "CVE", full: "Common Vulnerabilities and Exposures", cat: "H8", note: "Gekende, geregistreerde softwarekwetsbaarheden" },
+  { abbr: "NDA", full: "Non-Disclosure Agreement", cat: "H8", note: "Geheimhoudingscontract bij pentest" },
+  { abbr: "MAC / DAC / RBAC", full: "Mandatory / Discretionary / Role-Based Access Control", cat: "H9", note: "Autorisatiemodellen (niveaus / eigenaar / functie)" },
+  { abbr: "WEP / WPA2", full: "Wired Equivalent Privacy / Wi-Fi Protected Access 2", cat: "H9", note: "WEP onveilig; WPA2 gebruikt AES" },
+  { abbr: "SSH / SCP / SFTP", full: "Secure Shell / Secure Copy / SSH File Transfer Protocol", cat: "H9", note: "Veilige versleutelde CLI & bestandsoverdracht (opvolger Telnet)" },
+  { abbr: "NAC", full: "Network Access Control", cat: "H9", note: "Toegang tot netwerk enkel als toestel aan eisen voldoet" },
+  { abbr: "IDS / IPS / HIDS", full: "Intrusion Detection / Prevention / Host-based IDS", cat: "H9", note: "IDS = rapporteren, IPS = actief blokkeren, HIDS = op 1 toestel" },
+  { abbr: "NOC / SOC / SIEM", full: "Network / Security Operations Center / Security Info & Event Mgmt", cat: "H9", note: "NOC = netwerkstatus, SOC = security, SIEM = log-analyse" },
+  { abbr: "HVAC", full: "Heating, Ventilation and Air Conditioning", cat: "H9", note: "Klimaatbeheersing in datacenters (fysieke beveiliging)" }
+];
+
+/* ============================================================================
+   3. INTERACTIEVE GRADERS (SQLi + MATCH)
+   ============================================================================ */
+
+function gradeSqliPayload(rawInput) {
+  const s = (rawInput || "").trim();
+  const checks = [];
+  const hasQuote = /'/.test(s);
+  const hasTautology = /\bor\b\s+(['"]?\w+['"]?\s*=\s*['"]?\w+['"]?|1\b|true\b)/i.test(s);
+  const hasComment = /(--|\/\*|#)/.test(s);
+  checks.push({
+    name: "Sluit de SQL-string af met een enkel aanhalingsteken (')",
+    ok: hasQuote,
+    detail: hasQuote ? "OK: breekt uit de username-string" : "Zonder ' blijft je invoer gewone tekst binnen de aanhalingstekens."
+  });
+  checks.push({
+    name: "Voegt een altijd-ware OR-voorwaarde toe (bv. OR 1=1 of OR '1'='1')",
+    ok: hasTautology,
+    detail: hasTautology ? "OK: WHERE-clause evalueert altijd naar TRUE" : "Voeg een tautologie toe zoals OR 1=1."
+  });
+  checks.push({
+    name: "Schakelt de wachtwoordcheck uit met SQL-commentaar (-- of /* of #)",
+    ok: hasComment,
+    detail: hasComment ? "OK: AND password = '...' wordt genegeerd" : "Gebruik -- (of /* zoals in het HOGENT labo) om het wachtwoorddeel uit te schakelen."
+  });
+  return checks;
+}
+
+/* ============================================================================
+   4. STATE MANAGEMENT (localStorage)
+   ============================================================================ */
+
+const STORAGE_KEY = "cybersec_hogent_2627_v1";
+
+function defaultState() {
+  return {
+    view: "part",
+    activePartId: 1,
+    activeTab: "learn",
+    quizIndex: 0,
+    answers: {},
+    hintsShown: {},
+    abbrFilter: "",
+    examState: null,
+    examBestScore: null
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    return Object.assign(defaultState(), JSON.parse(raw));
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function confirmReset() {
+  if (confirm("Alle opgeslagen quizscores en antwoorden voor Cybersecurity wissen?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState();
+    renderAll();
+  }
+}
+
+/* ============================================================================
+   5. HELPERS & DIAGRAMMEN
+   ============================================================================ */
+
+function getPartScore(partId) {
+  const part = COURSE_PARTS.find(p => p.id === partId);
+  let correct = 0, answered = 0;
+  for (const q of part.questions) {
+    const a = state.answers[q.id];
+    if (a && a.submitted) {
+      answered++;
+      if (a.correct) correct++;
+    }
+  }
+  return { correct, answered, total: part.questions.length };
+}
+
+function getGlobalScore() {
+  let correct = 0, total = 0;
+  for (const p of COURSE_PARTS) {
+    const s = getPartScore(p.id);
+    correct += s.correct;
+    total += s.total;
+  }
+  return { correct, total };
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderDiagram(type) {
+  if (type === "cyber-cube") {
+    return `
+      <div class="my-3 p-4 rounded-lg border border-[var(--border)] bg-[var(--sidebar)]">
+        <div class="text-xs font-bold text-center text-[var(--foreground)] mb-3">De 3 Dimensies van de Cybersecurity Kubus</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-md bg-[var(--card)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--primary)]">1. CIA-principes</div>
+            <ul class="mt-2 space-y-1 list-disc list-inside text-[var(--foreground)]">
+              <li><strong>C</strong>onfidentiality (wie mag zien?)</li>
+              <li><strong>I</strong>ntegrity (klopt de data?)</li>
+              <li><strong>A</strong>vailability (bereikbaar?)</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-md bg-[var(--card)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--primary)]">2. Staten van Data</div>
+            <ul class="mt-2 space-y-1 list-disc list-inside text-[var(--foreground)]">
+              <li><strong>In rust</strong> (HDD, USB, Cloud)</li>
+              <li><strong>In verzending</strong> (netwerk, sneakernet)</li>
+              <li><strong>In verwerking</strong> (invoer, berekening)</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-md bg-[var(--card)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--primary)]">3. Maatregelen</div>
+            <ul class="mt-2 space-y-1 list-disc list-inside text-[var(--foreground)]">
+              <li><strong>Technologieën</strong> (firewall, AV)</li>
+              <li><strong>Beleid &amp; procedures</strong> (2FA, regels)</li>
+              <li><strong>Personen</strong> (opleiding, bewustzijn)</li>
+            </ul>
+          </div>
+        </div>
+      </div>`;
+  }
+  if (type === "crypto-compare") {
+    return `
+      <div class="my-3 overflow-x-auto rounded-lg border border-[var(--border)]">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-[var(--sidebar)] text-[var(--foreground)]">
+            <tr>
+              <th class="p-2.5 border-b border-[var(--border)]">Kenmerk</th>
+              <th class="p-2.5 border-b border-[var(--border)]">Symmetrisch (Private-key)</th>
+              <th class="p-2.5 border-b border-[var(--border)]">Asymmetrisch (Public-key)</th>
+            </tr>
+          </thead>
+          <tbody class="bg-[var(--card)] text-[var(--foreground)] divide-y divide-[var(--border)]">
+            <tr><td class="p-2.5 font-semibold">Sleutels</td><td class="p-2.5">1 gedeelde geheime sleutel</td><td class="p-2.5">Sleutelpaar: <code>public</code> + <code>private</code></td></tr>
+            <tr><td class="p-2.5 font-semibold">Snelheid</td><td class="p-2.5">Zeer snel (geschikt voor grote data)</td><td class="p-2.5">Trager (zwaardere wiskunde)</td></tr>
+            <tr><td class="p-2.5 font-semibold">Grootste voordeel</td><td class="p-2.5">Hoge prestaties, weinig resources</td><td class="p-2.5">Geen voorafgaande sleuteluitwisseling nodig</td></tr>
+            <tr><td class="p-2.5 font-semibold">Grootste nadeel</td><td class="p-2.5">Sleutel veilig delen is moeilijk</td><td class="p-2.5">Te traag voor hele bestanden/streams</td></tr>
+            <tr><td class="p-2.5 font-semibold">Algoritmes</td><td class="p-2.5"><strong>AES</strong> (aanbevolen), IDEA · <span class="text-[var(--error)]">DES/3DES onveilig</span></td><td class="p-2.5"><strong>RSA</strong>, <strong>ECC</strong> (kleinere sleutels), Diffie-Hellman, El Gamal</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+  }
+  if (type === "pki-flow") {
+    const steps = [
+      { n: "1", t: "CSR genereren", d: "Site maakt sleutelpaar + Certificate Signing Request" },
+      { n: "2", t: "CA controleert", d: "CA verifieert identiteit van eigenaar" },
+      { n: "3", t: "CA ondertekent", d: "CA maakt X.509 & tekent met CA private key" },
+      { n: "4", t: "Browser ontvangt", d: "Site stuurt certificaat bij HTTPS-bezoek" },
+      { n: "5", t: "Verificatie", d: "Browser checkt via ingebouwde Root CA public key" }
+    ];
+    return `
+      <div class="my-3 p-3.5 rounded-lg border border-[var(--border)] bg-[var(--sidebar)]">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
+          ${steps.map(s => `
+            <div class="p-2.5 rounded bg-[var(--card)] border border-[var(--border)]">
+              <div class="font-bold text-[var(--primary)]">Stap ${s.n}</div>
+              <div class="font-semibold text-[var(--foreground)] mt-0.5">${s.t}</div>
+              <div class="text-[var(--muted-foreground)] mt-1 leading-snug">${s.d}</div>
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+  return "";
+}
+
+/* ============================================================================
+   6. RENDERING
+   ============================================================================ */
+
+function toggleSidebar(open) {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("mobileOverlay");
+  sb.classList.toggle("open", open);
+  ov.classList.toggle("hidden", !open);
+}
+
+function openPart(partId, tab = "learn") {
+  state.view = "part";
+  state.activePartId = partId;
+  state.activeTab = tab;
+  if (tab === "quiz") state.quizIndex = 0;
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openView(viewName) {
+  state.view = viewName;
+  if (viewName === "exam" && !state.examState) startNewExam();
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function switchPartTab(tab) {
+  state.activeTab = tab;
+  saveState();
+  renderAll();
+}
+
+function renderSidebar() {
+  const nav = document.getElementById("sidebarNav");
+  nav.innerHTML = COURSE_PARTS.map(p => {
+    const s = getPartScore(p.id);
+    const isActive = state.view === "part" && state.activePartId === p.id;
+    let badgeClass = "text-[var(--muted-foreground)]";
+    let badgeText = `${s.correct}/${s.total}`;
+    if (s.answered === 0) badgeText = "Start";
+    else if (s.correct === s.total) badgeClass = "badge-ok px-1.5 py-0.5 rounded font-semibold";
+    else if (s.answered === s.total) badgeClass = "badge-mix px-1.5 py-0.5 rounded font-semibold";
+
+    return `
+      <button onclick="openPart(${p.id}, 'learn')" class="nav-item ${isActive ? "active" : ""} w-full text-left px-3 py-2 rounded-md flex items-center justify-between gap-2 text-xs">
+        <span class="truncate text-[var(--foreground)] ${isActive ? "font-semibold" : ""}">
+          <span class="text-[var(--muted-foreground)] mr-1">H${p.id}.</span>${p.shortTitle}
+        </span>
+        <span class="shrink-0 tabular-nums text-xs ${badgeClass}">${badgeText}</span>
+      </button>`;
+  }).join("");
+
+  const g = getGlobalScore();
+  const pct = Math.round((g.correct / g.total) * 100);
+  document.getElementById("globalScoreText").textContent = `${g.correct} / ${g.total} (${pct}%)`;
+  document.getElementById("globalProgressBar").style.width = pct + "%";
+
+  document.getElementById("nav-exam").classList.toggle("active", state.view === "exam");
+  document.getElementById("nav-cheatsheet").classList.toggle("active", state.view === "cheatsheet");
+  document.getElementById("examBestBadge").textContent = state.examBestScore !== null ? `${state.examBestScore}/20` : "—";
+}
+
+function renderHeader() {
+  const eyebrow = document.getElementById("headerEyebrow");
+  const title = document.getElementById("headerTitle");
+  const tabs = document.getElementById("headerModeTabs");
+
+  if (state.view === "part") {
+    const part = COURSE_PARTS.find(p => p.id === state.activePartId);
+    const s = getPartScore(part.id);
+    eyebrow.textContent = `Hoofdstuk ${part.id} van ${COURSE_PARTS.length} · ${part.examWeight}`;
+    title.textContent = part.title;
+    tabs.innerHTML = `
+      <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
+        <button onclick="switchPartTab('learn')" class="px-3 py-1 rounded font-medium transition-colors ${state.activeTab === "learn" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+          Uitleg
+        </button>
+        <button onclick="switchPartTab('quiz')" class="px-3 py-1 rounded font-medium transition-colors flex items-center gap-1.5 ${state.activeTab === "quiz" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+          Quiz <span class="tabular-nums opacity-85">(${s.correct}/${s.total})</span>
+        </button>
+      </div>`;
+  } else if (state.view === "exam") {
+    eyebrow.textContent = "Cumulatieve toets over alle 9 hoofdstukken · Quotering op 20";
+    title.textContent = "Eindexamen Mix (10 vragen)";
+    tabs.innerHTML = `<button onclick="startNewExam()" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">Nieuwe trekking</button>`;
+  } else {
+    eyebrow.textContent = "Alle officiële afkortingen (Afkortingen.docx) & examenschema's";
+    title.textContent = "Afkortingen & Examen-Spiekbrief";
+    tabs.innerHTML = "";
+  }
+}
+
+function renderLearnView(part) {
+  const s = getPartScore(part.id);
+  const prevBtn = part.id > 1
+    ? `<button onclick="openPart(${part.id - 1}, 'learn')" class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">← Deel ${part.id - 1}</button>`
+    : `<span></span>`;
+
+  return `
+    <div class="space-y-5">
+      <section class="callout-tip rounded-lg p-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)] mb-1">In 30 seconden</div>
+        <p class="text-sm text-[var(--foreground)] m-0">${part.summary30s}</p>
+      </section>
+
+      ${part.sections.map(sec => `
+        <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
+          <p class="text-sm text-[var(--foreground)] m-0">${sec.body}</p>
+          ${sec.diagram ? renderDiagram(sec.diagram) : ""}
+          ${sec.code ? `<pre class="code-block rounded-md p-3.5 overflow-x-auto m-0"><code>${escapeHtml(sec.code)}</code></pre>` : ""}
+        </section>
+      `).join("")}
+
+      <section class="callout-trap rounded-lg p-4 space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Examen-valkuilen (HOGENT tips)</div>
+        <ul class="space-y-1.5 text-sm text-[var(--foreground)] list-disc list-inside m-0">
+          ${part.traps.map(t => `<li>${t}</li>`).join("")}
+        </ul>
+      </section>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        ${prevBtn}
+        <button onclick="switchPartTab('quiz')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">
+          ${s.answered > 0 ? `Verder met Quiz (${s.correct}/${s.total})` : `Start Quiz van Deel ${part.id} (5 vragen)`} →
+        </button>
+      </div>
+    </div>`;
+}
+
+function renderQuestionCard(q, context) {
+  const ans = context.ansObj || {};
+  const submitted = Boolean(ans.submitted);
+  const typeLabel = q.type === "match" ? "Verbind- & Praktijkopdracht" : q.type === "sqli" ? "SQLi Praktijk-Lab" : q.type === "short" ? "Open vraag (kort)" : "Meerkeuze";
+
+  let badges = `<span class="text-xs font-semibold px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${typeLabel}</span>`;
+  if (q.mixLabel) badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-mix">${q.mixLabel}</span>`;
+  if (q.type === "match" || q.type === "sqli") badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-lab">Interactief Lab</span>`;
+  if (submitted) {
+    badges += ans.correct
+      ? `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-ok">Juist</span>`
+      : `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-err">Nog niet juist</span>`;
+  }
+
+  let bodyHtml = "";
+
+  if (q.type === "mcq") {
+    bodyHtml = `
+      <div class="space-y-2.5 mt-4">
+        ${q.options.map((opt, idx) => {
+          let cls = "option-btn";
+          if (submitted) {
+            if (idx === q.correct) cls += " correct";
+            else if (idx === ans.userVal && idx !== q.correct) cls += " wrong";
+          } else if (ans.userVal === idx) {
+            cls += " selected";
+          }
+          const letter = String.fromCharCode(65 + idx);
+          return `
+            <button ${submitted ? "disabled" : ""} onclick="selectMcq('${q.id}', ${idx}, '${context.mode}')"
+              class="${cls} w-full text-left p-3.5 rounded-lg border border-[var(--border)] bg-[var(--card)] flex items-start gap-3 text-sm text-[var(--foreground)]">
+              <span class="shrink-0 w-6 h-6 rounded-full border border-[var(--border)] flex items-center justify-center text-xs font-bold">${letter}</span>
+              <span class="min-w-0 break-words">${escapeHtml(opt)}</span>
+            </button>`;
+        }).join("")}
+      </div>
+      ${!submitted ? `
+        <div class="mt-4">
+          <button onclick="submitMcq('${q.id}', '${context.mode}')" ${ans.userVal === undefined ? "disabled" : ""}
+            class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold disabled:opacity-40">
+            Controleer antwoord
+          </button>
+        </div>` : ""}`;
+  } else if (q.type === "short") {
+    const val = ans.userVal !== undefined ? ans.userVal : "";
+    const hintVisible = (state.hintsShown[q.id] || 0) > 0;
+    bodyHtml = `
+      <div class="mt-4 space-y-3">
+        <div class="flex flex-wrap gap-2">
+          <input id="shortInput-${q.id}" type="text" value="${escapeHtml(val)}" ${submitted ? "disabled" : ""}
+            placeholder="${escapeHtml(q.placeholder || "Typ je antwoord...")}"
+            onkeydown="if(event.key==='Enter') submitShort('${q.id}', '${context.mode}')"
+            class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-sm font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          ${!submitted ? `<button onclick="submitShort('${q.id}', '${context.mode}')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">Controleer</button>` : ""}
+        </div>
+        ${!submitted && q.hint ? `<div>${hintVisible ? `<div class="text-xs p-2.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-[var(--muted-foreground)]"><strong>Hint:</strong> ${q.hint}</div>` : `<button onclick="showNextHint('${q.id}')" class="text-xs text-[var(--link)] hover:underline">Toon hint</button>`}</div>` : ""}
+        ${submitted && !ans.correct ? `<div class="text-xs text-[var(--foreground)]">Verwacht antwoord: <code class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--border)]">${escapeHtml(q.accepted[0])}</code></div>` : ""}
+      </div>`;
+  } else if (q.type === "match") {
+    const selections = ans.selections || {};
+    const shuffledChoices = getStableChoices(q);
+    bodyHtml = `
+      <div class="mt-4 space-y-2.5">
+        ${q.items.map((item, idx) => {
+          const picked = selections[idx] || "";
+          const rowOk = submitted && picked === item.answer;
+          const rowBad = submitted && picked !== item.answer;
+          return `
+            <div class="p-3 rounded-lg border ${rowOk ? "border-[var(--success)]" : rowBad ? "border-[var(--error)]" : "border-[var(--border)]"} bg-[var(--sidebar)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="text-xs sm:text-sm text-[var(--foreground)] flex-1">${escapeHtml(item.left)}</div>
+              <div class="sm:w-64 shrink-0 space-y-1">
+                <select ${submitted ? "disabled" : ""} onchange="selectMatch('${q.id}', ${idx}, this.value, '${context.mode}')"
+                  class="lab-select w-full px-2.5 py-1.5 rounded text-xs">
+                  <option value="">-- Kies passend begrip --</option>
+                  ${shuffledChoices.map(ch => `<option value="${escapeHtml(ch)}" ${picked === ch ? "selected" : ""}>${escapeHtml(ch)}</option>`).join("")}
+                </select>
+                ${rowBad ? `<div class="text-xs text-[var(--success)] font-medium">Juist: ${escapeHtml(item.answer)}</div>` : ""}
+              </div>
+            </div>`;
+        }).join("")}
+        <div class="pt-1 flex items-center gap-3">
+          ${!submitted
+            ? `<button onclick="submitMatch('${q.id}', '${context.mode}')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">Controleer alle ${q.items.length} koppelingen</button>`
+            : `<span class="text-xs font-semibold text-[var(--muted-foreground)]">${q.items.filter((it, i) => (selections[i] || "") === it.answer).length} / ${q.items.length} correct gekoppeld</span>`}
+        </div>
+      </div>`;
+  } else if (q.type === "sqli") {
+    const payload = ans.payload || "";
+    const defIdx = ans.defenseIdx;
+    const checks = ans.checks || [];
+    const hintCount = state.hintsShown[q.id] || 0;
+    const liveQuery = `SELECT * FROM accounts WHERE username = '${payload || "..."}' AND password = 'secret'`;
+
+    bodyHtml = `
+      <div class="mt-4 space-y-3.5">
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-[var(--muted-foreground)] block">Live resulterende SQL-query op de server:</label>
+          <pre id="sqliLive-${q.id}" class="code-block rounded-md p-3 overflow-x-auto m-0"><code>${escapeHtml(liveQuery)}</code></pre>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-[var(--foreground)] block">1. Jouw SQLi-payload voor het veld <code>username</code>:</label>
+          <input id="sqliInput-${q.id}" type="text" value="${escapeHtml(payload)}"
+            placeholder="${escapeHtml(q.placeholder)}"
+            oninput="updateSqliInput('${q.id}', this.value, '${context.mode}')"
+            class="w-full px-3.5 py-2.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-sm font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-[var(--foreground)]">2. ${q.defenseQuestion}</div>
+          ${q.defenseOptions.map((opt, idx) => {
+            let cls = "option-btn";
+            if (submitted) {
+              if (idx === q.defenseCorrect) cls += " correct";
+              else if (idx === defIdx && idx !== q.defenseCorrect) cls += " wrong";
+            } else if (defIdx === idx) cls += " selected";
+            return `
+              <button onclick="selectSqliDefense('${q.id}', ${idx}, '${context.mode}')"
+                class="${cls} w-full text-left p-2.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm text-[var(--foreground)]">
+                ${escapeHtml(opt)}
+              </button>`;
+          }).join("")}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="submitSqli('${q.id}', '${context.mode}')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">
+            Test SQLi-payload &amp; verdediging
+          </button>
+          ${q.hints && hintCount < q.hints.length ? `<button onclick="showNextHint('${q.id}')" class="text-xs text-[var(--link)] hover:underline">Hint (${hintCount}/${q.hints.length})</button>` : ""}
+        </div>
+
+        ${hintCount > 0 ? `<div class="space-y-1.5">${q.hints.slice(0, hintCount).map((h, i) => `<div class="text-xs p-2.5 rounded border border-[var(--border)] bg-[var(--sidebar)]"><strong>Hint ${i + 1}:</strong> ${h}</div>`).join("")}</div>` : ""}
+
+        ${checks.length ? `
+          <div class="rounded-md border border-[var(--border)] bg-[var(--sidebar)] divide-y divide-[var(--border)]">
+            ${checks.map(c => `
+              <div class="px-3 py-2 text-xs flex items-start justify-between gap-2">
+                <div>
+                  <span class="font-bold mr-1.5 ${c.ok ? "text-[var(--success)]" : "text-[var(--error)]"}">${c.ok ? "✓" : "✗"}</span>
+                  <span>${escapeHtml(c.name)}</span>
+                  ${!c.ok ? `<div class="text-[var(--error)] pl-4 mt-0.5">${escapeHtml(c.detail)}</div>` : ""}
+                </div>
+                <span class="shrink-0 font-semibold ${c.ok ? "text-[var(--success)]" : "text-[var(--error)]"}">${c.ok ? "PASS" : "FAIL"}</span>
+              </div>`).join("")}
+          </div>` : ""}
+
+        ${submitted ? `<div class="text-xs p-2.5 rounded border border-[var(--border)] bg-[var(--sidebar)] text-[var(--foreground)]"><strong>Modeloplossing:</strong> <code>${escapeHtml(q.solutionText)}</code></div>` : ""}
+      </div>`;
+  }
+
+  return `
+    <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="text-xs font-bold text-[var(--muted-foreground)]">Vraag ${context.idx + 1} van ${context.total}</div>
+        <div class="flex flex-wrap items-center gap-1.5">${badges}</div>
+      </div>
+
+      <div class="text-sm sm:text-base font-medium text-[var(--foreground)] leading-relaxed">${q.prompt}</div>
+      ${bodyHtml}
+
+      ${submitted ? `
+        <div class="mt-4 p-3.5 rounded-lg ${ans.correct ? "callout-ok" : "callout-tip"} text-sm text-[var(--foreground)]">
+          <div class="text-xs font-bold uppercase tracking-wider mb-1 ${ans.correct ? "text-[var(--success)]" : "text-[var(--primary)]"}">
+            ${ans.correct ? "Sterk gewerkt! Uitleg:" : "Uitleg & waarom:"}
+          </div>
+          <div>${q.explanation}</div>
+        </div>` : ""}
+    </div>`;
+}
+
+// Deterministische husseling van keuzelijst zodat de juiste antwoorden nooit in volgorde 1-2-3-4-5 staan
+function getStableChoices(q) {
+  const arr = [...q.choices];
+  let seed = q.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  for (let i = arr.length - 1; i > 0; i--) {
+    seed = (seed * 31 + 7) % 1000;
+    const j = seed % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function renderQuizView(part) {
+  const s = getPartScore(part.id);
+  const idx = Math.min(state.quizIndex, part.questions.length - 1);
+  const q = part.questions[idx];
+  const ans = state.answers[q.id];
+
+  const pills = part.questions.map((item, i) => {
+    const a = state.answers[item.id];
+    let cls = "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]";
+    if (a && a.submitted) cls = a.correct ? "badge-ok" : "badge-err";
+    if (i === idx) cls += " ring-2 ring-[var(--primary)]";
+    const tag = (item.type === "match" || item.type === "sqli") ? " · Lab" : item.mixLabel ? " · Mix" : "";
+    return `<button onclick="setQuizIndex(${i})" class="px-3 py-1.5 rounded-md border text-xs font-semibold tabular-nums ${cls}">${i + 1}${tag}</button>`;
+  }).join("");
+
+  const allDone = s.answered === s.total;
+  const nextPartBtn = part.id < COURSE_PARTS.length
+    ? `<button onclick="openPart(${part.id + 1}, 'learn')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Ga naar H${part.id + 1}: ${COURSE_PARTS[part.id].shortTitle} →</button>`
+    : `<button onclick="openView('exam')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Start Eindexamen Mix (10 vragen) →</button>`;
+
+  return `
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">${pills}</div>
+        <div class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">
+          Score H${part.id}: <span class="text-[var(--foreground)]">${s.correct} / ${s.total}</span>
+        </div>
+      </div>
+
+      ${renderQuestionCard(q, { mode: "part", idx, total: part.questions.length, ansObj: ans })}
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <button onclick="setQuizIndex(${idx - 1})" ${idx === 0 ? "disabled" : ""}
+          class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--foreground)] disabled:opacity-40">
+          ← Vorige vraag
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="resetPartQuiz(${part.id})" class="px-3 py-2 rounded-md border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            Herstart quiz
+          </button>
+          ${idx < part.questions.length - 1
+            ? `<button onclick="setQuizIndex(${idx + 1})" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Volgende vraag →</button>`
+            : nextPartBtn}
+        </div>
+      </div>
+
+      ${allDone ? `
+        <div class="rounded-lg p-4 border border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-[var(--foreground)]">Hoofdstuk ${part.id} afgerond: ${s.correct} / ${s.total} (${Math.round(s.correct / s.total * 100)}%)</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              ${s.correct >= 4 ? "Uitstekend! Je bent klaar voor het volgende hoofdstuk (en de cumulatieve mixvragen)." : "Herlees de valkuilen bij je gemiste vragen en klik eventueel op 'Herstart quiz' tot je minstens 4/5 haalt."}
+            </div>
+          </div>
+          ${nextPartBtn}
+        </div>` : ""}
+    </div>`;
+}
+
+/* ============================================================================
+   7. EINDEXAMEN SIMULATOR (10 VRAGEN OP 20)
+   ============================================================================ */
+
+function getAllQuestionsFlat() {
+  const list = [];
+  for (const p of COURSE_PARTS) {
+    for (const q of p.questions) list.push({ ...q, partId: p.id, partShort: p.shortTitle });
+  }
+  return list;
+}
+
+function startNewExam() {
+  const all = getAllQuestionsFlat();
+  // Mix exact zoals het echte HOGENT-examen: meerkeuze + korte open vragen + 2 verbind/praktijklabs!
+  const theory = all.filter(q => q.type === "mcq" || q.type === "short").sort(() => Math.random() - 0.5).slice(0, 8);
+  const labs = all.filter(q => q.type === "match" || q.type === "sqli").sort(() => Math.random() - 0.5).slice(0, 2);
+  const picked = [...theory, ...labs].sort(() => Math.random() - 0.5);
+  state.examState = { qIds: picked.map(q => q.id), idx: 0, answers: {} };
+  saveState();
+  renderAll();
+}
+
+function renderExamView() {
+  if (!state.examState) startNewExam();
+  const ex = state.examState;
+  const flatMap = Object.fromEntries(getAllQuestionsFlat().map(q => [q.id, q]));
+  const qs = ex.qIds.map(id => flatMap[id]).filter(Boolean);
+  const q = qs[ex.idx];
+  const ans = ex.answers[q.id];
+
+  let correctCount = 0, answeredCount = 0;
+  for (const item of qs) {
+    const a = ex.answers[item.id];
+    if (a && a.submitted) {
+      answeredCount++;
+      if (a.correct) correctCount++;
+    }
+  }
+  const scoreOn20 = correctCount * 2;
+  if (answeredCount === qs.length && (state.examBestScore === null || scoreOn20 > state.examBestScore)) {
+    state.examBestScore = scoreOn20;
+    saveState();
+  }
+
+  const pills = qs.map((item, i) => {
+    const a = ex.answers[item.id];
+    let cls = "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]";
+    if (a && a.submitted) cls = a.correct ? "badge-ok" : "badge-err";
+    if (i === ex.idx) cls += " ring-2 ring-[var(--primary)]";
+    return `<button onclick="setExamIndex(${i})" class="px-2.5 py-1 rounded border text-xs font-semibold tabular-nums ${cls}">${i + 1}</button>`;
+  }).join("");
+
+  return `
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">${pills}</div>
+        <div class="text-xs font-semibold text-[var(--foreground)] tabular-nums">
+          Score: ${scoreOn20} / 20 (${answeredCount}/${qs.length} beantwoord)
+        </div>
+      </div>
+
+      <div class="text-xs text-[var(--muted-foreground)]">Bronhoofdstuk: <strong>H${q.partId} — ${q.partShort}</strong></div>
+      ${renderQuestionCard(q, { mode: "exam", idx: ex.idx, total: qs.length, ansObj: ans })}
+
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="setExamIndex(${ex.idx - 1})" ${ex.idx === 0 ? "disabled" : ""}
+          class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold disabled:opacity-40">
+          ← Vorige
+        </button>
+        ${ex.idx < qs.length - 1
+          ? `<button onclick="setExamIndex(${ex.idx + 1})" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Volgende →</button>`
+          : `<button onclick="startNewExam()" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Nieuwe examenset trekken</button>`}
+      </div>
+
+      ${answeredCount === qs.length ? `
+        <div class="rounded-lg p-5 ${scoreOn20 >= 10 ? "callout-ok" : "callout-trap"} space-y-1">
+          <div class="text-base font-bold text-[var(--foreground)]">Eindresultaat simulatie: ${scoreOn20} / 20 ${scoreOn20 >= 10 ? "— Geslaagd!" : "— Nog extra oefenen"}</div>
+          <div class="text-xs text-[var(--foreground)]">Tip: het echte HOGENT Cybersecurity-examen combineert verbindvragen, meerkeuzevragen en korte open vragen over theorie én praktijklabo's. Streef naar 16/20 of hoger!</div>
+        </div>` : ""}
+    </div>`;
+}
+
+/* ============================================================================
+   8. AFKORTINGEN & EXAMEN-SPIEKBRIEF
+   ============================================================================ */
+
+function renderCheatsheetView() {
+  const q = (state.abbrFilter || "").trim().toLowerCase();
+  const filtered = ABBREVIATIONS.filter(a =>
+    !q || a.abbr.toLowerCase().includes(q) || a.full.toLowerCase().includes(q) || a.note.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q)
+  );
+
+  return `
+    <div class="space-y-5">
+      <div class="callout-tip rounded-lg p-4 text-sm text-[var(--foreground)]">
+        <strong>Examenformaat HOGENT Cybersecurity (3 studiepunten, schriftelijk):</strong>
+        <ul class="list-disc list-inside mt-1.5 space-y-1 text-xs sm:text-sm">
+          <li><strong>3 vraagtypes:</strong> verbindvragen (termen ↔ definities), meerkeuzevragen en korte/bondige open vragen (o.a. op een krantenartikel of casus).</li>
+          <li><strong>Praktijklabo's:</strong> je moet géén commando's van buiten leren, maar wél kunnen uitleggen hoe tools werken (bv. <em>John the Ripper, Hashcat, VeraCrypt, OpenStego, GPG/Kleopatra, SQLi, Burp Suite vs. Wireshark, Nmap, 7-Zip checksum</em>).</li>
+        </ul>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[var(--foreground)] m-0">Sleutelrichting (Nooit meer omwisselen!)</h3>
+          <pre class="code-block rounded p-3 overflow-x-auto m-0"><code>GEHEIMHOUDING (Encryptie):
+  Versleutelen : PUBLIC key van ONTVANGER
+  Ontsleutelen : PRIVATE key van ONTVANGER
+
+DIGITALE HANDTEKENING (Integriteit + Auth):
+  Ondertekenen : PRIVATE key van VERZENDER
+  Verifiëren   : PUBLIC key van VERZENDER</code></pre>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
+          <h3 class="text-sm font-bold text-[var(--foreground)] m-0">5 Fasen (Red Team) vs. 5 Principes (Blue Team)</h3>
+          <pre class="code-block rounded p-3 overflow-x-auto m-0"><code>RED TEAM: 1. Reconnaissance -> 2. Scanning/Enum
+  -> 3. Gaining Access -> 4. Maintaining Access
+  -> 5. Covering Tracks (cyclisch!)
+
+BLUE TEAM: Layering · Limiting · Diversity
+  · Obscurity · Simplicity (+ Asset Management)</code></pre>
+        </div>
+      </div>
+
+      <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-sm font-bold text-[var(--foreground)] m-0">Doorzoekbare Afkortingenlijst (${filtered.length} / ${ABBREVIATIONS.length})</h3>
+          <input type="text" value="${escapeHtml(state.abbrFilter || "")}" placeholder="Filter bv. SIEM, H5, hash, VPN..."
+            oninput="updateAbbrFilter(this.value)"
+            class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--foreground)] w-full sm:w-64 focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-[var(--sidebar)] text-[var(--muted-foreground)]">
+              <tr>
+                <th class="p-2 border-b border-[var(--border)]">Afkorting</th>
+                <th class="p-2 border-b border-[var(--border)]">Voluit</th>
+                <th class="p-2 border-b border-[var(--border)]">Hoofdstuk</th>
+                <th class="p-2 border-b border-[var(--border)]">Kernbetekenis</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)] text-[var(--foreground)]">
+              ${filtered.map(a => `
+                <tr>
+                  <td class="p-2 font-mono font-bold whitespace-nowrap text-[var(--primary)]">${escapeHtml(a.abbr)}</td>
+                  <td class="p-2 font-medium">${escapeHtml(a.full)}</td>
+                  <td class="p-2 whitespace-nowrap text-[var(--muted-foreground)]">${escapeHtml(a.cat)}</td>
+                  <td class="p-2 text-[var(--muted-foreground)]">${escapeHtml(a.note)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>`;
+}
+
+/* ============================================================================
+   9. INTERACTIE-HANDLERS
+   ============================================================================ */
+
+function getTargetStore(mode) {
+  return mode === "exam" ? state.examState.answers : state.answers;
+}
+
+function findQuestionById(qid) {
+  for (const p of COURSE_PARTS) {
+    const q = p.questions.find(x => x.id === qid);
+    if (q) return q;
+  }
+  return null;
+}
+
+function selectMcq(qid, idx, mode) {
+  const store = getTargetStore(mode);
+  store[qid] = { ...(store[qid] || {}), userVal: idx };
+  saveState();
+  renderAll();
+}
+
+function submitMcq(qid, mode) {
+  const q = findQuestionById(qid);
+  const store = getTargetStore(mode);
+  const cur = store[qid];
+  if (!cur || cur.userVal === undefined) return;
+  store[qid] = { ...cur, submitted: true, correct: cur.userVal === q.correct };
+  saveState();
+  renderAll();
+}
+
+function submitShort(qid, mode) {
+  const q = findQuestionById(qid);
+  const inp = document.getElementById("shortInput-" + qid);
+  const val = (inp ? inp.value : "").trim();
+  if (!val) return;
+  const ok = q.accepted.some(a => a.toLowerCase() === val.toLowerCase());
+  const store = getTargetStore(mode);
+  store[qid] = { userVal: val, submitted: true, correct: ok };
+  saveState();
+  renderAll();
+}
+
+function selectMatch(qid, itemIdx, val, mode) {
+  const store = getTargetStore(mode);
+  const prev = store[qid] || {};
+  const selections = { ...(prev.selections || {}), [itemIdx]: val };
+  store[qid] = { ...prev, selections };
+  saveState();
+}
+
+function submitMatch(qid, mode) {
+  const q = findQuestionById(qid);
+  const store = getTargetStore(mode);
+  const prev = store[qid] || {};
+  const selections = prev.selections || {};
+  const allCorrect = q.items.every((it, i) => (selections[i] || "") === it.answer);
+  store[qid] = { ...prev, selections, submitted: true, correct: allCorrect };
+  saveState();
+  renderAll();
+}
+
+function updateSqliInput(qid, val, mode) {
+  const store = getTargetStore(mode);
+  store[qid] = { ...(store[qid] || {}), payload: val };
+  saveState();
+  const pre = document.getElementById("sqliLive-" + qid);
+  if (pre) {
+    pre.innerHTML = `<code>${escapeHtml(`SELECT * FROM accounts WHERE username = '${val || "..."}' AND password = 'secret'`)}</code>`;
+  }
+}
+
+function selectSqliDefense(qid, idx, mode) {
+  const store = getTargetStore(mode);
+  store[qid] = { ...(store[qid] || {}), defenseIdx: idx };
+  saveState();
+  renderAll();
+}
+
+function submitSqli(qid, mode) {
+  const q = findQuestionById(qid);
+  const store = getTargetStore(mode);
+  const prev = store[qid] || {};
+  const inp = document.getElementById("sqliInput-" + qid);
+  const payload = inp ? inp.value : (prev.payload || "");
+  const payloadChecks = gradeSqliPayload(payload);
+  const defOk = prev.defenseIdx === q.defenseCorrect;
+  const allChecks = [
+    ...payloadChecks,
+    {
+      name: "Verdediging tegen SQL-injection correct gekozen",
+      ok: defOk,
+      detail: defOk ? "OK: invoervalidatie + Prepared Statements" : "Kies de maatregel die SQL-code en gebruikersdata fundamenteel scheidt."
+    }
+  ];
+  const allOk = allChecks.every(c => c.ok);
+  store[qid] = { ...prev, payload, checks: allChecks, submitted: true, correct: allOk };
+  saveState();
+  renderAll();
+}
+
+function showNextHint(qid) {
+  state.hintsShown[qid] = (state.hintsShown[qid] || 0) + 1;
+  saveState();
+  renderAll();
+}
+
+function updateAbbrFilter(val) {
+  state.abbrFilter = val;
+  renderAll();
+  const inp = document.querySelector('input[placeholder^="Filter bv."]');
+  if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+}
+
+function setQuizIndex(i) {
+  const part = COURSE_PARTS.find(p => p.id === state.activePartId);
+  if (i < 0 || i >= part.questions.length) return;
+  state.quizIndex = i;
+  saveState();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setExamIndex(i) {
+  if (!state.examState || i < 0 || i >= state.examState.qIds.length) return;
+  state.examState.idx = i;
+  saveState();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetPartQuiz(partId) {
+  const part = COURSE_PARTS.find(p => p.id === partId);
+  for (const q of part.questions) {
+    delete state.answers[q.id];
+    delete state.hintsShown[q.id];
+  }
+  state.quizIndex = 0;
+  saveState();
+  renderAll();
+}
+
+function renderAll() {
+  renderSidebar();
+  renderHeader();
+  const main = document.getElementById("mainContent");
+  if (state.view === "part") {
+    const part = COURSE_PARTS.find(p => p.id === state.activePartId) || COURSE_PARTS[0];
+    main.innerHTML = state.activeTab === "learn" ? renderLearnView(part) : renderQuizView(part);
+  } else if (state.view === "exam") {
+    main.innerHTML = renderExamView();
+  } else {
+    main.innerHTML = renderCheatsheetView();
+  }
+  syncNotesScope();
+}
+
+const FONT_SCALE_KEY = "hogent_study_font_scale";
+
+function loadFontScale() {
+  try {
+    const v = parseFloat(localStorage.getItem(FONT_SCALE_KEY));
+    return (!isNaN(v) && v >= 0.85 && v <= 1.75) ? v : 1.0;
+  } catch { return 1.0; }
+}
+
+function applyFontScale(scale) {
+  const clamped = Math.round(Math.min(1.75, Math.max(0.85, scale)) * 100) / 100;
+  document.documentElement.style.fontSize = (16 * clamped) + "px";
+  const lbl = document.getElementById("fontScaleLabel");
+  if (lbl) lbl.textContent = Math.round(clamped * 100) + "%";
+  try { localStorage.setItem(FONT_SCALE_KEY, String(clamped)); } catch {}
+}
+
+function changeFontScale(delta) {
+  applyFontScale(loadFontScale() + delta);
+}
+
+function resetFontScale() {
+  applyFontScale(1.0);
+}
+
+/* ============================================================================
+   SPLIT-SCREEN NOTITIES & APPLE PENCIL PAPIER (50/50 + per hoofdstuk opgeslagen)
+   ============================================================================ */
+const NOTES_SUBJECT = "cybersec";
+const NOTES_PREFS_KEY = "hogent_notes_prefs_v1";
+
+function loadNotesPrefs() {
+  try {
+    return Object.assign({ open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 },
+      JSON.parse(localStorage.getItem(NOTES_PREFS_KEY) || "{}"));
+  } catch {
+    return { open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 };
+  }
+}
+
+let notesPrefs = loadNotesPrefs();
+let currentNotesScope = null;
+let drawUndoStack = [];
+let isDrawing = false;
+let activePointerId = null;
+let lastPt = null;
+let notesCanvasReady = false;
+
+function saveNotesPrefs() {
+  try { localStorage.setItem(NOTES_PREFS_KEY, JSON.stringify(notesPrefs)); } catch {}
+}
+
+function getNotesScope() {
+  if (state.view === "part") {
+    const part = COURSE_PARTS.find(p => p.id === state.activePartId) || COURSE_PARTS[0];
+    return { key: `part_${part.id}`, label: `H${part.id}: ${part.shortTitle}` };
+  }
+  if (state.view === "exam") return { key: "exam", label: "Eindexamen Mix" };
+  return { key: "cheatsheet", label: "Spiekbrief" };
+}
+
+function notesTextKey(scopeKey) { return `hogent_nt_${NOTES_SUBJECT}_${scopeKey}`; }
+function notesDrawKey(scopeKey) { return `hogent_nd_${NOTES_SUBJECT}_${scopeKey}`; }
+
+function scopeHasNotes(scopeKey) {
+  try {
+    const t = (localStorage.getItem(notesTextKey(scopeKey)) || "").trim();
+    const d = localStorage.getItem(notesDrawKey(scopeKey)) || "";
+    return t.length > 0 || d.length > 0;
+  } catch { return false; }
+}
+
+function updateNotesLayout() {
+  const pane = document.getElementById("notesPane");
+  const toggleBtn = document.getElementById("notesToggleBtn");
+  const widthBtn = document.getElementById("notesWidthBtn");
+  const sidebar = document.getElementById("sidebar");
+  const menuBtn = document.querySelector("header button[onclick='toggleSidebar(true)']");
+  if (!pane) return;
+
+  pane.classList.toggle("hidden", !notesPrefs.open);
+  pane.classList.toggle("wide", notesPrefs.wide);
+  if (toggleBtn) {
+    toggleBtn.classList.toggle("bg-[var(--primary)]", notesPrefs.open);
+    toggleBtn.classList.toggle("text-[var(--primary-foreground)]", notesPrefs.open);
+  }
+  if (widthBtn) widthBtn.textContent = notesPrefs.wide ? "Smal" : "50/50";
+
+  const tuckSidebar = notesPrefs.open && notesPrefs.wide;
+  if (sidebar) {
+    if (tuckSidebar && !sidebar.classList.contains("open")) {
+      sidebar.style.display = "none";
+    } else if (!tuckSidebar) {
+      sidebar.style.display = "";
+    }
+  }
+  if (menuBtn) {
+    menuBtn.style.display = tuckSidebar ? "inline-flex" : "";
+  }
+
+  const txtSec = document.getElementById("notesTextSection");
+  const drwSec = document.getElementById("notesDrawSection");
+  if (txtSec) txtSec.classList.toggle("hidden", notesPrefs.mode === "draw");
+  if (drwSec) drwSec.classList.toggle("hidden", notesPrefs.mode === "text");
+  for (const m of ["text", "draw", "both"]) {
+    const b = document.getElementById("nMode-" + m);
+    if (!b) continue;
+    const active = notesPrefs.mode === m;
+    b.style.background = active ? "var(--primary)" : "transparent";
+    b.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+  }
+  updateDrawToolbarUI();
+}
+
+function toggleNotesPane(force) {
+  notesPrefs.open = typeof force === "boolean" ? force : !notesPrefs.open;
+  saveNotesPrefs();
+  updateNotesLayout();
+  if (notesPrefs.open) {
+    initNotesCanvasOnce();
+    syncNotesScope(true);
+  }
+}
+
+function toggleNotesWidth() {
+  notesPrefs.wide = !notesPrefs.wide;
+  saveNotesPrefs();
+  updateNotesLayout();
+}
+
+function setNotesMode(mode) {
+  notesPrefs.mode = mode;
+  saveNotesPrefs();
+  updateNotesLayout();
+  if (mode !== "text") {
+    initNotesCanvasOnce();
+    loadDrawingForScope(currentNotesScope);
+  }
+}
+
+function syncNotesScope(forceReload) {
+  const scope = getNotesScope();
+  const dot = document.getElementById("notesHasDataDot");
+  if (dot) dot.classList.toggle("hidden", !scopeHasNotes(scope.key));
+
+  const titleEl = document.getElementById("notesScopeTitle");
+  if (titleEl) titleEl.textContent = "Papier · " + scope.label;
+
+  if (!forceReload && currentNotesScope === scope.key) return;
+  currentNotesScope = scope.key;
+
+  const ta = document.getElementById("notesTextarea");
+  if (ta) {
+    try { ta.value = localStorage.getItem(notesTextKey(scope.key)) || ""; } catch { ta.value = ""; }
+  }
+  if (notesPrefs.open) {
+    initNotesCanvasOnce();
+    loadDrawingForScope(scope.key);
+  }
+}
+
+function setSaveStatus(txt) {
+  const el = document.getElementById("notesSaveStatus");
+  if (el) el.textContent = txt;
+}
+
+function onNotesTextInput(val) {
+  const scope = getNotesScope();
+  try { localStorage.setItem(notesTextKey(scope.key), val); } catch {}
+  setSaveStatus("Tekst opgeslagen ✓");
+  const dot = document.getElementById("notesHasDataDot");
+  if (dot) dot.classList.toggle("hidden", !scopeHasNotes(scope.key));
+}
+
+function updateDrawToolbarUI() {
+  for (const t of ["pen", "highlighter", "eraser"]) {
+    const b = document.getElementById("dTool-" + t);
+    if (!b) continue;
+    const on = notesPrefs.tool === t;
+    b.style.background = on ? "var(--primary)" : "var(--sidebar)";
+    b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const po = document.getElementById("dPencilOnly");
+  if (po) {
+    po.style.background = notesPrefs.pencilOnly ? "var(--primary)" : "var(--sidebar)";
+    po.style.color = notesPrefs.pencilOnly ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const mapCol = { auto: "dCol-auto", "#2563eb": "dCol-blue", "#dc2626": "dCol-red", "#16a34a": "dCol-green" };
+  for (const [val, id] of Object.entries(mapCol)) {
+    const el = document.getElementById(id);
+    if (el) el.style.outline = notesPrefs.color === val ? "2px solid var(--primary)" : "none";
+  }
+  const sz = document.getElementById("dSizeSelect");
+  if (sz) sz.value = String(notesPrefs.size);
+  const pp = document.getElementById("dPaperSelect");
+  if (pp) pp.value = notesPrefs.paper;
+  const wrap = document.getElementById("canvasPaperWrap");
+  if (wrap) {
+    wrap.classList.remove("canvas-paper-blank", "canvas-paper-lines", "canvas-paper-grid");
+    wrap.classList.add("canvas-paper-" + notesPrefs.paper);
+  }
+}
+
+function setDrawTool(t) { notesPrefs.tool = t; saveNotesPrefs(); updateDrawToolbarUI(); }
+function setDrawColor(c) { notesPrefs.color = c; if (notesPrefs.tool === "eraser") notesPrefs.tool = "pen"; saveNotesPrefs(); updateDrawToolbarUI(); }
+function setDrawSize(s) { notesPrefs.size = s; saveNotesPrefs(); updateDrawToolbarUI(); }
+function setPaperStyle(p) { notesPrefs.paper = p; saveNotesPrefs(); updateDrawToolbarUI(); }
+function togglePencilOnly() { notesPrefs.pencilOnly = !notesPrefs.pencilOnly; saveNotesPrefs(); updateDrawToolbarUI(); }
+
+function getResolvedInkColor() {
+  if (notesPrefs.color !== "auto") return notesPrefs.color;
+  return getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim() || "#111827";
+}
+
+function getCanvasPoint(canvas, e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (canvas.width / rect.width),
+    y: (e.clientY - rect.top) * (canvas.height / rect.height),
+    p: (e.pointerType === "pen" && e.pressure > 0) ? e.pressure : 0.5
+  };
+}
+
+function initNotesCanvasOnce() {
+  if (notesCanvasReady) return;
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !canvas.getContext) return;
+  notesCanvasReady = true;
+  const ctx = canvas.getContext("2d");
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (notesPrefs.pencilOnly && e.pointerType === "touch") return;
+    e.preventDefault();
+    isDrawing = true;
+    activePointerId = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    try {
+      drawUndoStack.push(canvas.toDataURL("image/png"));
+      if (drawUndoStack.length > 20) drawUndoStack.shift();
+    } catch {}
+    lastPt = getCanvasPoint(canvas, e);
+    drawSegment(ctx, lastPt, lastPt);
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!isDrawing || e.pointerId !== activePointerId) return;
+    if (notesPrefs.pencilOnly && e.pointerType === "touch") return;
+    e.preventDefault();
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of events) {
+      const pt = getCanvasPoint(canvas, ev);
+      drawSegment(ctx, lastPt, pt);
+      lastPt = pt;
+    }
+  });
+
+  const endStroke = (e) => {
+    if (!isDrawing || e.pointerId !== activePointerId) return;
+    isDrawing = false;
+    activePointerId = null;
+    lastPt = null;
+    saveCurrentDrawing();
+  };
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+}
+
+function drawSegment(ctx, p1, p2) {
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (notesPrefs.tool === "eraser") {
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineWidth = notesPrefs.size * 5.5;
+    ctx.strokeStyle = "rgba(0,0,0,1)";
+  } else if (notesPrefs.tool === "highlighter") {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 0.24;
+    ctx.lineWidth = notesPrefs.size * 5;
+    ctx.strokeStyle = notesPrefs.color === "auto" ? "#eab308" : notesPrefs.color;
+  } else {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    const pressureFactor = 0.65 + p2.p * 0.85;
+    ctx.lineWidth = Math.max(1.2, notesPrefs.size * pressureFactor);
+    ctx.strokeStyle = getResolvedInkColor();
+  }
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function saveCurrentDrawing() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !currentNotesScope) return;
+  try {
+    localStorage.setItem(notesDrawKey(currentNotesScope), canvas.toDataURL("image/png"));
+    setSaveStatus("Tekening opgeslagen ✓");
+    const dot = document.getElementById("notesHasDataDot");
+    if (dot) dot.classList.toggle("hidden", !scopeHasNotes(currentNotesScope));
+  } catch {
+    setSaveStatus("Opslag vol — download als PNG");
+  }
+}
+
+function loadDrawingForScope(scopeKey) {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawUndoStack = [];
+  let dataUrl = "";
+  try { dataUrl = localStorage.getItem(notesDrawKey(scopeKey)) || ""; } catch {}
+  if (dataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+    img.src = dataUrl;
+  }
+}
+
+function undoDraw() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !drawUndoStack.length) return;
+  const prev = drawUndoStack.pop();
+  const ctx = canvas.getContext("2d");
+  const img = new Image();
+  img.onload = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    saveCurrentDrawing();
+  };
+  img.src = prev;
+}
+
+function clearDraw() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  if (!confirm("Tekening voor dit hoofdstuk wissen?")) return;
+  const ctx = canvas.getContext("2d");
+  try { drawUndoStack.push(canvas.toDataURL("image/png")); } catch {}
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  try { localStorage.removeItem(notesDrawKey(currentNotesScope)); } catch {}
+  setSaveStatus("Tekening gewist");
+  const dot = document.getElementById("notesHasDataDot");
+  if (dot) dot.classList.toggle("hidden", !scopeHasNotes(currentNotesScope));
+}
+
+function downloadDrawPng() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const tmp = document.createElement("canvas");
+  tmp.width = canvas.width; tmp.height = canvas.height;
+  const tctx = tmp.getContext("2d");
+  tctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#ffffff";
+  tctx.fillRect(0, 0, tmp.width, tmp.height);
+  tctx.drawImage(canvas, 0, 0);
+  const a = document.createElement("a");
+  a.download = `${NOTES_SUBJECT}_${currentNotesScope || "notitie"}.png`;
+  a.href = tmp.toDataURL("image/png");
+  a.click();
+}
+
+function exportSubjectNotes() {
+  let out = `=== Notities ${NOTES_SUBJECT.toUpperCase()} (HOGENT 26/27) ===\n\n`;
+  for (const p of COURSE_PARTS) {
+    const txt = (localStorage.getItem(notesTextKey("part_" + p.id)) || "").trim();
+    if (txt) out += `--- H${p.id}: ${p.shortTitle} ---\n${txt}\n\n`;
+  }
+  const ex = (localStorage.getItem(notesTextKey("exam")) || "").trim();
+  if (ex) out += `--- Eindexamen Mix ---\n${ex}\n\n`;
+  const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${NOTES_SUBJECT}_notities.txt`;
+  a.click();
+}
+
+const _origToggleSidebar = toggleSidebar;
+toggleSidebar = function(open) {
+  const sb = document.getElementById("sidebar");
+  if (sb && open) sb.style.display = "";
+  _origToggleSidebar(open);
+  if (!open) updateNotesLayout();
+};
+
+
+const THEME_KEY = "hogent_study_theme";
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.textContent = t === "dark" ? "Licht" : "Donker";
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+}
+applyTheme(getInitialTheme());
+
+applyFontScale(loadFontScale());
+updateNotesLayout();
+renderAll();
+</script>
+</body>
+</html>
