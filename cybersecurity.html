@@ -1751,13 +1751,16 @@ function renderLearnView(part) {
     <div class="space-y-5">
       ${renderTeacherAudioCard(part)}
       <section class="callout-tip rounded-lg p-4">
-        <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)] mb-1">In 30 seconden</div>
+        <div class="flex items-center justify-between gap-2 mb-1"><div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">In 30 seconden</div><button onclick="playTeacherSection(${part.id}, 'intro')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">Lees voor</button></div>
         <p class="text-sm text-[var(--foreground)] m-0">${part.summary30s}</p>
       </section>
 
-      ${part.sections.map(sec => `
+      ${part.sections.map((sec, sIdx) => `
         <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
-          <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
+            <button onclick="playTeacherSection(${part.id}, 'sec_${sIdx}')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees dit stuk voor</button>
+          </div>
           <p class="text-sm text-[var(--foreground)] m-0">${sec.body}</p>
           ${sec.diagram ? renderDiagram(sec.diagram) : ""}
           ${sec.code ? `<pre class="code-block rounded-md p-3.5 overflow-x-auto m-0"><code>${escapeHtml(sec.code)}</code></pre>` : ""}
@@ -1765,7 +1768,7 @@ function renderLearnView(part) {
       `).join("")}
 
       <section class="callout-trap rounded-lg p-4 space-y-2">
-        <div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Examen-valkuilen (HOGENT tips)</div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Examen-valkuilen (HOGENT tips)</div><button onclick="playTeacherSection(${part.id}, 'traps')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees valkuilen voor</button></div>
         <ul class="space-y-1.5 text-sm text-[var(--foreground)] list-disc list-inside m-0">
           ${part.traps.map(t => `<li>${t}</li>`).join("")}
         </ul>
@@ -2729,34 +2732,68 @@ toggleSidebar = function(open) {
 };
 
 /* ============================================================================
-   DOCENT-AUDIO SPELER (Vlaamse neurale stem: nl-BE-DenaNeural MP3 + fallback)
+   DOCENT-AUDIO SPELER (4 natuurlijke stemmen + volledige tekst & tabellen)
    ============================================================================ */
-const TEACHER_VOICE_LABEL = "Docent Dena · Vlaams";
+const AUDIO_VOICES = [
+  { id: "fenna", label: "Fenna · Nederlands (natuurlijk)" },
+  { id: "emma",  label: "Emma · Warm & zacht" },
+  { id: "brian", label: "Brian · Rustige mannenstem" },
+  { id: "dena",  label: "Dena · Vlaams (HOGENT)" }
+];
+const AUDIO_VOICE_KEY = "hogent_audio_voice_v2";
 const AUDIO_SPEED_KEY = "hogent_audio_speed_v1";
 const AUDIO_SPEEDS = [0.85, 1, 1.15, 1.25, 1.5];
+const AUDIO_REMOTE_BASE = "https://seppex05-afk.github.io/hogent-studieomgeving/audio";
+const AUDIO_CACHE_V = "v2";
 
-const TEACHER_SCRIPTS = {
-  1: "Welkom bij hoofdstuk één van Cybersecurity: data, de CIA-driehoek en de Cybersecurity Kubus. Alles draait om data in drie staten (in rust, in verzending inclusief sneakernet, en in verwerking) beschermd via de drie CIA-principes (Confidentiality, Integrity, Availability) en drie soorten maatregelen (technologie, beleid, personen). Ken ook het AAA-framework: Authenticatie (wie ben je), Autorisatie (wat mag je) en Accounting (wie deed wat, non-repudiation). Bij wachtwoorden is lengte belangrijker dan complexiteit, gecombineerd met een password manager en 2FA.",
-  2: "Welkom bij hoofdstuk twee: experten, criminelen en wetgeving. White hats verbeteren beveiliging met toestemming, Black hats handelen crimineel en Gray hats zitten ertussenin (zoals hacktivisten en vulnerability brokers). Scriptkiddies gebruiken kant-en-klare tools; state-sponsored hackers voeren vaak langdurige APT-aanvallen uit. Ken het verschil tussen vulnerability (zwakke plek) en threat (dreiging/aanvaller). GDPR/AVG is EU-privacywetgeving, NIS2 is EU-cybersecuritywetgeving voor meer sectoren, en ISO/IEC 27000 is een vrijwillige internationale norm. Belgische instanties: FCCU en CCB.",
-  3: "Welkom bij hoofdstuk drie: bedreigingen, malware en aanvallen. Interne aanvallen richten vaak meer schade aan dan externe. Onderscheid virus (heeft host/actie nodig), worm (repliceert zich zelfstandig over het netwerk), trojaans paard (vermomd in onschuldig bestand), logic bomb (trigger), ransomware (versleutelt + losgeld), rootkit (backdoor in OS) en keylogger. Bij pharming wordt DNS gekaapt zonder klik op een link. Bij XSS worden scripts in een webpagina geïnjecteerd; bij SQL-injection typ je SQL-code zoals ' OR 1=1;-- in een loginveld (voorkom met invoervalidatie en Prepared Statements).",
-  4: "Welkom bij hoofdstuk vier: Confidentiality en cryptografie. Symmetrische encryptie (AES aanbevolen; DES/3DES onveilig) gebruikt 1 sleutel en is razendsnel, maar de sleutel delen is moeilijk. Asymmetrische encryptie (RSA, ECC) gebruikt een sleutelpaar (public + private): Bob versleutelt een geheim bericht voor Alice met Alice's publieke sleutel, en enkel Alice opent het met haar private sleutel. Diffie-Hellman/IKE wisselt veilig sessiesleutels uit. Praktijktools: John the Ripper (CPU) vs Hashcat (GPU), VeraCrypt (plausible deniability via hidden volumes), SSH id_rsa (private) vs id_rsa.pub (public), Masking, Obfuscation en Steganografie (OpenStego).",
-  5: "Welkom bij hoofdstuk vijf: Integrity, hashing en digitale handtekeningen. Hashing is eenrichtingsverkeer met vaste outputlengte en lawine-effect. MD5 en SHA-1 zijn kwetsbaar voor collisions; gebruik SHA-2 of SHA-3. Sla wachtwoorden op als hash mét unieke random salt per gebruiker (tegen rainbow tables) en een vertraagde hash. Controleer ISO/torrent-downloads lokaal met 7-Zip SHA-256 vóór je ze opent. HMAC combineert hash + symmetrische sleutel (integriteit + authenticiteit). Bij een digitale handtekening versleutelt de verzender de hash met zijn EIGEN private key, en controleert de ontvanger met de publieke sleutel van de verzender!",
-  6: "Welkom bij hoofdstuk zes: Availability, het 5×9-principe en back-ups. 5×9 (99,999% uptime) laat maximaal 5 minuten en 15 seconden downtime per jaar toe. Elimineer elke Single Point of Failure (SPoF) met redundantie (RAID, noodstroom, monitoring, self-healing) en een Disaster Recovery Plan. De 3-2-1-regel eist 3 kopieën op 2 media waarvan 1 op een externe locatie; 3-2-1-1-0 voegt een offline air-gapped kopie (tegen ransomware!) en 0 fouten toe. Een incrementele back-up bewaart enkel wijzigingen sinds de allerlaatste back-up.",
-  7: "Welkom bij hoofdstuk zeven: certificaten, PKI, HTTPS en VPN. Een X.509-certificaat koppelt een publieke sleutel aan een identiteit zodat een MitM zich niet als jouw bank kan voordoen. Website stuurt een CSR naar een CA -> CA controleert identiteit -> CA ondertekent met CA private key -> browser verifieert met vooraf geïnstalleerde Root CA public key. Let op: HTTPS versleutelt de verbinding maar bewijst niet dat een site geen phishingsite is! En een VPN is technisch een bewuste MitM omdat de VPN-server al je verkeer ziet.",
-  8: "Welkom bij hoofdstuk acht: Red Team, de 5 aanvalsfasen en pentesting. De 5 cyclische fasen zijn: (1) Reconnaissance (passief zonder contact vs actief), (2) Scanning & Enumeration (ping, tracert, Nmap poortstatus open/gesloten/gefilterd, Nessus/OpenVAS), (3) Gaining Access (exploits, Burp Suite vs passieve Wireshark), (4) Maintaining Access (persistence, privilege escalation, pivoting), en (5) Covering Tracks (logs aanpassen i.p.v. volledig wissen). Voor een pentest zijn Scope en NDA verplicht (White, Grey of Black box). Risk = Threat × Vulnerability.",
-  9: "Welkom bij hoofdstuk negen: Blue Team, diepe verdediging en SOC/SIEM. De 5 verdedigingsprincipes zijn Layering, Limiting, Diversity, Obscurity en Simplicity. Bescherm fysieke toegang (badges, kabelsloten, HVAC, noodstroom), gebruikers (AAA, MFA met minstens 2 verschillende factoren, MAC/DAC/RBAC), hosts (patching, HIDS, WPA2/AES i.p.v. WEP, Deep Freeze, Kiosk Mode, Sandboxing), servers (SSH/SCP/SFTP i.p.v. plaintext Telnet) en netwerken: NAC (toegangseisen), IDS (detecteren) vs IPS (actief blokkeren), NOC (netwerkstatus) vs SOC (security) met SIEM-software, plus Asset Management."
-};
+const AUDIO_TIMESTAMPS = {"fenna":{"1":{"intro":0.0,"sec_0":36.8,"sec_1":55.2,"traps":146.4},"2":{"intro":0.0,"sec_0":40.4,"sec_1":111.7,"traps":206.7},"3":{"intro":0.0,"sec_0":35.5,"sec_1":110.1,"traps":259.8},"4":{"intro":0.0,"sec_0":38.4,"sec_1":58.6,"traps":190.6},"5":{"intro":0.0,"sec_0":31.4,"sec_1":143.2,"traps":214.8},"6":{"intro":0.0,"sec_0":40.8,"sec_1":122.3,"traps":219.8},"7":{"intro":0.0,"sec_0":37.3,"sec_1":56.6,"traps":146.3},"8":{"intro":0.0,"sec_0":36.3,"sec_1":190.9,"traps":261.5},"9":{"intro":0.0,"sec_0":51.4,"sec_1":165.1,"traps":309.3}},"emma":{"1":{"intro":0.0,"sec_0":34.7,"sec_1":52.0,"traps":136.2},"2":{"intro":0.0,"sec_0":37.8,"sec_1":104.4,"traps":189.8},"3":{"intro":0.0,"sec_0":33.6,"sec_1":103.5,"traps":244.6},"4":{"intro":0.0,"sec_0":35.0,"sec_1":53.7,"traps":174.5},"5":{"intro":0.0,"sec_0":30.0,"sec_1":133.7,"traps":204.4},"6":{"intro":0.0,"sec_0":39.1,"sec_1":114.9,"traps":203.0},"7":{"intro":0.0,"sec_0":35.4,"sec_1":54.5,"traps":139.8},"8":{"intro":0.0,"sec_0":33.8,"sec_1":175.1,"traps":241.6},"9":{"intro":0.0,"sec_0":44.5,"sec_1":150.0,"traps":283.2}},"brian":{"1":{"intro":0.0,"sec_0":35.1,"sec_1":52.7,"traps":142.5},"2":{"intro":0.0,"sec_0":37.8,"sec_1":105.9,"traps":195.5},"3":{"intro":0.0,"sec_0":33.0,"sec_1":105.7,"traps":249.3},"4":{"intro":0.0,"sec_0":35.8,"sec_1":54.5,"traps":181.9},"5":{"intro":0.0,"sec_0":30.1,"sec_1":136.8,"traps":209.9},"6":{"intro":0.0,"sec_0":41.0,"sec_1":119.3,"traps":212.2},"7":{"intro":0.0,"sec_0":36.7,"sec_1":56.2,"traps":146.1},"8":{"intro":0.0,"sec_0":33.8,"sec_1":186.0,"traps":254.0},"9":{"intro":0.0,"sec_0":49.3,"sec_1":157.9,"traps":305.3}},"dena":{"1":{"intro":0.0,"sec_0":32.5,"sec_1":49.1,"traps":131.3},"2":{"intro":0.0,"sec_0":35.1,"sec_1":97.8,"traps":184.6},"3":{"intro":0.0,"sec_0":31.7,"sec_1":99.8,"traps":235.6},"4":{"intro":0.0,"sec_0":34.2,"sec_1":52.6,"traps":172.1},"5":{"intro":0.0,"sec_0":28.0,"sec_1":128.2,"traps":193.2},"6":{"intro":0.0,"sec_0":36.6,"sec_1":109.5,"traps":198.2},"7":{"intro":0.0,"sec_0":33.6,"sec_1":51.6,"traps":134.0},"8":{"intro":0.0,"sec_0":33.0,"sec_1":173.2,"traps":238.0},"9":{"intro":0.0,"sec_0":44.7,"sec_1":148.9,"traps":277.8}}};
+const TEACHER_SCRIPTS = {"1": "Welkom bij Deel 1: Data, C-I-A-driehoek, triple A en Cybersecurity Kubus.\n\nEerst even het grote plaatje. Alles in cybersecurity draait rond het beschermen van data in 3 staten (in rust, in verzending, in verwerking) via de 3 C-I-A-principes (Confidentiality, Integrity, Availability) en 3 soorten maatregelen (technologie, beleid en procedures, personen). Samen vormen die 3 dimensies de Cybersecurity Kubus.\n\n1. De Cybersecurity Kubus (3 maal 3 maal 3).\n\nOp het HOGENT-examen moet je de 3 dimensies van de Cybersecurity Kubus (McCumber Cube) vlot kunnen toepassen op een praktijkvoorbeeld of krantenartikel:.\n\ncyber-cube.\n\n2. Het triple A-framework en Wachtwoordbeleid.\n\nToegangscontrole rust op het triple A-framework (denk aan een bankautomaat!) en sterke wachtwoorden. Onthoud de HOGENT-regel: lengte weegt zwaarder dan complexiteit, gebruik een password manager (bijvoorbeeld Bitwarden), tweefactor- of multifactor-authenticatie en time-delay bij foute pogingen.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\ntriple A-framework (voorbeeld: bankautomaat).\n\nAuthenticatie: WIE ben je?: Bankkaart + juiste pincode.\n\nAutorisatie: WAT mag je doen?: maximaal daglimiet afhalen, geen rekening van anderen zien.\n\nAccounting: WIE deed WAT wanneer?: Bankafschrift / logboek (= non-repudiation!).\n\n3 Staten van data.\n\n1. In rust / opslag: HDD, USB, NAS, Cloud (risico: diefstal, kapotte schijf).\n\n2. In verzending: Sneakernet (USB), bedraad (koper/fiber), draadloos (risico: afluisteren/aanpassen/verstoren).\n\n3. In verwerking: Invoer, berekening, compressie, encryptie (risico: corrupte data: invoervalidatie!).\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nVerwar Authenticatie (wie ben je?) niet met Autorisatie (wat mag je doen?) — op het examen krijg je vaak een weblog of bankcase waarbij je exact één van de drie A's moet kiezen.\n\n\"Data in transformatie\" is een klassieke strikvraag bij de 3 staten van data: de juiste 3 zijn in rust (opslag), in verzending en in verwerking.\n\nAccounting wordt in de cursus ook gekoppeld aan non-repudiation (niet kunnen ontkennen dat jij een actie uitvoerde, bewezen via logs).\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "2": "Welkom bij Deel 2: Experten, Cybercriminelen, Wetgeving en Instanties.\n\nEerst even het grote plaatje. Niet elke hacker is een crimineel: White hats helpen beveiligen, Black hats werken voor eigen gewin en Gray hats zitten ertussenin. Omdat verdedigen moeilijker is dan aanvallen, werken bedrijven en overheden met normen (ISO/IEC 27000, NIST), EU-wetten (GDPR/AVG, NIS/NIS twee) en instanties (FCCU, CCB, ENISA).\n\n1. Soorten Hackers en Cybercriminelen.\n\nKen het precieze motief achter elke categorie — op het examen krijg je een korte situatieschets en moet je de juiste term aanduiden:.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nWhite hat: Ethisch hacker: zoekt zwaktes MET toestemming om beveiliging te verbeteren.\n\nGray hat: Zit ertussenin (meldt fout soms wel/niet, afhankelijk van eigen agenda).\n\nBlack hat: Crimineel: breekt in voor financieel gewin of schade.\n\nScriptkiddies: Beginners/hobbyisten met weinig kennis. gebruiken kant-en-klare tools.\n\nVulnerability brokers: Gray hats die exploits/bugs opsporen en verkopen (aan hoogste bieder of bug bounty).\n\nHacktivisten: Gray hats met politiek/sociaal protestdoel (bijvoorbeeld lekken van data, D-DoS).\n\nState-sponsored: Opereren in opdracht van een overheid (spionage, sabotage, APT's).\n\n2. Wetgeving, Standaarden en Instanties.\n\nHaal privacywetgeving (GDPR), cybersecurity-richtlijn (NIS/NIS twee) en vrijwillige standaarden (ISO/IEC 27000, NIST) nooit door elkaar!\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nGDPR / AVG: EU-privacywet voor persoonsgegevens (correct doel, dataminimalisatie,.\n\nbeperkte bewaarduur, duidelijke en intrekbare toestemming: GBA houdt toezicht).\n\nNIS (2016): 1e EU-brede cybersecuritywetgeving.\n\nNIS twee (2023 gedeeld door 24): Verduidelijkt regels, verplicht MEER sectoren/bedrijven, sterkere EU-samenwerking en handhaving.\n\nISO/IEC 27000: Internationale norm/checklist voor informatiebeveiliging (niet wettelijk verplicht!).\n\nNIST: Amerikaans cybersecurity framework + beheert de NVD (National Vulnerability Database).\n\nInstanties.\n\nNationaal (België): FCCU (Federal Computer Crime Unit), CCB (Centre for Cybersecurity Belgium).\n\nInternationaal: Europol, ENISA (EU), Interpol, CERT / US-CERT.\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nISO/IEC 27000 is een vrijwillige internationale standaard/norm (checklist), géén wettelijke verplichting zoals GDPR of NIS twee!\n\nVulnerability brokers zijn volgens de HOGENT-cursus gray hats die kwetsbaarheden opsporen en verhandelen — verwar ze niet met white hats of scriptkiddies.\n\nVerschil Threat versus Vulnerability (terugkerende examenvraag!): een vulnerability is een zwakke plek in software/configuratie. een threat is de mogelijke schadelijke gebeurtenis/aanvaller die deze zwakke plek kan misbruiken.\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "3": "Welkom bij Deel 3: Malware, Social Engineering, Netwerk- en Webaanvallen.\n\nEerst even het grote plaatje. Aanvallen komen van binnenuit (vaak schadelijker wegens directe toegang!) of buitenaf via malware, social engineering (de mens als zwakste schakel) of technische zwakheden zoals Man-in-the-Middle, D-DoS, Cross-Site Scripting en SQL-injection. Gouden verdedigingsregel voor applicaties: beschouw alle gebruikersinvoer als vijandig!\n\n1. Malware uit elkaar houden (Favoriete examenvraag!).\n\nDe verschillen tussen virus, worm en trojaans paard worden bijna elk jaar gevraagd:.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nVirus: Kwaadaardige code in UITVOERBAAR bestand. heeft gebruikersactie en host-programma nodig.\n\nWorm: Repliceert zichzelf ZONDER host of gebruikersactie via netwerkkwetsbaarheid: vertraagt netwerk!\n\nTrojaans paard: Vermomd als onschuldig/gewenst bestand (foto, game, pdf). kopieert zichzelf NIET.\n\nLogic bomb: Sluimert tot een specifieke trigger (datum, actie, programma) afgaat.\n\nRansomware: Versleutelt bestanden/systeem en eist losgeld (geen garantie op decryptie!).\n\nRootkit: Past het OS aan om onzichtbaar te blijven en een backdoor (zonder authenticatie) te creëren.\n\nKeylogger: Spyware (software of fysieke hardware-plug) die toetsaanslagen logt en doorstuurt.\n\n2. Social Engineering, Netwerk- en Applicatie-aanvallen.\n\nLet op het verschil tussen Phishing (lokken via mail/link) en Pharming (DNS manipuleren zonder klik-interactie!), en tussen Cross-Site Scripting (kwaadaardig script in webpagina voor slachtoffer) en SQL Injection (kwaadaardige SQL-code in invoerveld naar database).\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nSocial Engineering.\n\nSpear phishing: Gericht op 1 specifieke persoon/organisatie (Whaling = topmanager/CEO).\n\nVishing / SMiShing / Quishing: Phishing via telefoon / SMS / QR-code.\n\nPharming: DNS-verwijzing kapen: slachtoffers belanden automatisch op nepsite (geen klik op link nodig!).\n\nPretexting: Verzonnen scenario om info los te krijgen | Tailgating/Piggybacking: fysiek meeglippen.\n\nTyposquatting: Misbruik van tikfout in URL (bijvoorbeeld goggle.com) | SEO poisoning: malafide site hoog in Google.\n\nAdware (pop-ups) versus Scareware (bang maken: \"Uw pc heeft 47 virussen!\").\n\nNetwerk en Web.\n\nD-DoS (botnet: overbelasten: Availability) | TDoS (telefonische DoS op VoIP-noodnummers).\n\nSniffing (passief afluisteren) | Spoofing (identiteit/IP/e-mailheader vervalsen).\n\nMan-in-the-Middle (verkeer tussen 2 partijen onderscheppen/aanpassen, bijvoorbeeld via Rogue Access Point).\n\nZero-day: Misbruik van kwetsbaarheid die nog onbekend is (nog geen patch beschikbaar!).\n\nCross-Site Scripting (Cross-Site Scripting): Kwaadaardig JavaScript injecteren in webpagina: draait in browser van slachtoffer!\n\nSQL Injection (SQL-injection): SQL injecteren in login/formulier, bijvoorbeeld ' OR 1=1. min min: omzeilt login / dropt tabel!\n\nBuffer overflow (geheugenbuffer overschrijden: crash/code) | RCE (Remote Code Execution).\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nInterne aanvallen richten vaak meer schade aan dan externe omdat insiders fysieke toegang, netwerkkennis en soms beheerdersrechten hebben.\n\nWorm versus Virus: een worm heeft géén gebruikersinteractie (na initiële infectie) en géén hostbestand nodig om zichzelf te verspreiden!\n\nPharming vereist geen klik op een phishinglink: door DNS-manipulatie wordt de gebruiker automatisch omgeleid naar de nepsite.\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "4": "Welkom bij Deel 4: Cryptografie, Encryptie, Sleutels en Data Verduisteren.\n\nEerst even het grote plaatje. Encryptie zet plaintext om in ciphertext (omkeerbaar met sleutel). Symmetrische encryptie (A-E-S) gebruikt 1 gedeelde sleutel en is razendsnel, maar de sleutel veilig delen is lastig. Asymmetrische encryptie (R-S-A, E-C-C) gebruikt een sleutelpaar (public + private): trager, maar lost het sleuteluitwisselingsprobleem op!\n\n1. Symmetrisch versus Asymmetrisch (Kern van H4!).\n\nOp het examen moet je de voor- en nadelen van beide families kunnen vergelijken én precies weten welke sleutel Alice en Bob gebruiken (blokgroottes van A-E-S moet je NIET van buiten kennen!):.\n\ncrypto-compare.\n\n2. Praktijktools, Kraken en Data Verduisteren.\n\nVerbind de praktijk-labo's uit H4 direct met de theorie (exact gevraagd volgens Tips_examencybersecurity.txt):.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nSleuteluitwisseling en Tunneling.\n\nDiffie-Hellman: Laat 2 partijen over een onveilig netwerk veilig een gedeelde symmetrische sessiesleutel maken.\n\nIKE: Internet Key Exchange (wisselt sleutels uit voor IPsec/V-P-N).\n\nS-S-H-sleutelpaar: ssh-keygen: id_rsa (PRIVATE, geheim!) + id_rsa.pub (PUBLIC, op server in authorized_keys).\n\nKraken en Beveiligen (Praktijklabo's).\n\nJohn the Ripper: Wachtwoorden/zip kraken geoptimaliseerd voor CPU (dictionary attack: daarna brute force).\n\nHashcat: Zelfde doel, maar geoptimaliseerd voor GPU (veel sneller!).\n\n7-Zip (\"poor man's encryption\"): A-E-S-256 archief. zip-in-zip verbergt bestandsnamen.\n\nVeraCrypt: Versleutelde virtuele schijf met 'hidden volumes': plausible deniability bij afpersing!\n\nPRNG en Seed: Computers maken pseudorandom getallen. echte willekeur via natuur (random.org ruis, Cloudflare lavalampen).\n\nData verduisteren (zonder standaard encryptie).\n\nMasking (maskering): Gevoelige data vervangen door realistische nepdata (bijvoorbeeld om te testen).\n\nSteganografie (OpenStego): Geheime boodschap onopvallend verbergen IN een onschuldig cover-bestand (foto).\n\nObfuscation (verduistering): Boodschap/code opzettelijk verwarrend of onleesbaar maken.\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nBob stuurt een GEHEIM bericht naar Alice (Confidentialiteit): Bob versleutelt met de PUBLIEKE sleutel van Alice. enkel Alice kan ontsleutelen met haar eigen PRIVATE sleutel! (Wissel dit nooit om met digitale handtekeningen uit H5!).\n\nD-E-S en Triple D-E-S zijn NIET meer veilig! A-E-S is het aanbevolen symmetrische algoritme. R-S-A en E-C-C (kleinere sleutels!) zijn veilige asymmetrische algoritmes.\n\nJohn the Ripper draait vooral op de CPU, terwijl Hashcat geoptimaliseerd is voor de GPU.\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "5": "Welkom bij Deel 5: Hashing, Salting, H-MAC en Digitale Handtekeningen.\n\nEerst even het grote plaatje. Hashing is eenrichtingsverkeer: je kan een hash nooit terugrekenen naar de oorspronkelijke input, de outputlengte is altijd vast, en 1 bit verschil verandert de hele hash. Voeg een random salt toe bij wachtwoorden tegen rainbow tables, en versleutel een hash met je PRIVATE key voor een digitale handtekening!\n\n1. Eigenschappen van Hashing, Collisions en Salting.\n\nHaal encryptie (omkeerbaar, doel = Confidentialiteit) en hashing (onomkeerbaar, doel = Integriteit en wachtwoorden) nooit door elkaar!\n\nLaten we de kernpunten hiervan rustig overlopen.\n\n4 Kerneigenschappen van een cryptografische hashfunctie.\n\n1. Eenrichtingsfunctie (onomkeerbaar!): je kan een wachtwoord niet terug berekenen uit een hash.\n\n2. Vaste outputlengte (bijvoorbeeld SHA tweehonderdzesenvijftig is ALTIJD 256 bits, of input nu 3 letters of 4 GB groot is).\n\n3. Deterministisch (dezelfde input geeft altijd exact dezelfde hash).\n\n4. Lawine-effect (1 lettertje wijzigen verandert de volledige hash drastisch).\n\nVeiligheid en Aanvallen.\n\nCollision (botsing): Twee VERSCHILLENDE inputs geven DEZELFDE hash!\n\n> M-D-5 (128-bit) en SHA één zijn kwetsbaar voor botsingen (ONVEILIG!).\n\n> SHA twee (bijvoorbeeld SHA tweehonderdzesenvijftig) en SHA drie zijn sterk (VEILIG!).\n\nRainbow table: Vooraf berekende tabel van veelvoorkomende wachtwoorden: hashes.\n\nSalting: Unieke willekeurige bytes toevoegen aan elk wachtwoord vóór het hashen!\n\n> Twee gebruikers met hetzelfde wachtwoord krijgen toch een totaal andere hash: rainbow tables nutteloos!\n\nVertraagde hash: Bv. bcrypt/Argon2: opzettelijk traag om brute force af te remmen!\n\n2. H-MAC versus Digitale Handtekening (Let op de sleutelrichting!).\n\nZowel H-MAC als digitale handtekeningen bewijzen integriteit én authenticiteit, maar ze werken met een ander type sleutel:.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nH-MAC (Hash-based Message Authentication Code).\n\n= Hash + gedeelde SYMMETRISCHE geheime sleutel: beschermt berichten tegen Man-in-the-Middle-aanpassing!\n\nDigitale Handtekening (ASYMMETRISCH).\n\n1. Verzender (Alice) berekent hash van document.\n\n2. Alice versleutelt die hash met HAAR EIGEN PRIVATE KEY (= de digitale handtekening!).\n\n3. Ontvanger (Bob) berekent zelf de hash van het ontvangen document.\n\n4. Bob ontsleutelt de handtekening met ALICE'S PUBLIC KEY en vergelijkt beide hashes!\n\n> Gelijken ze? Dan is het document NIET gewijzigd (Integriteit) EN zeker van Alice (Authenticiteit / Non-repudiation)!\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nGrootste verwarring op het examen: Encryptie voor geheimhouding gebruikt de publieke sleutel van de ontvanger. een digitale handtekening gebruikt de private sleutel van de verzender!\n\nTorrent/ISO download praktijk (H5): downloaden: nog NIET openen!: zelf SHA tweehonderdzesenvijftig hash berekenen (bijvoorbeeld via 7-Zip): vergelijken met officiële checksum op de website. Gebruik géén online hash-website voor vertrouwelijke documenten!\n\nSalting voorkomt rainbow table-aanvallen en verbergt dat twee gebruikers hetzelfde wachtwoord kozen (het is géén encryptiesleutel!).\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "6": "Welkom bij Deel 6: Hoge Beschikbaarheid (vijf keer negen), Redundantie en Back-ups.\n\nEerst even het grote plaatje. Hoge beschikbaarheid streeft naar het vijf keer negen-principe (99,999% uptime = maximaal 5 min 15 sec downtime per jaar!). Dat bereik je door Single Points of Failure (Single Point of Failure) te elimineren via redundantie (RAID, dubbele voeding), monitoring, een Disaster Recovery Plan en waterdichte back-ups (3-2-1-1-0 regel).\n\n1. Het vijf keer negen-principe, Single Point of Failure en Redundantie.\n\nKritieke sectoren (gezondheidszorg, banken, nooddiensten, nutsvoorzieningen, telecom, transport) kunnen zich amper uitval veroorloven:.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nvijf keer negen (Five Nines): 99,999% uptime per jaar = maximaal 5 minuten en 15,36 seconden downtime/jaar!\n\nSingle Point of Failure: Single Point of Failure = één enkel onderdeel waarvan uitval het hele systeem platlegt.\n\nRedundantie: Minstens 1 reserve-element dat automatisch overneemt (bijvoorbeeld RAID-schijven, dubbele UPS/generator,.\n\ntwee internetlijnen, load balancing).\n\nSelf-healing en Monitoring: Omdat elk systeem ooit faalt: fouten direct detecteren, rapporteren en automatisch herstellen.\n\nDisaster Recovery: Herstelplan bij rampen: (1) Natuurrampen (brand, overstroming) of (2) Menselijk (storing, aanval, fout).\n\n2. Back-upregels (3-2-1 en 3-2-1-1-0) en Soorten Back-ups.\n\nEen back-up op dezelfde server is géén back-up (ransomware of brand wist beide!). Ken de cijfers van de back-upregels uit het hoofd:.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\n3-2-1 regel: 3 kopieën van je data. op minstens 2 verschillende media. waarvan minstens 1 op andere locatie (off-site).\n\n3-2-1-1-0: + 1 kopie OFFLINE (air-gapped, bescherming tegen ransomware!). en 0 fouten (regelmatig getest!).\n\n4-3-2 regel: Overal 1 extra (4 kopieën, 3 media, 2 off-site locaties).\n\nSoorten back-ups.\n\nFull backup: Volledige kopie van alle data (traag en veel opslag, maar snelst om terug te zetten).\n\nIncrementele backup: Bewaart ENKEL wijzigingen sinds de LAATSTE (full of incrementele) backup.\n\n> snelst en kleinst, maar herstel vereist de full + ALLE incrementele backups op rij!\n\nMedia: HDD (gevoelig voor schokken/magneten. hot ~6-7j, cold ~5j), S-S-D, NAS, Cloud (automatisch, maar privacyrisico en kosten).\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nRansomware + Cloud-sync valkuil: automatische synchronisatie (bijvoorbeeld OneDrive/Google Drive) is géén volwaardige back-up tegen ransomware omdat versleutelde bestanden mee gesynchroniseerd worden — daarom eist 3-2-1-1-0 een air-gapped (offline) kopie!\n\nIncrementele back-up bewaart enkel wijzigingen sinds de laatste back-up (niet sinds de laatste full backup — dat is een differentiële back-up).\n\nOnthoud het exacte cijfer van vijf keer negen: 99,999% ≈ 5 minuten en 15 seconden per jaar (geen 5 uur!).\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "7": "Welkom bij Deel 7: Digitale Certificaten (X punt vijf-nul-negen), C-A/P-K-I, H-T-T-P-S en V-P-N.\n\nEerst even het grote plaatje. Asymmetrische encryptie heeft één zwakke plek: hoe weet je dat een publieke sleutel écht van jouw bank is en niet van een Man-in-the-Middle-aanvaller? Digitale certificaten (X punt vijf-nul-negen) lossen dat op: een vertrouwde Certificate Authority (C-A) verifieert de identiteit en ondertekent het certificaat met haar eigen private key!\n\n1. Hoe werkt een X punt vijf-nul-negen Certificaat en P-K-I?\n\nEen certificaat koppelt een publieke sleutel officieel aan een identiteit (domein/organisatie). Volg exact de 5 stappen van het HOGENT-cursusmodel:.\n\npki-flow.\n\n2. H-T-T-P-S en V-P-N (Inclusief de 2 beroemde examenuitspraken!).\n\nKen de nuance achter zowel H-T-T-P-S als V-P-N — op het examen testen ze of je de beperkingen snapt:.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nH-T-T-P-S (H-T-T-P over TLS of SSL).\n\nGebruikt asymmetrische encryptie + X punt vijf-nul-negen certificaat om de server te verifiëren en een sessiesleutel af te spreken.\n\nVersleutelt daarna al het verkeer (beschermt tegen afluisteren en Man-in-the-Middle).\n\nLET OP: een H-T-T-P-S-slotje bewijst ENKEL dat de verbinding versleuteld is en bij dat domein hoort —.\n\nhet biedt GEEN bescherming tegen een kwaadaardige phishingsite die zelf een certificaat aanvroeg!\n\nV-P-N (Virtual Private Network).\n\nMaakt een versleutelde tunnel over een openbaar netwerk (bijvoorbeeld thuiswerken: bedrijfsnetwerk, privacy, geo-restrictions).\n\nVerbergt jouw echte IP-adres voor websites (ze zien het IP van de V-P-N-server).\n\nLET OP: Een V-P-N is technisch een BEWUSTE Man-in-the-Middle! De V-P-N-server ziet al jouw verkeer:.\n\ndaarom zijn gratis V-P-N's risicovol (kunnen je surfgedrag verkopen/loggen)!\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nRoot C-A certificaten zijn self-signed en zitten vooraf geïnstalleerd in je besturingssysteem en browser — anders zou er een oneindige keten ontstaan!\n\nH-T-T-P-S-strikvraag: \"Als een website H-T-T-P-S heeft, is de site veilig om mijn bankgegevens in te vullen.\": FOUT! Ook criminelen kunnen voor een typosquatting-domein (bijvoorbeeld ing-be-veilig.com) een geldig certificaat krijgen!\n\nZonder certificaten kan een Man-in-the-Middle-aanvaller eenvoudig zijn eigen publieke sleutel aan jou doorgeven en zich voordoen als de echte bankserver.\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "8": "Welkom bij Deel 8: Red Team — De 5 Aanvalsfasen, Tools en Pentesting.\n\nEerst even het grote plaatje. Het Red Team denkt als de aanvaller om zwaktes bloot te leggen via 5 cyclische fasen: (1) Reconnaissance, (2) Scanning en Enumeration, (3) Gaining Access, (4) Maintaining Access, (5) Covering Tracks. Enkel passieve reconnaissance is zonder toestemming legaal — voor al de rest is een pentest-contract met Scope en N-D-A verplicht!\n\n1. De 5 Fasen van een Cyberaanval (Cyber Attack Cycle).\n\nDe fasen zijn cyclisch: een ontdekking in fase 3 of 4 leidt vaak opnieuw tot reconnaissance! Op het examen krijg je een korte actie en moet je exact de fase (en tool) herkennen:.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nFase 1: Reconnaissance (Footprinting).\n\nPassief (geen direct contact, anoniem): Google dorks (filetype:pdf), vacatures, social media, Whois,.\n\nDNS (nslookup, dig), Shodan (IoT), openbare databanken (NBB/Staatsblad), HTTrack, theHarvester, Maltego.\n\nActief (wel direct contact, subtiel): bellen, social engineering, solliciteren.\n\nFase 2: Scanning en Enumeration (Technischer en actief!).\n\nPing (toestel online?), Traceroute/tracert (route in netwerk. '*' = 1 gemiste ping, 3x = Request timed out).\n\nPoortscanning (Nmap, Masscan): controleert poorten (22=S-S-H, 80=H-T-T-P, 443=H-T-T-P-S, 3306=MySQL).\n\n> Open: programma luistert en aanvaardt connecties (interessant!).\n\n> Gesloten: bereikbaar, maar geen actief programma op die poort.\n\n> Gefilterd: geen antwoord (waarschijnlijk een FIREWALL die pakketten blokkeert!).\n\nVulnerability scanners (OpenVAS, Nessus) zoeken gekende C-V-E's | Enumeration = info op applicatieniveau.\n\nFase 3: Gaining Access: Exploits, login ontfutselen (social engineering), password cracking, Burp Suite.\n\nFase 4: Maintaining Access: Persistence (backdoor, rootkit, reverse shell, nieuw account), Privilege Escalation, Pivoting.\n\nFase 5: Covering Tracks: Logs AANPASSEN (NIET verwijderen — dat valt op!), timestamps wijzigen, tools verbergen.\n\n2. Pentesting, Audit Report en Risk-formule.\n\nKen de 3 testvormen en de 4 kernbegrippen uit het Audit Report:.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nPentest-afspraken: Scope (wat mag wel/niet?) + N-D-A (Non-Disclosure Agreement).\n\nWhite box: Red team kent systeem volledig (snel en zeer gericht).\n\nBlack box: Geen voorkennis, zoals echte externe hacker (duurder/trager, wel realistisch en unbiased).\n\nGrey box: Beperkte voorkennis (bijvoorbeeld IP-range): meest gebruikt in praktijk!\n\nAudit report: Begrijpelijke samenvatting voor management + technische lijst (momentopname, nooit 100% veilig!).\n\nKernformule.\n\nVulnerability (zwakte/bug): Exploit (manier om zwakte te misbruiken): Threat (iemand die exploit gebruikt).\n\nRisk = Threat maal Vulnerability.\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nCovering Tracks valkuil: een ervaren aanvaller verwijdert logbestanden meestal NIET volledig (een lege log valt meteen op bij het S-O-C!), maar past specifieke regels en timestamps aan.\n\nNmap 'Gefilterd' versus 'Gesloten': Gesloten betekent dat het toestel reageert maar er geen service draait. Gefilterd betekent géén antwoord, meestal door een firewall.\n\nPivoting hoort bij Fase 4 (Maintaining Access): vanuit één gehackt toestel verder springen naar andere toestellen in het interne netwerk!\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "9": "Welkom bij Deel 9: Blue Team — Diepe Verdediging, Hardening en S-O-C/SIEM.\n\nEerst even het grote plaatje. Het Blue Team verdedigt via Defense in Depth (5 principes: Layering, Limiting, Diversity, Obscurity, Simplicity). Ze beveiligen op 5 lagen — van fysieke toegang en gebruikers (triple A, MFA, R-BAC/M-A-C/D-A-C) over hosts (patching, H-I-D-S, WPA2, sandboxing) en servers (S-S-H/SFTP in plaats van Telnet) tot netwerken (Firewall, N-A-C, I-D-S/I-P-S, S-O-C + SIEM) en Asset Management.\n\n1. De 5 Verdedigingsprincipes en Toegangscontrole.\n\nSteun nooit op één enkele maatregel! Combineer deze 5 principes en beperk gebruikersrechten maximaal (Least Privilege):.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\n5 Principes van Diepe Verdediging (Defense in Depth).\n\n1. Layering (gelaagdheid): Meerdere lagen achter elkaar (bijvoorbeeld firewall: DMZ: interne firewall).\n\n2. Limiting (beperking): Minimale rechten geven (1 account gehackt niet gelijk aan hele bedrijf gehackt).\n\n3. Diversity (diversiteit): Verschillende technologieën/algoritmes per laag (1 bug breekt niet alles).\n\n4. Obscurity (verduistering): Details verbergen voor buitenwereld (maar nooit als enige verdediging!).\n\n5. Simplicity (eenvoud): Houd eigen beveiliging overzichtelijk: complexiteit veroorzaakt beheerfouten!\n\nMFA-factoren (minstens 2 van 3 verschillende categorieën!).\n\nWhat you know (wachtwoord, PIN) | What you have (smartphone, smartcard) | Who you are (biometrie: vingerafdruk).\n\nAutorisatiemodellen.\n\nM-A-C (Mandatory): Centrale veiligheidsniveaus (bijvoorbeeld leger: Confidential < Secret < Top Secret).\n\nD-A-C (Discretionary): Eigenaar van bestand bepaalt rechten (bijvoorbeeld Linux rwxrwxrwx).\n\nR-BAC (Role-Based): Rechten op basis van functie/rol (bijvoorbeeld enkel artsen zien patiëntendossier).\n\n2. Host-, Server- en Netwerk Hardening (N-A-C, I-D-S, I-P-S, S-O-C, SIEM).\n\nDeze afkortingen worden in de HOGENT-examentips letterlijk als must-know genoemd:.\n\nLaten we de kernpunten hiervan rustig overlopen.\n\nHost Hardening.\n\nOS-updates/patches, onnodige software weg, anti-malware, host-firewall, H-I-D-S (detectie op 1 toestel).\n\nWi-Fi: WEP (ONVEILIG!): WPA2/WPA3 (gebaseerd op A-E-S) + wederzijdse authenticatie tegen Man-in-the-Middle.\n\nPublieke pc's: Disk Cloning (ISO-image), Deep Freeze (wist alle wijzigingen na reboot), Kiosk Mode, Sandboxing.\n\nServer Hardening.\n\nTelnet (plaintext: ONVEILIG!) vervangen door S-S-H. bestanden veilig overzetten via SCP of SFTP (beide over S-S-H!).\n\nOnnodige poorten sluiten, admin/root-accounts extra beveiligen, Group Policies (Windows AD), logboeken.\n\nNetwerk Hardening en Operations.\n\nN-A-C: Network Access Control: laat enkel toestellen op netwerk als ze aan eisen voldoen (bijvoorbeeld actieve antivirus/patches).\n\nI-D-S: Intrusion Detection System: DETECTEERT en RAPPORTEERT verdachte activiteit (passief alarm!).\n\nI-P-S: Intrusion Prevention System: BLOKKEERT en STOPT verdacht verkeer actief!\n\nN-O-C: Network Operations Center: bewaakt netwerkstatus en connectiviteit (routers/switches).\n\nS-O-C: Security Operations Center: bewaakt specifiek beveiliging en reageert op threats.\n\nSIEM: Security Information en Event Management: software in S-O-C die logs verzamelt, filtert, dreigingen detecteert en analyseert.\n\nAsset Management: Volledige inventaris van alle hardware, OS, netwerkapparaten, apps, firmware en runtimes.\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nI-D-S versus I-P-S: een I-D-S detecteert en meldt enkel (alarmbel). een I-P-S grijpt actief in en blokkeert het verkeer!\n\nN-O-C versus S-O-C: een N-O-C focust op netwerkwerking en beschikbaarheid (routers/switches). een S-O-C focust op security-incidenten en gebruikt daarvoor SIEM-software.\n\n2 maal 'What you know' (bijvoorbeeld wachtwoord + geheime vraag) is GEEN echte Multi-Factor Authentication (MFA)! Je hebt minstens 2 verschillende factoren nodig (know / have / are).\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!"};
 
 let audioPartLoaded = null;
+let audioVoiceLoaded = null;
 let audioShowTranscript = false;
-let audioUsingFallback = false;
-let audioFallbackSpeaking = false;
+let audioLoading = false;
+let audioErrorMsg = "";
+let audioPendingSeek = null;
+let audioPendingRatio = null;
+
+function getAudioVoice() {
+  try {
+    const v = localStorage.getItem(AUDIO_VOICE_KEY);
+    if (AUDIO_VOICES.some(x => x.id === v)) return v;
+  } catch {}
+  return "fenna";
+}
+
+function getAudioVoiceLabel(id) {
+  const found = AUDIO_VOICES.find(v => v.id === id);
+  return found ? found.label : AUDIO_VOICES[0].label;
+}
 
 function getAudioSpeed() {
   try {
     const v = parseFloat(localStorage.getItem(AUDIO_SPEED_KEY));
     return AUDIO_SPEEDS.includes(v) ? v : 1;
   } catch { return 1; }
+}
+
+function getAudioUrl(partId, voiceId) {
+  const rel = `audio/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+  const onPages = (typeof location !== "undefined") && (location.hostname === "seppex05-afk.github.io");
+  return onPages ? rel : `${AUDIO_REMOTE_BASE}/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+}
+
+function applyPendingSeek(el) {
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+  if (audioPendingSeek !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingSeek));
+    audioPendingSeek = null;
+    try { el.currentTime = target; } catch {}
+  } else if (audioPendingRatio !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingRatio * el.duration));
+    audioPendingRatio = null;
+    try { el.currentTime = target; } catch {}
+  }
 }
 
 function getTeacherAudioEl() {
@@ -2767,13 +2804,40 @@ function getTeacherAudioEl() {
     el.preload = "metadata";
     document.body.appendChild(el);
     el.addEventListener("timeupdate", updateTeacherAudioUI);
-    el.addEventListener("loadedmetadata", updateTeacherAudioUI);
-    el.addEventListener("play", updateTeacherAudioUI);
-    el.addEventListener("pause", updateTeacherAudioUI);
-    el.addEventListener("ended", updateTeacherAudioUI);
+    el.addEventListener("loadedmetadata", () => {
+      applyPendingSeek(el);
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("canplay", () => {
+      applyPendingSeek(el);
+      audioLoading = false;
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("waiting", () => {
+      audioLoading = true;
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("playing", () => {
+      audioLoading = false;
+      audioErrorMsg = "";
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("play", () => {
+      audioErrorMsg = "";
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("pause", () => {
+      audioLoading = false;
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("ended", () => {
+      audioLoading = false;
+      updateTeacherAudioUI();
+    });
     el.addEventListener("error", () => {
-      if (audioPartLoaded !== null && !audioUsingFallback) {
-        audioUsingFallback = true;
+      audioLoading = false;
+      if (audioPartLoaded !== null) {
+        audioErrorMsg = "Audio kon niet laden. Controleer je internetverbinding en tik opnieuw op Afspelen.";
         updateTeacherAudioUI();
       }
     });
@@ -2788,27 +2852,53 @@ function fmtAudioTime(sec) {
   return m + ":" + (s < 10 ? "0" : "") + s;
 }
 
+function getActiveAudioSectionLabel(partId) {
+  const el = document.getElementById("teacherAudio");
+  const voice = audioVoiceLoaded || getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || null;
+  if (!el || !offsets || audioPartLoaded !== partId || !isFinite(el.currentTime)) return "";
+  const t = el.currentTime + 0.35;
+  const part = COURSE_PARTS.find(p => p.id === partId);
+  if (!part) return "";
+  const entries = [{ key: "intro", label: "Inleiding & In 30 seconden", t: offsets.intro || 0 }];
+  part.sections.forEach((sec, i) => {
+    const k = "sec_" + i;
+    if (offsets[k] !== undefined) entries.push({ key: k, label: sec.heading, t: offsets[k] });
+  });
+  if (offsets.traps !== undefined) entries.push({ key: "traps", label: "Examen-valkuilen", t: offsets.traps });
+  let current = entries[0];
+  for (const e of entries) {
+    if (t >= e.t) current = e;
+  }
+  return current ? current.label : "";
+}
+
 function renderTeacherAudioCard(part) {
   const el = document.getElementById("teacherAudio");
-  const samePart = audioPartLoaded === part.id;
-  const isPlaying = samePart && ((el && !el.paused && !audioUsingFallback) || audioFallbackSpeaking);
+  const voice = getAudioVoice();
+  const samePart = audioPartLoaded === part.id && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
   const speed = getAudioSpeed();
   const cur = (samePart && el && isFinite(el.currentTime)) ? el.currentTime : 0;
   const dur = (samePart && el && isFinite(el.duration) && el.duration > 0) ? el.duration : 0;
   const pct = dur > 0 ? Math.round((cur / dur) * 100) : 0;
   const script = TEACHER_SCRIPTS[part.id] || "";
+  const activeSec = samePart ? getActiveAudioSectionLabel(part.id) : "";
 
   return `
     <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-4 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
           <button id="audioPlayBtn" onclick="toggleTeacherAudio(${part.id})"
             class="px-3.5 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90 flex items-center gap-1.5">
-            <span>${isPlaying ? "⏸ Pauzeer" : "▶ Luister naar docent"}</span>
+            <span>${audioLoading && samePart ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor")}</span>
           </button>
-          <div>
-            <div class="text-xs font-bold text-[var(--foreground)]">${TEACHER_VOICE_LABEL}</div>
-            <div class="text-xs text-[var(--muted-foreground)]">Hoofdstuk ${part.id} uitgelegd als in de les</div>
+          <div class="flex items-center gap-1.5">
+            <label for="audioVoiceSelect" class="text-xs text-[var(--muted-foreground)] font-medium">Stem:</label>
+            <select id="audioVoiceSelect" onchange="selectAudioVoice(this.value)"
+              class="text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-[var(--foreground)] px-2 py-1.5 cursor-pointer">
+              ${AUDIO_VOICES.map(v => `<option value="${v.id}" ${v.id === voice ? "selected" : ""}>${v.label}</option>`).join("")}
+            </select>
           </div>
         </div>
         <div class="flex items-center gap-1.5 text-xs">
@@ -2825,12 +2915,16 @@ function renderTeacherAudioCard(part) {
         <span id="audioTimeText" class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}</span>
       </div>
 
-      <div id="audioStatusNote" class="${audioUsingFallback ? "" : "hidden"} text-xs text-[var(--muted-foreground)]">
-        Lokale preview gebruikt je browser-stem. Open je iPad-link voor de natuurlijke Vlaamse docentstem (MP3).
+      <div id="audioNowPlaying" class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+        <span>${activeSec ? `Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(activeSec)}</strong>` : "Volledige uitleg inclusief alle tabellen & stappen — of tik bij een onderdeel op <strong>Lees voor</strong>."}</span>
+      </div>
+
+      <div id="audioErrorNote" class="${audioErrorMsg ? "" : "hidden"} text-xs text-[var(--error)] font-medium">
+        ${escapeHtml(audioErrorMsg)}
       </div>
 
       ${audioShowTranscript && script ? `
-        <div class="text-xs sm:text-sm text-[var(--foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-3 leading-relaxed">
+        <div class="text-xs sm:text-sm text-[var(--foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-3 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto">
           ${escapeHtml(script)}
         </div>` : ""}
     </section>`;
@@ -2842,84 +2936,73 @@ function updateTeacherAudioUI() {
   const seek = document.getElementById("audioSeekBar");
   const timeEl = document.getElementById("audioTimeText");
   const speedBtn = document.getElementById("audioSpeedBtn");
-  const note = document.getElementById("audioStatusNote");
-  const samePart = state.view === "part" && audioPartLoaded === state.activePartId;
-  const isPlaying = samePart && ((el && !el.paused && !audioUsingFallback) || audioFallbackSpeaking);
+  const nowEl = document.getElementById("audioNowPlaying");
+  const errEl = document.getElementById("audioErrorNote");
+  const voice = getAudioVoice();
+  const samePart = state.view === "part" && audioPartLoaded === state.activePartId && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
 
-  if (playBtn) playBtn.innerHTML = `<span>${isPlaying ? "⏸ Pauzeer" : "▶ Luister naar docent"}</span>`;
+  if (playBtn) {
+    const txt = (audioLoading && samePart) ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor");
+    playBtn.innerHTML = `<span>${txt}</span>`;
+  }
   if (speedBtn) speedBtn.textContent = getAudioSpeed() + "×";
-  if (note) note.classList.toggle("hidden", !audioUsingFallback);
-  if (el && samePart && !audioUsingFallback) {
+  if (errEl) {
+    errEl.textContent = audioErrorMsg || "";
+    errEl.classList.toggle("hidden", !audioErrorMsg);
+  }
+  if (el && samePart) {
     const cur = isFinite(el.currentTime) ? el.currentTime : 0;
     const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
     if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 100));
     if (timeEl) timeEl.textContent = `${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}`;
+    if (nowEl) {
+      const secLbl = getActiveAudioSectionLabel(state.activePartId);
+      if (secLbl) {
+        nowEl.innerHTML = `<span>Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(secLbl)}</strong></span>`;
+      }
+    }
   }
 }
 
-function stopFallbackSpeech() {
-  if (typeof window !== "undefined" && window.speechSynthesis) {
-    try { window.speechSynthesis.cancel(); } catch {}
+function loadAndPlayTeacherAudio(partId, voiceId, seekSec, ratio) {
+  const el = getTeacherAudioEl();
+  audioErrorMsg = "";
+  audioLoading = true;
+  audioPartLoaded = partId;
+  audioVoiceLoaded = voiceId;
+  audioPendingSeek = (typeof seekSec === "number") ? seekSec : null;
+  audioPendingRatio = (typeof ratio === "number") ? ratio : null;
+  el.src = getAudioUrl(partId, voiceId);
+  el.load();
+  el.playbackRate = getAudioSpeed();
+  const p = el.play();
+  if (p && p.catch) {
+    p.catch(() => {
+      audioLoading = false;
+      updateTeacherAudioUI();
+    });
   }
-  audioFallbackSpeaking = false;
-}
-
-function playFallbackSpeech(partId) {
-  if (!window.speechSynthesis) return;
-  stopFallbackSpeech();
-  const text = TEACHER_SCRIPTS[partId] || "";
-  if (!text) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "nl-BE";
-  u.rate = getAudioSpeed();
-  const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-  const preferred = voices.find(v => /nl-BE/i.test(v.lang)) || voices.find(v => /nl/i.test(v.lang));
-  if (preferred) u.voice = preferred;
-  u.onend = () => { audioFallbackSpeaking = false; updateTeacherAudioUI(); };
-  u.onerror = () => { audioFallbackSpeaking = false; updateTeacherAudioUI(); };
-  audioFallbackSpeaking = true;
-  window.speechSynthesis.speak(u);
   updateTeacherAudioUI();
 }
 
 function toggleTeacherAudio(partId) {
   const el = getTeacherAudioEl();
-  const targetSrc = `audio/${NOTES_SUBJECT}/deel${partId}.mp3`;
+  const voice = getAudioVoice();
 
-  if (audioUsingFallback) {
-    if (audioFallbackSpeaking && audioPartLoaded === partId) {
-      stopFallbackSpeech();
-      updateTeacherAudioUI();
-    } else {
-      audioPartLoaded = partId;
-      playFallbackSpeech(partId);
-    }
-    return;
-  }
-
-  if (audioPartLoaded !== partId) {
-    stopFallbackSpeech();
-    audioPartLoaded = partId;
-    el.src = targetSrc;
-    el.playbackRate = getAudioSpeed();
-    const p = el.play();
-    if (p && p.catch) {
-      p.catch(() => {
-        audioUsingFallback = true;
-        playFallbackSpeech(partId);
-      });
-    }
-    updateTeacherAudioUI();
+  if (audioPartLoaded !== partId || audioVoiceLoaded !== voice || audioErrorMsg) {
+    loadAndPlayTeacherAudio(partId, voice, 0, null);
     return;
   }
 
   if (el.paused) {
+    audioErrorMsg = "";
     el.playbackRate = getAudioSpeed();
     const p = el.play();
     if (p && p.catch) {
       p.catch(() => {
-        audioUsingFallback = true;
-        playFallbackSpeech(partId);
+        audioErrorMsg = "Tik nog een keer om af te spelen.";
+        updateTeacherAudioUI();
       });
     }
   } else {
@@ -2928,16 +3011,55 @@ function toggleTeacherAudio(partId) {
   updateTeacherAudioUI();
 }
 
+function playTeacherSection(partId, secKey) {
+  const el = getTeacherAudioEl();
+  const voice = getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || {};
+  const targetSec = typeof offsets[secKey] === "number" ? offsets[secKey] : 0;
+
+  if (audioPartLoaded === partId && audioVoiceLoaded === voice && !audioErrorMsg && el.readyState >= 1) {
+    try { el.currentTime = targetSec; } catch { audioPendingSeek = targetSec; }
+    el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) p.catch(() => {});
+    updateTeacherAudioUI();
+    return;
+  }
+
+  loadAndPlayTeacherAudio(partId, voice, targetSec, null);
+}
+
+function selectAudioVoice(newVoiceId) {
+  if (!AUDIO_VOICES.some(v => v.id === newVoiceId)) return;
+  try { localStorage.setItem(AUDIO_VOICE_KEY, newVoiceId); } catch {}
+  const el = document.getElementById("teacherAudio");
+  const wasLoaded = (state.view === "part" && audioPartLoaded === state.activePartId);
+  const wasPlaying = Boolean(wasLoaded && el && !el.paused);
+  const ratio = (wasLoaded && el && isFinite(el.duration) && el.duration > 0) ? (el.currentTime / el.duration) : 0;
+  if (wasPlaying) {
+    loadAndPlayTeacherAudio(state.activePartId, newVoiceId, null, ratio);
+  } else if (wasLoaded && el) {
+    el.pause();
+    audioVoiceLoaded = newVoiceId;
+    audioPendingRatio = ratio;
+    el.src = getAudioUrl(state.activePartId, newVoiceId);
+    el.load();
+    updateTeacherAudioUI();
+  } else {
+    updateTeacherAudioUI();
+  }
+}
+
 function skipTeacherAudio(deltaSec) {
   const el = document.getElementById("teacherAudio");
-  if (!el || audioUsingFallback || !isFinite(el.duration)) return;
+  if (!el || !isFinite(el.duration)) return;
   el.currentTime = Math.max(0, Math.min(el.duration, el.currentTime + deltaSec));
   updateTeacherAudioUI();
 }
 
 function seekTeacherAudio(pct) {
   const el = document.getElementById("teacherAudio");
-  if (!el || audioUsingFallback || !isFinite(el.duration) || el.duration <= 0) return;
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
   el.currentTime = (Number(pct) / 100) * el.duration;
   updateTeacherAudioUI();
 }
@@ -2961,10 +3083,10 @@ openPart = function(partId, tab) {
   if (audioPartLoaded !== null && audioPartLoaded !== partId) {
     const el = document.getElementById("teacherAudio");
     if (el && !el.paused) el.pause();
-    stopFallbackSpeech();
   }
   _origOpenPartAudio(partId, tab);
 };
+
 
 
 const THEME_KEY = "hogent_study_theme";
