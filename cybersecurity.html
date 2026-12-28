@@ -1749,6 +1749,7 @@ function renderLearnView(part) {
 
   return `
     <div class="space-y-5">
+      ${renderTeacherAudioCard(part)}
       <section class="callout-tip rounded-lg p-4">
         <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)] mb-1">In 30 seconden</div>
         <p class="text-sm text-[var(--foreground)] m-0">${part.summary30s}</p>
@@ -2725,6 +2726,244 @@ toggleSidebar = function(open) {
   if (sb && open) sb.style.display = "";
   _origToggleSidebar(open);
   if (!open) updateNotesLayout();
+};
+
+/* ============================================================================
+   DOCENT-AUDIO SPELER (Vlaamse neurale stem: nl-BE-DenaNeural MP3 + fallback)
+   ============================================================================ */
+const TEACHER_VOICE_LABEL = "Docent Dena · Vlaams";
+const AUDIO_SPEED_KEY = "hogent_audio_speed_v1";
+const AUDIO_SPEEDS = [0.85, 1, 1.15, 1.25, 1.5];
+
+const TEACHER_SCRIPTS = {
+  1: "Welkom bij hoofdstuk één van Cybersecurity: data, de CIA-driehoek en de Cybersecurity Kubus. Alles draait om data in drie staten (in rust, in verzending inclusief sneakernet, en in verwerking) beschermd via de drie CIA-principes (Confidentiality, Integrity, Availability) en drie soorten maatregelen (technologie, beleid, personen). Ken ook het AAA-framework: Authenticatie (wie ben je), Autorisatie (wat mag je) en Accounting (wie deed wat, non-repudiation). Bij wachtwoorden is lengte belangrijker dan complexiteit, gecombineerd met een password manager en 2FA.",
+  2: "Welkom bij hoofdstuk twee: experten, criminelen en wetgeving. White hats verbeteren beveiliging met toestemming, Black hats handelen crimineel en Gray hats zitten ertussenin (zoals hacktivisten en vulnerability brokers). Scriptkiddies gebruiken kant-en-klare tools; state-sponsored hackers voeren vaak langdurige APT-aanvallen uit. Ken het verschil tussen vulnerability (zwakke plek) en threat (dreiging/aanvaller). GDPR/AVG is EU-privacywetgeving, NIS2 is EU-cybersecuritywetgeving voor meer sectoren, en ISO/IEC 27000 is een vrijwillige internationale norm. Belgische instanties: FCCU en CCB.",
+  3: "Welkom bij hoofdstuk drie: bedreigingen, malware en aanvallen. Interne aanvallen richten vaak meer schade aan dan externe. Onderscheid virus (heeft host/actie nodig), worm (repliceert zich zelfstandig over het netwerk), trojaans paard (vermomd in onschuldig bestand), logic bomb (trigger), ransomware (versleutelt + losgeld), rootkit (backdoor in OS) en keylogger. Bij pharming wordt DNS gekaapt zonder klik op een link. Bij XSS worden scripts in een webpagina geïnjecteerd; bij SQL-injection typ je SQL-code zoals ' OR 1=1;-- in een loginveld (voorkom met invoervalidatie en Prepared Statements).",
+  4: "Welkom bij hoofdstuk vier: Confidentiality en cryptografie. Symmetrische encryptie (AES aanbevolen; DES/3DES onveilig) gebruikt 1 sleutel en is razendsnel, maar de sleutel delen is moeilijk. Asymmetrische encryptie (RSA, ECC) gebruikt een sleutelpaar (public + private): Bob versleutelt een geheim bericht voor Alice met Alice's publieke sleutel, en enkel Alice opent het met haar private sleutel. Diffie-Hellman/IKE wisselt veilig sessiesleutels uit. Praktijktools: John the Ripper (CPU) vs Hashcat (GPU), VeraCrypt (plausible deniability via hidden volumes), SSH id_rsa (private) vs id_rsa.pub (public), Masking, Obfuscation en Steganografie (OpenStego).",
+  5: "Welkom bij hoofdstuk vijf: Integrity, hashing en digitale handtekeningen. Hashing is eenrichtingsverkeer met vaste outputlengte en lawine-effect. MD5 en SHA-1 zijn kwetsbaar voor collisions; gebruik SHA-2 of SHA-3. Sla wachtwoorden op als hash mét unieke random salt per gebruiker (tegen rainbow tables) en een vertraagde hash. Controleer ISO/torrent-downloads lokaal met 7-Zip SHA-256 vóór je ze opent. HMAC combineert hash + symmetrische sleutel (integriteit + authenticiteit). Bij een digitale handtekening versleutelt de verzender de hash met zijn EIGEN private key, en controleert de ontvanger met de publieke sleutel van de verzender!",
+  6: "Welkom bij hoofdstuk zes: Availability, het 5×9-principe en back-ups. 5×9 (99,999% uptime) laat maximaal 5 minuten en 15 seconden downtime per jaar toe. Elimineer elke Single Point of Failure (SPoF) met redundantie (RAID, noodstroom, monitoring, self-healing) en een Disaster Recovery Plan. De 3-2-1-regel eist 3 kopieën op 2 media waarvan 1 op een externe locatie; 3-2-1-1-0 voegt een offline air-gapped kopie (tegen ransomware!) en 0 fouten toe. Een incrementele back-up bewaart enkel wijzigingen sinds de allerlaatste back-up.",
+  7: "Welkom bij hoofdstuk zeven: certificaten, PKI, HTTPS en VPN. Een X.509-certificaat koppelt een publieke sleutel aan een identiteit zodat een MitM zich niet als jouw bank kan voordoen. Website stuurt een CSR naar een CA -> CA controleert identiteit -> CA ondertekent met CA private key -> browser verifieert met vooraf geïnstalleerde Root CA public key. Let op: HTTPS versleutelt de verbinding maar bewijst niet dat een site geen phishingsite is! En een VPN is technisch een bewuste MitM omdat de VPN-server al je verkeer ziet.",
+  8: "Welkom bij hoofdstuk acht: Red Team, de 5 aanvalsfasen en pentesting. De 5 cyclische fasen zijn: (1) Reconnaissance (passief zonder contact vs actief), (2) Scanning & Enumeration (ping, tracert, Nmap poortstatus open/gesloten/gefilterd, Nessus/OpenVAS), (3) Gaining Access (exploits, Burp Suite vs passieve Wireshark), (4) Maintaining Access (persistence, privilege escalation, pivoting), en (5) Covering Tracks (logs aanpassen i.p.v. volledig wissen). Voor een pentest zijn Scope en NDA verplicht (White, Grey of Black box). Risk = Threat × Vulnerability.",
+  9: "Welkom bij hoofdstuk negen: Blue Team, diepe verdediging en SOC/SIEM. De 5 verdedigingsprincipes zijn Layering, Limiting, Diversity, Obscurity en Simplicity. Bescherm fysieke toegang (badges, kabelsloten, HVAC, noodstroom), gebruikers (AAA, MFA met minstens 2 verschillende factoren, MAC/DAC/RBAC), hosts (patching, HIDS, WPA2/AES i.p.v. WEP, Deep Freeze, Kiosk Mode, Sandboxing), servers (SSH/SCP/SFTP i.p.v. plaintext Telnet) en netwerken: NAC (toegangseisen), IDS (detecteren) vs IPS (actief blokkeren), NOC (netwerkstatus) vs SOC (security) met SIEM-software, plus Asset Management."
+};
+
+let audioPartLoaded = null;
+let audioShowTranscript = false;
+let audioUsingFallback = false;
+let audioFallbackSpeaking = false;
+
+function getAudioSpeed() {
+  try {
+    const v = parseFloat(localStorage.getItem(AUDIO_SPEED_KEY));
+    return AUDIO_SPEEDS.includes(v) ? v : 1;
+  } catch { return 1; }
+}
+
+function getTeacherAudioEl() {
+  let el = document.getElementById("teacherAudio");
+  if (!el) {
+    el = document.createElement("audio");
+    el.id = "teacherAudio";
+    el.preload = "metadata";
+    document.body.appendChild(el);
+    el.addEventListener("timeupdate", updateTeacherAudioUI);
+    el.addEventListener("loadedmetadata", updateTeacherAudioUI);
+    el.addEventListener("play", updateTeacherAudioUI);
+    el.addEventListener("pause", updateTeacherAudioUI);
+    el.addEventListener("ended", updateTeacherAudioUI);
+    el.addEventListener("error", () => {
+      if (audioPartLoaded !== null && !audioUsingFallback) {
+        audioUsingFallback = true;
+        updateTeacherAudioUI();
+      }
+    });
+  }
+  return el;
+}
+
+function fmtAudioTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function renderTeacherAudioCard(part) {
+  const el = document.getElementById("teacherAudio");
+  const samePart = audioPartLoaded === part.id;
+  const isPlaying = samePart && ((el && !el.paused && !audioUsingFallback) || audioFallbackSpeaking);
+  const speed = getAudioSpeed();
+  const cur = (samePart && el && isFinite(el.currentTime)) ? el.currentTime : 0;
+  const dur = (samePart && el && isFinite(el.duration) && el.duration > 0) ? el.duration : 0;
+  const pct = dur > 0 ? Math.round((cur / dur) * 100) : 0;
+  const script = TEACHER_SCRIPTS[part.id] || "";
+
+  return `
+    <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="audioPlayBtn" onclick="toggleTeacherAudio(${part.id})"
+            class="px-3.5 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90 flex items-center gap-1.5">
+            <span>${isPlaying ? "⏸ Pauzeer" : "▶ Luister naar docent"}</span>
+          </button>
+          <div>
+            <div class="text-xs font-bold text-[var(--foreground)]">${TEACHER_VOICE_LABEL}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Hoofdstuk ${part.id} uitgelegd als in de les</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button onclick="skipTeacherAudio(-15)" title="15 seconden terug" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">-15s</button>
+          <button onclick="skipTeacherAudio(15)" title="15 seconden vooruit" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">+15s</button>
+          <button id="audioSpeedBtn" onclick="cycleAudioSpeed()" title="Afspeelsnelheid" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold tabular-nums">${speed}×</button>
+          <button onclick="toggleTeacherTranscript()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${audioShowTranscript ? "Verberg tekst" : "Tekst"}</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <input id="audioSeekBar" type="range" min="0" max="100" value="${pct}" oninput="seekTeacherAudio(this.value)"
+          class="flex-1 accent-[var(--primary)] cursor-pointer" aria-label="Voortgang audio" />
+        <span id="audioTimeText" class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}</span>
+      </div>
+
+      <div id="audioStatusNote" class="${audioUsingFallback ? "" : "hidden"} text-xs text-[var(--muted-foreground)]">
+        Lokale preview gebruikt je browser-stem. Open je iPad-link voor de natuurlijke Vlaamse docentstem (MP3).
+      </div>
+
+      ${audioShowTranscript && script ? `
+        <div class="text-xs sm:text-sm text-[var(--foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-3 leading-relaxed">
+          ${escapeHtml(script)}
+        </div>` : ""}
+    </section>`;
+}
+
+function updateTeacherAudioUI() {
+  const el = document.getElementById("teacherAudio");
+  const playBtn = document.getElementById("audioPlayBtn");
+  const seek = document.getElementById("audioSeekBar");
+  const timeEl = document.getElementById("audioTimeText");
+  const speedBtn = document.getElementById("audioSpeedBtn");
+  const note = document.getElementById("audioStatusNote");
+  const samePart = state.view === "part" && audioPartLoaded === state.activePartId;
+  const isPlaying = samePart && ((el && !el.paused && !audioUsingFallback) || audioFallbackSpeaking);
+
+  if (playBtn) playBtn.innerHTML = `<span>${isPlaying ? "⏸ Pauzeer" : "▶ Luister naar docent"}</span>`;
+  if (speedBtn) speedBtn.textContent = getAudioSpeed() + "×";
+  if (note) note.classList.toggle("hidden", !audioUsingFallback);
+  if (el && samePart && !audioUsingFallback) {
+    const cur = isFinite(el.currentTime) ? el.currentTime : 0;
+    const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 100));
+    if (timeEl) timeEl.textContent = `${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}`;
+  }
+}
+
+function stopFallbackSpeech() {
+  if (typeof window !== "undefined" && window.speechSynthesis) {
+    try { window.speechSynthesis.cancel(); } catch {}
+  }
+  audioFallbackSpeaking = false;
+}
+
+function playFallbackSpeech(partId) {
+  if (!window.speechSynthesis) return;
+  stopFallbackSpeech();
+  const text = TEACHER_SCRIPTS[partId] || "";
+  if (!text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "nl-BE";
+  u.rate = getAudioSpeed();
+  const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+  const preferred = voices.find(v => /nl-BE/i.test(v.lang)) || voices.find(v => /nl/i.test(v.lang));
+  if (preferred) u.voice = preferred;
+  u.onend = () => { audioFallbackSpeaking = false; updateTeacherAudioUI(); };
+  u.onerror = () => { audioFallbackSpeaking = false; updateTeacherAudioUI(); };
+  audioFallbackSpeaking = true;
+  window.speechSynthesis.speak(u);
+  updateTeacherAudioUI();
+}
+
+function toggleTeacherAudio(partId) {
+  const el = getTeacherAudioEl();
+  const targetSrc = `audio/${NOTES_SUBJECT}/deel${partId}.mp3`;
+
+  if (audioUsingFallback) {
+    if (audioFallbackSpeaking && audioPartLoaded === partId) {
+      stopFallbackSpeech();
+      updateTeacherAudioUI();
+    } else {
+      audioPartLoaded = partId;
+      playFallbackSpeech(partId);
+    }
+    return;
+  }
+
+  if (audioPartLoaded !== partId) {
+    stopFallbackSpeech();
+    audioPartLoaded = partId;
+    el.src = targetSrc;
+    el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        audioUsingFallback = true;
+        playFallbackSpeech(partId);
+      });
+    }
+    updateTeacherAudioUI();
+    return;
+  }
+
+  if (el.paused) {
+    el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        audioUsingFallback = true;
+        playFallbackSpeech(partId);
+      });
+    }
+  } else {
+    el.pause();
+  }
+  updateTeacherAudioUI();
+}
+
+function skipTeacherAudio(deltaSec) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || audioUsingFallback || !isFinite(el.duration)) return;
+  el.currentTime = Math.max(0, Math.min(el.duration, el.currentTime + deltaSec));
+  updateTeacherAudioUI();
+}
+
+function seekTeacherAudio(pct) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || audioUsingFallback || !isFinite(el.duration) || el.duration <= 0) return;
+  el.currentTime = (Number(pct) / 100) * el.duration;
+  updateTeacherAudioUI();
+}
+
+function cycleAudioSpeed() {
+  const cur = getAudioSpeed();
+  const next = AUDIO_SPEEDS[(AUDIO_SPEEDS.indexOf(cur) + 1) % AUDIO_SPEEDS.length];
+  try { localStorage.setItem(AUDIO_SPEED_KEY, String(next)); } catch {}
+  const el = document.getElementById("teacherAudio");
+  if (el) el.playbackRate = next;
+  updateTeacherAudioUI();
+}
+
+function toggleTeacherTranscript() {
+  audioShowTranscript = !audioShowTranscript;
+  renderAll();
+}
+
+const _origOpenPartAudio = openPart;
+openPart = function(partId, tab) {
+  if (audioPartLoaded !== null && audioPartLoaded !== partId) {
+    const el = document.getElementById("teacherAudio");
+    if (el && !el.paused) el.pause();
+    stopFallbackSpeech();
+  }
+  _origOpenPartAudio(partId, tab);
 };
 
 

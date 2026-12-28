@@ -2761,6 +2761,7 @@ function renderLearnView(part) {
 
   return `
     <div class="space-y-5">
+      ${renderTeacherAudioCard(part)}
       <!-- In 30 seconden -->
       <section class="callout-tip rounded-lg p-4">
         <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)] mb-1">In 30 seconden</div>
@@ -3734,6 +3735,244 @@ toggleSidebar = function(open) {
   if (sb && open) sb.style.display = "";
   _origToggleSidebar(open);
   if (!open) updateNotesLayout();
+};
+
+/* ============================================================================
+   DOCENT-AUDIO SPELER (Vlaamse neurale stem: nl-BE-ArnaudNeural MP3 + fallback)
+   ============================================================================ */
+const TEACHER_VOICE_LABEL = "Docent Arnaud · Vlaams";
+const AUDIO_SPEED_KEY = "hogent_audio_speed_v1";
+const AUDIO_SPEEDS = [0.85, 1, 1.15, 1.25, 1.5];
+
+const TEACHER_SCRIPTS = {
+  1: "Welkom bij deel één van Object-oriented Software Development één. Laten we helemaal vanaf nul beginnen, rustig en stap voor stap. In Java heeft elke variabele een vast datatype. Voor gehele getallen gebruik je int, voor kommagetallen double (altijd met een punt!), voor waar of niet waar boolean, voor één teken char tussen enkele aanhalingstekens en voor tekst String tussen dubbele aanhalingstekens. Let op twee grote valkuilen: (1) gehele deling: 7/2 is 3 en 21/100 is 0 — maak dus minstens één getal een double zoals 100.0; (2) Strings zijn immutable en vergelijk je altijd met .equals(), nooit met ==. Bij System.out.printf gebruik je %s (tekst), %d (geheel getal), %.2f (kommagetal op 2 decimalen), %c (char), %20s / %-20s (kolombreedte rechts/links) en %n voor een nieuwe regel. En zet na Scanner nextInt()/nextDouble() altijd een extra input.nextLine() om de achtergebleven Enter op te ruimen!",
+  2: "Welkom bij deel twee: controlestructuren. Combineer voorwaarden met && (EN), || (OF) en ! (NIET). Door short-circuit evaluatie leest Java van links naar rechts en stopt zodra het resultaat vaststaat: zet naam == null daarom altijd LINKS van naam.isBlank(), anders krijg je een NullPointerException. Gebruik de moderne switch met pijltjes (->) voor vaste keuzes, for als je het aantal herhalingen kent, while als het 0 keer mag gebeuren, en do-while voor validatielussen zoals maakMenuKeuze() met || (keuze < 1 || keuze > 6). Schrijf bij een geneste for-lus per stap van i de waarden van j uit op papier!",
+  3: "Welkom bij deel drie: klassen, objecten, inkapseling en static. Een klasse is een bouwplan; met new maak je objecten. Alle attributen zijn private (inkapseling) en ongeldige waarden werpen een IllegalArgumentException. Mag een attribuut na creatie niet meer wijzigen (zoals naam bij Plant)? Maak het private final zonder setter en valideer in private void controleerNaam(). Vaste grenzen zijn private static final in HOOFDLETTERS. Laat een korte constructor de lange aanroepen met this(...) op de allereerste regel. Een static attribuut (zoals aantalDrankenGemaakt) wordt gedeeld door alle objecten: verhoog het pas ná de validaties, en onthoud dat een static methode geen this heeft.",
+  4: "Welkom bij deel vier: arrays, ArrayList, enhanced for en objectreferenties. Een array heeft een vaste lengte (.length zonder haakjes, indexen 0 t.e.m. length - 1). Een List/ArrayList groeit dynamisch (.size() mét haakjes, .add(), .get()) en aanvaardt enkel objecttypes — gebruik dus wrapper classes zoals List<Integer>. Met een enhanced for-lus loop je vlot over elk element. Let scherp op objectreferenties: bij het bijwerken van een bestaande plant in een lijst moet je p (het object IN de lijst) wijzigen en niet de tijdelijke parameter plant!",
+  5: "Welkom bij deel vijf: overerving, abstracte klassen en polymorfisme (Examen Deel 2 Vraag 1). Met extends erft een subklasse van één superklasse. Heeft de superklasse enkel een constructor mét parameters, dan moet de subklasse op regel 1 expliciet super(...) aanroepen. Zet @Override boven herdefinieerde methodes en hergebruik code via super.methode(). Een abstract class kan niet rechtstreeks met new aangemaakt worden maar mag wél een constructor en concrete methodes bevatten. Dankzij polymorfisme (dynamische binding) kiest Java tijdens uitvoering automatisch de juiste versie van een methode in een List<Fiets>, en met instanceof check je het werkelijke subklassetype.",
+  6: "Welkom bij deel zes: de drielagenarchitectuur, DTO records en de console-interface (Examen Deel 1). De cui (presentatie) doet enkel menu, Scanner, printf en try-catch, en mag NOOIT domeinklassen zoals Plant of een Mapper importeren — alles loopt via DomeinController. Domeinobjecten verlaten het domein niet: DomeinController zet ze om naar onveranderlijke Java records in package dto (bv. public record PlantDTO(...)). Let op: een record leest velden uit met dto.naam(), nooit getNaam()!",
+  7: "Welkom bij deel zeven: UML DCD en GRASP (Examen Deel 2 Vraag 2). In UML betekent - private, + public, # protected, onderstreept static, {readOnly} final en cursief abstract. Een open driehoek is extends; een gewone pijl met rolnaam en multipliciteit 1 of 0..* wordt een attribuut of List. Gebruik de 5 GRASP-regels als beslisboom: Controller (alle SSD-operaties op DomeinController), Creator (wie bevat B maakt new B() aan), Information Expert (leg berekeningen bij de klasse met de data), Low Coupling en High Cohesion.",
+  8: "Welkom bij deel acht: EP, BVA en JUnit 5 (Examen Deel 2 Vraag 3). Met EP kies je 1 waarde per geldige/ongeldige groep; met BVA test je exact op elke grens en 1 stap erbuiten (bv. laagsteVerdieping < 0 -> -1 geldig, 0 ongeldig) — en maak altijd maar 1 parameter tegelijk ongeldig! Gebruik in JUnit 5 de naamconventie methode_situatie_verwachtResultaat, @BeforeEach voor een verse instantie, @ParameterizedTest met @ValueSource / @CsvSource / @NullAndEmptySource, een delta (0.0001) bij double-vergelijkingen, en een lambda () -> in assertThrows."
+};
+
+let audioPartLoaded = null;
+let audioShowTranscript = false;
+let audioUsingFallback = false;
+let audioFallbackSpeaking = false;
+
+function getAudioSpeed() {
+  try {
+    const v = parseFloat(localStorage.getItem(AUDIO_SPEED_KEY));
+    return AUDIO_SPEEDS.includes(v) ? v : 1;
+  } catch { return 1; }
+}
+
+function getTeacherAudioEl() {
+  let el = document.getElementById("teacherAudio");
+  if (!el) {
+    el = document.createElement("audio");
+    el.id = "teacherAudio";
+    el.preload = "metadata";
+    document.body.appendChild(el);
+    el.addEventListener("timeupdate", updateTeacherAudioUI);
+    el.addEventListener("loadedmetadata", updateTeacherAudioUI);
+    el.addEventListener("play", updateTeacherAudioUI);
+    el.addEventListener("pause", updateTeacherAudioUI);
+    el.addEventListener("ended", updateTeacherAudioUI);
+    el.addEventListener("error", () => {
+      if (audioPartLoaded !== null && !audioUsingFallback) {
+        audioUsingFallback = true;
+        updateTeacherAudioUI();
+      }
+    });
+  }
+  return el;
+}
+
+function fmtAudioTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function renderTeacherAudioCard(part) {
+  const el = document.getElementById("teacherAudio");
+  const samePart = audioPartLoaded === part.id;
+  const isPlaying = samePart && ((el && !el.paused && !audioUsingFallback) || audioFallbackSpeaking);
+  const speed = getAudioSpeed();
+  const cur = (samePart && el && isFinite(el.currentTime)) ? el.currentTime : 0;
+  const dur = (samePart && el && isFinite(el.duration) && el.duration > 0) ? el.duration : 0;
+  const pct = dur > 0 ? Math.round((cur / dur) * 100) : 0;
+  const script = TEACHER_SCRIPTS[part.id] || "";
+
+  return `
+    <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="audioPlayBtn" onclick="toggleTeacherAudio(${part.id})"
+            class="px-3.5 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90 flex items-center gap-1.5">
+            <span>${isPlaying ? "⏸ Pauzeer" : "▶ Luister naar docent"}</span>
+          </button>
+          <div>
+            <div class="text-xs font-bold text-[var(--foreground)]">${TEACHER_VOICE_LABEL}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Hoofdstuk ${part.id} uitgelegd als in de les</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button onclick="skipTeacherAudio(-15)" title="15 seconden terug" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">-15s</button>
+          <button onclick="skipTeacherAudio(15)" title="15 seconden vooruit" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">+15s</button>
+          <button id="audioSpeedBtn" onclick="cycleAudioSpeed()" title="Afspeelsnelheid" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold tabular-nums">${speed}×</button>
+          <button onclick="toggleTeacherTranscript()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${audioShowTranscript ? "Verberg tekst" : "Tekst"}</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <input id="audioSeekBar" type="range" min="0" max="100" value="${pct}" oninput="seekTeacherAudio(this.value)"
+          class="flex-1 accent-[var(--primary)] cursor-pointer" aria-label="Voortgang audio" />
+        <span id="audioTimeText" class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}</span>
+      </div>
+
+      <div id="audioStatusNote" class="${audioUsingFallback ? "" : "hidden"} text-xs text-[var(--muted-foreground)]">
+        Lokale preview gebruikt je browser-stem. Open je iPad-link voor de natuurlijke Vlaamse docentstem (MP3).
+      </div>
+
+      ${audioShowTranscript && script ? `
+        <div class="text-xs sm:text-sm text-[var(--foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-3 leading-relaxed">
+          ${escapeHtml(script)}
+        </div>` : ""}
+    </section>`;
+}
+
+function updateTeacherAudioUI() {
+  const el = document.getElementById("teacherAudio");
+  const playBtn = document.getElementById("audioPlayBtn");
+  const seek = document.getElementById("audioSeekBar");
+  const timeEl = document.getElementById("audioTimeText");
+  const speedBtn = document.getElementById("audioSpeedBtn");
+  const note = document.getElementById("audioStatusNote");
+  const samePart = state.view === "part" && audioPartLoaded === state.activePartId;
+  const isPlaying = samePart && ((el && !el.paused && !audioUsingFallback) || audioFallbackSpeaking);
+
+  if (playBtn) playBtn.innerHTML = `<span>${isPlaying ? "⏸ Pauzeer" : "▶ Luister naar docent"}</span>`;
+  if (speedBtn) speedBtn.textContent = getAudioSpeed() + "×";
+  if (note) note.classList.toggle("hidden", !audioUsingFallback);
+  if (el && samePart && !audioUsingFallback) {
+    const cur = isFinite(el.currentTime) ? el.currentTime : 0;
+    const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 100));
+    if (timeEl) timeEl.textContent = `${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}`;
+  }
+}
+
+function stopFallbackSpeech() {
+  if (typeof window !== "undefined" && window.speechSynthesis) {
+    try { window.speechSynthesis.cancel(); } catch {}
+  }
+  audioFallbackSpeaking = false;
+}
+
+function playFallbackSpeech(partId) {
+  if (!window.speechSynthesis) return;
+  stopFallbackSpeech();
+  const text = TEACHER_SCRIPTS[partId] || "";
+  if (!text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "nl-BE";
+  u.rate = getAudioSpeed();
+  const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+  const preferred = voices.find(v => /nl-BE/i.test(v.lang)) || voices.find(v => /nl/i.test(v.lang));
+  if (preferred) u.voice = preferred;
+  u.onend = () => { audioFallbackSpeaking = false; updateTeacherAudioUI(); };
+  u.onerror = () => { audioFallbackSpeaking = false; updateTeacherAudioUI(); };
+  audioFallbackSpeaking = true;
+  window.speechSynthesis.speak(u);
+  updateTeacherAudioUI();
+}
+
+function toggleTeacherAudio(partId) {
+  const el = getTeacherAudioEl();
+  const targetSrc = `audio/${NOTES_SUBJECT}/deel${partId}.mp3`;
+
+  if (audioUsingFallback) {
+    if (audioFallbackSpeaking && audioPartLoaded === partId) {
+      stopFallbackSpeech();
+      updateTeacherAudioUI();
+    } else {
+      audioPartLoaded = partId;
+      playFallbackSpeech(partId);
+    }
+    return;
+  }
+
+  if (audioPartLoaded !== partId) {
+    stopFallbackSpeech();
+    audioPartLoaded = partId;
+    el.src = targetSrc;
+    el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        audioUsingFallback = true;
+        playFallbackSpeech(partId);
+      });
+    }
+    updateTeacherAudioUI();
+    return;
+  }
+
+  if (el.paused) {
+    el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        audioUsingFallback = true;
+        playFallbackSpeech(partId);
+      });
+    }
+  } else {
+    el.pause();
+  }
+  updateTeacherAudioUI();
+}
+
+function skipTeacherAudio(deltaSec) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || audioUsingFallback || !isFinite(el.duration)) return;
+  el.currentTime = Math.max(0, Math.min(el.duration, el.currentTime + deltaSec));
+  updateTeacherAudioUI();
+}
+
+function seekTeacherAudio(pct) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || audioUsingFallback || !isFinite(el.duration) || el.duration <= 0) return;
+  el.currentTime = (Number(pct) / 100) * el.duration;
+  updateTeacherAudioUI();
+}
+
+function cycleAudioSpeed() {
+  const cur = getAudioSpeed();
+  const next = AUDIO_SPEEDS[(AUDIO_SPEEDS.indexOf(cur) + 1) % AUDIO_SPEEDS.length];
+  try { localStorage.setItem(AUDIO_SPEED_KEY, String(next)); } catch {}
+  const el = document.getElementById("teacherAudio");
+  if (el) el.playbackRate = next;
+  updateTeacherAudioUI();
+}
+
+function toggleTeacherTranscript() {
+  audioShowTranscript = !audioShowTranscript;
+  renderAll();
+}
+
+// Stop audio netjes wanneer je van hoofdstuk wisselt (blijft wél spelen als je in hetzelfde deel blijft!)
+const _origOpenPartAudio = openPart;
+openPart = function(partId, tab) {
+  if (audioPartLoaded !== null && audioPartLoaded !== partId) {
+    const el = document.getElementById("teacherAudio");
+    if (el && !el.paused) el.pause();
+    stopFallbackSpeech();
+  }
+  _origOpenPartAudio(partId, tab);
 };
 
 
