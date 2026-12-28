@@ -2764,14 +2764,17 @@ function renderLearnView(part) {
       ${renderTeacherAudioCard(part)}
       <!-- In 30 seconden -->
       <section class="callout-tip rounded-lg p-4">
-        <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)] mb-1">In 30 seconden</div>
+        <div class="flex items-center justify-between gap-2 mb-1"><div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">In 30 seconden</div><button onclick="playTeacherSection(${part.id}, 'intro')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">Lees voor</button></div>
         <p class="text-sm text-[var(--foreground)] m-0">${part.summary30s}</p>
       </section>
 
       <!-- Duidelijke, volledige uitlegblokken -->
-      ${part.sections.map(sec => `
+      ${part.sections.map((sec, sIdx) => `
         <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
-          <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
+            <button onclick="playTeacherSection(${part.id}, 'sec_${sIdx}')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees dit stuk voor</button>
+          </div>
           <div class="text-sm text-[var(--foreground)] space-y-2 leading-relaxed">${sec.body}</div>
           ${sec.table ? `
             <div class="overflow-x-auto rounded-md border border-[var(--border)]">
@@ -2796,7 +2799,7 @@ function renderLearnView(part) {
 
       <!-- Examen-valkuilen -->
       <section class="callout-trap rounded-lg p-4 space-y-2">
-        <div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Examen-valkuilen (hier verlies je punten op HOGENT)</div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Examen-valkuilen (hier verlies je punten op HOGENT)</div><button onclick="playTeacherSection(${part.id}, 'traps')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees valkuilen voor</button></div>
         <ul class="space-y-1.5 text-sm text-[var(--foreground)] list-disc list-inside m-0">
           ${part.traps.map(t => `<li>${t}</li>`).join("")}
         </ul>
@@ -3738,33 +3741,68 @@ toggleSidebar = function(open) {
 };
 
 /* ============================================================================
-   DOCENT-AUDIO SPELER (Vlaamse neurale stem: nl-BE-ArnaudNeural MP3 + fallback)
+   DOCENT-AUDIO SPELER (4 natuurlijke stemmen + volledige tekst & tabellen)
    ============================================================================ */
-const TEACHER_VOICE_LABEL = "Docent Arnaud · Vlaams";
+const AUDIO_VOICES = [
+  { id: "fenna", label: "Fenna · Nederlands (natuurlijk)" },
+  { id: "emma",  label: "Emma · Warm & zacht" },
+  { id: "brian", label: "Brian · Rustige mannenstem" },
+  { id: "dena",  label: "Dena · Vlaams (HOGENT)" }
+];
+const AUDIO_VOICE_KEY = "hogent_audio_voice_v2";
 const AUDIO_SPEED_KEY = "hogent_audio_speed_v1";
 const AUDIO_SPEEDS = [0.85, 1, 1.15, 1.25, 1.5];
+const AUDIO_REMOTE_BASE = "https://seppex05-afk.github.io/hogent-studieomgeving/audio";
+const AUDIO_CACHE_V = "v2";
 
-const TEACHER_SCRIPTS = {
-  1: "Welkom bij deel één van Object-oriented Software Development één. Laten we helemaal vanaf nul beginnen, rustig en stap voor stap. In Java heeft elke variabele een vast datatype. Voor gehele getallen gebruik je int, voor kommagetallen double (altijd met een punt!), voor waar of niet waar boolean, voor één teken char tussen enkele aanhalingstekens en voor tekst String tussen dubbele aanhalingstekens. Let op twee grote valkuilen: (1) gehele deling: 7/2 is 3 en 21/100 is 0 — maak dus minstens één getal een double zoals 100.0; (2) Strings zijn immutable en vergelijk je altijd met .equals(), nooit met ==. Bij System.out.printf gebruik je %s (tekst), %d (geheel getal), %.2f (kommagetal op 2 decimalen), %c (char), %20s / %-20s (kolombreedte rechts/links) en %n voor een nieuwe regel. En zet na Scanner nextInt()/nextDouble() altijd een extra input.nextLine() om de achtergebleven Enter op te ruimen!",
-  2: "Welkom bij deel twee: controlestructuren. Combineer voorwaarden met && (EN), || (OF) en ! (NIET). Door short-circuit evaluatie leest Java van links naar rechts en stopt zodra het resultaat vaststaat: zet naam == null daarom altijd LINKS van naam.isBlank(), anders krijg je een NullPointerException. Gebruik de moderne switch met pijltjes (->) voor vaste keuzes, for als je het aantal herhalingen kent, while als het 0 keer mag gebeuren, en do-while voor validatielussen zoals maakMenuKeuze() met || (keuze < 1 || keuze > 6). Schrijf bij een geneste for-lus per stap van i de waarden van j uit op papier!",
-  3: "Welkom bij deel drie: klassen, objecten, inkapseling en static. Een klasse is een bouwplan; met new maak je objecten. Alle attributen zijn private (inkapseling) en ongeldige waarden werpen een IllegalArgumentException. Mag een attribuut na creatie niet meer wijzigen (zoals naam bij Plant)? Maak het private final zonder setter en valideer in private void controleerNaam(). Vaste grenzen zijn private static final in HOOFDLETTERS. Laat een korte constructor de lange aanroepen met this(...) op de allereerste regel. Een static attribuut (zoals aantalDrankenGemaakt) wordt gedeeld door alle objecten: verhoog het pas ná de validaties, en onthoud dat een static methode geen this heeft.",
-  4: "Welkom bij deel vier: arrays, ArrayList, enhanced for en objectreferenties. Een array heeft een vaste lengte (.length zonder haakjes, indexen 0 t.e.m. length - 1). Een List/ArrayList groeit dynamisch (.size() mét haakjes, .add(), .get()) en aanvaardt enkel objecttypes — gebruik dus wrapper classes zoals List<Integer>. Met een enhanced for-lus loop je vlot over elk element. Let scherp op objectreferenties: bij het bijwerken van een bestaande plant in een lijst moet je p (het object IN de lijst) wijzigen en niet de tijdelijke parameter plant!",
-  5: "Welkom bij deel vijf: overerving, abstracte klassen en polymorfisme (Examen Deel 2 Vraag 1). Met extends erft een subklasse van één superklasse. Heeft de superklasse enkel een constructor mét parameters, dan moet de subklasse op regel 1 expliciet super(...) aanroepen. Zet @Override boven herdefinieerde methodes en hergebruik code via super.methode(). Een abstract class kan niet rechtstreeks met new aangemaakt worden maar mag wél een constructor en concrete methodes bevatten. Dankzij polymorfisme (dynamische binding) kiest Java tijdens uitvoering automatisch de juiste versie van een methode in een List<Fiets>, en met instanceof check je het werkelijke subklassetype.",
-  6: "Welkom bij deel zes: de drielagenarchitectuur, DTO records en de console-interface (Examen Deel 1). De cui (presentatie) doet enkel menu, Scanner, printf en try-catch, en mag NOOIT domeinklassen zoals Plant of een Mapper importeren — alles loopt via DomeinController. Domeinobjecten verlaten het domein niet: DomeinController zet ze om naar onveranderlijke Java records in package dto (bv. public record PlantDTO(...)). Let op: een record leest velden uit met dto.naam(), nooit getNaam()!",
-  7: "Welkom bij deel zeven: UML DCD en GRASP (Examen Deel 2 Vraag 2). In UML betekent - private, + public, # protected, onderstreept static, {readOnly} final en cursief abstract. Een open driehoek is extends; een gewone pijl met rolnaam en multipliciteit 1 of 0..* wordt een attribuut of List. Gebruik de 5 GRASP-regels als beslisboom: Controller (alle SSD-operaties op DomeinController), Creator (wie bevat B maakt new B() aan), Information Expert (leg berekeningen bij de klasse met de data), Low Coupling en High Cohesion.",
-  8: "Welkom bij deel acht: EP, BVA en JUnit 5 (Examen Deel 2 Vraag 3). Met EP kies je 1 waarde per geldige/ongeldige groep; met BVA test je exact op elke grens en 1 stap erbuiten (bv. laagsteVerdieping < 0 -> -1 geldig, 0 ongeldig) — en maak altijd maar 1 parameter tegelijk ongeldig! Gebruik in JUnit 5 de naamconventie methode_situatie_verwachtResultaat, @BeforeEach voor een verse instantie, @ParameterizedTest met @ValueSource / @CsvSource / @NullAndEmptySource, een delta (0.0001) bij double-vergelijkingen, en een lambda () -> in assertThrows."
-};
+const AUDIO_TIMESTAMPS = {"fenna":{"1":{"intro":0.0,"sec_0":41.7,"sec_1":165.6,"sec_2":280.5,"sec_3":547.2,"traps":665.7},"2":{"intro":0.0,"sec_0":38.4,"sec_1":156.9,"sec_2":183.5,"traps":322.3},"3":{"intro":0.0,"sec_0":33.9,"sec_1":173.4,"sec_2":235.7,"traps":304.2},"4":{"intro":0.0,"sec_0":32.6,"sec_1":175.7,"traps":258.0},"5":{"intro":0.0,"sec_0":34.6,"sec_1":141.8,"traps":224.4},"6":{"intro":0.0,"sec_0":35.8,"sec_1":146.4,"traps":231.8},"7":{"intro":0.0,"sec_0":31.4,"sec_1":220.1,"traps":387.2},"8":{"intro":0.0,"sec_0":33.9,"sec_1":210.1,"sec_2":363.4,"traps":433.7}},"emma":{"1":{"intro":0.0,"sec_0":38.3,"sec_1":155.1,"sec_2":262.7,"sec_3":511.4,"traps":621.5},"2":{"intro":0.0,"sec_0":35.7,"sec_1":146.3,"sec_2":170.6,"traps":296.6},"3":{"intro":0.0,"sec_0":31.0,"sec_1":164.9,"sec_2":223.0,"traps":288.4},"4":{"intro":0.0,"sec_0":31.2,"sec_1":168.8,"traps":244.7},"5":{"intro":0.0,"sec_0":32.5,"sec_1":134.9,"traps":213.4},"6":{"intro":0.0,"sec_0":33.9,"sec_1":137.7,"traps":221.7},"7":{"intro":0.0,"sec_0":28.5,"sec_1":204.1,"traps":354.5},"8":{"intro":0.0,"sec_0":30.1,"sec_1":192.7,"sec_2":339.4,"traps":406.7}},"brian":{"1":{"intro":0.0,"sec_0":38.9,"sec_1":161.8,"sec_2":267.5,"sec_3":524.0,"traps":637.9},"2":{"intro":0.0,"sec_0":36.5,"sec_1":148.8,"sec_2":173.8,"traps":307.1},"3":{"intro":0.0,"sec_0":31.8,"sec_1":167.4,"sec_2":226.9,"traps":293.0},"4":{"intro":0.0,"sec_0":31.4,"sec_1":173.1,"traps":250.9},"5":{"intro":0.0,"sec_0":33.0,"sec_1":136.1,"traps":214.4},"6":{"intro":0.0,"sec_0":34.3,"sec_1":142.7,"traps":226.7},"7":{"intro":0.0,"sec_0":30.1,"sec_1":212.4,"traps":367.6},"8":{"intro":0.0,"sec_0":31.8,"sec_1":198.1,"sec_2":347.3,"traps":414.1}},"dena":{"1":{"intro":0.0,"sec_0":37.5,"sec_1":153.9,"sec_2":258.6,"sec_3":501.4,"traps":611.5},"2":{"intro":0.0,"sec_0":34.8,"sec_1":145.2,"sec_2":169.6,"traps":299.7},"3":{"intro":0.0,"sec_0":30.0,"sec_1":160.0,"sec_2":218.1,"traps":280.8},"4":{"intro":0.0,"sec_0":29.4,"sec_1":162.8,"traps":239.1},"5":{"intro":0.0,"sec_0":30.7,"sec_1":128.1,"traps":203.0},"6":{"intro":0.0,"sec_0":31.1,"sec_1":131.6,"traps":209.0},"7":{"intro":0.0,"sec_0":27.9,"sec_1":203.6,"traps":353.8},"8":{"intro":0.0,"sec_0":30.0,"sec_1":191.2,"sec_2":330.0,"traps":393.4}}};
+const TEACHER_SCRIPTS = {"1": "Welkom bij Deel 1: Java-basis, Datatypes, Operatoren en Scanner.\n\nEerst even het grote plaatje. In Java heeft elke variabele een vast type (geheel getal, kommagetal, tekst, ja/nee). Leer deze 4 bouwstenen rustig vanaf nul: (1) variabelen en rekenen (pas op voor gehele deling!), (2) hoe String echt werkt, (3) netjes afdrukken met printf (procent es, procent dee, procent punt 2 ef, procent en), en (4) gebruikersinvoer lezen met Scanner.\n\n1. Variabelen en de 5 belangrijkste datatypes.\n\nEen variabele is een doosje in het geheugen met een naam en een vast datatype. Je maakt een variabele altijd volgens het patroon: type naam is gelijk aan waarde. (elke Java-opdracht eindigt op een puntkomma.).\n\nDe eerste 4 types zijn primitieve types (kleine letters — ze bewaren rechtstreeks hun waarde). String begint met een hoofdletter omdat tekst in Java een object (referentietype) is.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nHet datatype int, daarmee bewaar je: Geheel getal (geen komma). Een voorbeeld hiervan is: int aantal is gelijk aan 5. Let hierbij goed op: Geen decimalen. 7 gedeeld door 2 wordt afgekapt naar 3!\n\nHet datatype double, daarmee bewaar je: Kommagetal (reëel getal). Een voorbeeld hiervan is: double prijs is gelijk aan 18 punt 99. Let hierbij goed op: Gebruik altijd een punt, nooit een komma!\n\nHet datatype boolean, daarmee bewaar je: Waar of niet waar. Een voorbeeld hiervan is: boolean lid is gelijk aan true. Let hierbij goed op: Hier mag je enkel de waarde true of false invullen, altijd zonder aanhalingstekens.\n\nHet datatype char, daarmee bewaar je: Exact één enkel teken. Een voorbeeld hiervan is: char code is gelijk aan 'A'. Let hierbij goed op: Altijd tussen enkele aanhalingstekens '.'.\n\nHet datatype String, daarmee bewaar je: Tekst (0, 1 of meer tekens). Een voorbeeld hiervan is: String naam is gelijk aan \"Rufa\". Let hierbij goed op: Altijd tussen dubbele aanhalingstekens \".\".\n\n2. Rekenen, Gehele Deling, Modulo en Strings.\n\nRekenen in Java lijkt op gewone wiskunde (+, -, *, /), maar er zitten twee enorme valkuilen in waar beginners en examenstudenten punten op verliezen:.\n\nValkuil A — Gehele deling: als je twee int-getallen door elkaar deelt (bijvoorbeeld 7 gedeeld door 2 of 21 gedeeld door 100), gooit Java alles achter de komma weg! Zo is 7 gedeeld door 2 = 3 en 21 gedeeld door 100 = 0! Zelfs als je het daarna in een double stopt, is het al te laat (double x is gelijk aan 7 gedeeld door 2. wordt 3 punt 0). De oplossing: maak minstens één getal een double met een punt (100 punt 0) of een cast (double) a / b.\n\nValkuil B — Strings zijn immutable (onveranderlijk) en vergelijken met punt equals: een methode zoals s1 punt toUpperCase past s1 zelf niet aan — ze geeft een nieuwe tekst terug (die je alleen houdt als je s1 is gelijk aan s1 punt toUpperCase. schrijft). En om te testen of twee Strings dezelfde tekst bevatten, gebruik je altijd s1 punt equals en nooit dubbel gelijkheidsteken (want dubbel gelijkheidsteken kijkt of ze op exact dezelfde geheugenplek staan, niet of de letters gelijk zijn!).\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nBTW-berekening zonder gehele deling: als btwPercentage een int is (bijvoorbeeld 21), schrijf dan prijs * (btwPercentage / 100 punt 0) of prijs / 100 * btwPercentage (want prijs is al een double!).\n\n3. Tekst afdrukken: print, println, printf en escape-tekens (backslash en, backslash tee).\n\nJava heeft 3 manieren om tekst op het scherm te tonen:\n \n \nSystem dot out dot print van \"Hallo\"., wat geeft: drukt tekst af en blijft op dezelfde regel staan.\n\nSystem dot out dot println van \"Hallo\"., wat geeft: drukt tekst af en springt daarna naar een nieuwe regel (l-n staat voor line).\n\nSystem dot out dot printf van \".\", waarde1, waarde2., wat geeft: formatted print! Je schrijft eerst een sjabloon met placeholders (die beginnen met %), en achter de komma geef je de waarden mee die Java in exact die volgorde invult.\n\nWat zijn backslash en en backslash tee? Een backslash in een String vormt een escape-teken: backslash en betekent \"spring naar een nieuwe regel\" (newline) en backslash tee betekent \"voeg een tab-sprong in\". In printf raadt HOGENT echter altijd procent en aan in plaats van backslash en, omdat procent en automatisch het juiste regeleinde kiest op zowel Windows als Mac of Linux!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nDe code procent es, dit betekent: string (tekst invullen). Een voorbeeld is: printf van \"Hallo procent es\", \"Jan\"), wat geeft: Hallo Jan.\n\nDe code procent dee, dit betekent: decimal integer (geheel getal, int). Een voorbeeld is: printf van \"Aantal: procent dee\", 12), wat geeft: Aantal: 12.\n\nDe code procent ef, dit betekent: floating-point (kommagetal, double). Een voorbeeld is: printf van \"procent ef\", 2 punt 5), wat geeft: 2 punt 500000 (standaard 6 decimalen).\n\nDe code procent punt 2 ef, dit betekent: Kommagetal afgerond op 2 cijfers na de komma. Een voorbeeld is: printf van \"EUR procent punt 2 ef\", 22 punt 9779), wat geeft: EUR 22 punt 98.\n\nDe code procent cee, dit betekent: character (één enkel teken, char). Een voorbeeld is: printf van \"Code procent cee\", 'A'), wat geeft: Code A.\n\nDe code procent en, dit betekent: Platform-onafhankelijke nieuwe regel (gebruik in printf!). Een voorbeeld is: Springt naar de volgende regel (beter dan backslash en in printf).\n\nDe code procent 20 es, dit betekent: Tekst in een kolom van 20 posities breed, RECHTS uitgelijnd. Een voorbeeld is: printf van \"procent 20 es\", \"Rufa\"), wat geeft: \" Rufa\" (16 spaties + 4 letters).\n\nDe code procent min 20 es, dit betekent: Het min-teken - lijnt de kolom van 20 posities LINKS uit. Een voorbeeld is: printf van \"procent min 20 es\", \"Rufa\"), wat geeft: \"Rufa \".\n\nDe code backslash en / backslash tee, dit betekent: Escape-tekens in gewone Strings: nieuwe regel / tab. Een voorbeeld is: \"Abackslash enB\" zet B op een nieuwe regel. \"backslash tee\" is een tab.\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nStukje per stukje lezen van \"procent 20 esprocent punt 2 efprocent en\": procent 20 es is gelijk aan eerste waarde (een String) rechts uitlijnen op 20 tekens breed. meteen daarnaast procent punt 2 ef is gelijk aan tweede waarde (een double) afronden op 2 decimalen. tot slot procent en = nieuwe regel!\n\nLet op: zet de juiste letter bij het juiste type! Een String met procent dee of een double met procent dee doet je programma crashen.\n\n4. Invoer van de gebruiker lezen met Scanner (en de Enter-valkuil!).\n\nOm gegevens in te lezen die iemand op het toetsenbord typt, maak je één keer een Scanner aan: Scanner input is gelijk aan new Scanner(System dot in). (met import java dot util dot Scanner. bovenaan je bestand).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nDe methode input punt nextInt: Leest één geheel getal (bijvoorbeeld 3). Wat blijft er achter in de buffer? De Enter (backslash en) blijft achter!\n\nDe methode input punt nextDouble: Leest één kommagetal. Wat blijft er achter in de buffer? De Enter (backslash en) blijft achter!\n\nDe methode input punt next: Leest één woord (stopt bij spatie of Enter). Wat blijft er achter in de buffer? De spatie of Enter blijft achter!\n\nDe methode input punt next, punt charAt nul: Leest een woord en pakt enkel de 1e letter (positie 0). Wat blijft er achter in de buffer? Handig voor char soortCode ('A', 'B', 'C')!\n\nDe methode input punt nextLine: Leest de hele regel TOT de eerstvolgende Enter. Wat blijft er achter in de buffer? Ruimt de Enter mee op!\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nWaarom slaat Java anders je naam over? Zonder de extra input punt nextLine. ziet de tweede nextLine meteen de achtergebleven [Enter] van nextInt en denkt hij: \"Aha, de gebruiker drukte al op Enter!\", wat geeft: resultaat: naam wordt gewoon lege tekst (leeg)!\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nGehele deling: 21 gedeeld door 100 is in Java gelijk aan 0! Gebruik 21 gedeeld door 100 punt 0 of (double) btw / 100.\n\nprintf-specifiers: gebruik procent en (niet backslash en) voor een nieuwe regel, procent dee voor int, procent punt 2 ef voor double op 2 decimalen en procent 20 es voor rechts uitlijnen op 20 posities.\n\nScanner Enter-bug: zet altijd een lege input punt nextLine. tussen nextInt/nextDouble en een volgende nextLine.\n\nStrings vergelijken: gebruik ALTIJD s1 punt equals en NOOIT dubbel gelijkheidsteken — en onthoud dat s1 punt toUpperCase de originele String niet aanpast tenzij je het resultaat opslaat.\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "2": "Welkom bij Deel 2: Controlestructuren (Selectie, Iteratie en Validatielussen).\n\nEerst even het grote plaatje. Met selectie (if / switch) laat je je programma beslissingen nemen. met iteratie (for / while / do-while) herhaal je code. Twee dingen zijn super belangrijk op het examen: (1) zet een null-controle altijd LINKS bij dubbele verticale streep of dubbel en-teken (short-circuit), en (2) gebruik do-while met dubbele verticale streep voor menukeuzes.\n\n1. Voorwaarden, Logische Operatoren en Short-Circuit.\n\nElke if of lus draait om een voorwaarde die true (waar) of false (niet waar) oplevert. Je vergelijkt waarden met <, kleiner dan of gelijk aan, >, groter dan of gelijk aan, dubbel gelijkheidsteken (gelijk aan) en niet gelijk aan (niet gelijk aan), en combineert meerdere voorwaarden met:.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nDe operator dubbel en-teken, dat betekent EN (AND). Wanneer is dit waar? Alleen als BEIDE kanten waar zijn. Een voorbeeld is: aantal groter dan of gelijk aan 1 dubbel en-teken aantal kleiner dan of gelijk aan 25 (tussen 1 en 25).\n\nDe operator dubbele verticale streep, dat betekent OF (OR). Wanneer is dit waar? Zodra MINSTENS ÉÉN kant waar is. Een voorbeeld is: keuze < 1 dubbele verticale streep keuze > 6 (buiten 1 tot en met 6).\n\nDe operator !, dat betekent NIET (NOT). Wanneer is dit waar? Keert true om in false (en omgekeerd). Een voorbeeld is: !bestaat (= als het nog niet bestaat).\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nWat doet isBlank? Geeft true als een tekst helemaal leeg is (lege tekst) OF alleen maar spaties/tabs bevat (\" \", \"backslash tee\").\n\nOneven getal checken met %: een getal is even als getal % 2 dubbel gelijkheidsteken 0, en oneven als getal % 2 niet gelijk aan 0 (gebruik liefst niet gelijk aan 0, want dat werkt ook correct voor negatieve getallen!).\n\n2. if, else if, en else en moderne switch.\n\nBij een if, else if, en else-keten controleert Java de voorwaarden van boven naar onder en voert hij hoogstens één tak uit (de eerste die klopt!). Voor een vast lijstje keuzes (zoals een menu 1, 2, 3.) is de moderne switch met pijltjes (, pijl,) nog properder:.\n\n3. De 3 Lussen (for, while, do-while) en Geneste lussen lezen.\n\nKies je lus altijd op basis van hoeveel keer iets moet gebeuren:.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nDe for: wanneer kies je deze? Je weet vooraf hoe vaak (bijvoorbeeld 1 tot en met 5, of door een array). En hoe werkt het? for (int i is gelijk aan 1. i kleiner dan of gelijk aan 5. i plus plus), wat geeft: start op 1, gaat door zolang i kleiner dan of gelijk aan 5, verhoogt elke ronde met i plus plus.\n\nDe while: wanneer kies je deze? Onbekend aantal keer. mag ook 0 keer draaien. En hoe werkt het? Checkt de voorwaarde EERST, voert daarna pas het blok uit.\n\nDe do-while: wanneer kies je deze? Moet MINSTENS 1 keer draaien (bijvoorbeeld een menu tonen en invoer vragen!). En hoe werkt het? Voert het blok EERST uit, en herhaalt zolang de voorwaarde achter while (.) waar is.\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nZo tel je een geneste lus uit zonder gokken: schrijf per i op welke waarden j krijgt! i = 1, wat geeft: j is gelijk aan 1, 2, 3, 4 (4 maal). i = 2, wat geeft: j is gelijk aan 2, 3, 4 (3 maal). i = 3, wat geeft: j is gelijk aan 3, 4 (2 maal). i = 4, wat geeft: j = 4 (1 maal). Totaal: 4 + 3 + 2 + 1 = 10 keer!\n\nWaarom dubbele verticale streep in de do-while? Een getal is ongeldig als het kleiner dan 1 OF groter dan 6 is (keuze < 1 dubbele verticale streep keuze > 6). Schrijf je dubbel en-teken (EN), dan is het nooit waar omdat geen enkel getal tegelijk < 1 én > 6 kan zijn!\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nkeuze < 1 dubbel en-teken keuze > 6 is ALTIJD false — gebruik altijd dubbele verticale streep (OF) om ongeldige grenzen af te keuren!\n\nOff-by-one fout op grenzen: \"tot en met 80\" is kleiner dan of gelijk aan 80, niet < 80.\n\nZet naam dubbel gelijkheidsteken null ALTIJD vóór naam punt isBlank, anders gooit Java een NullPointerException.\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "3": "Welkom bij Deel 3: Klassen, Objecten, Inkapseling, Validatie en Static.\n\nEerst even het grote plaatje. Een klasse (bijvoorbeeld Plant) is een bouwplan. met new Plant(.) maak je daar een echt object van. Dankzij inkapseling (alle attributen private + controle in setters/constructors) kan een object nooit ongeldige gegevens krijgen: bij een fout gooit Java meteen een IllegalArgumentException.\n\n1. Klasse, Object en de sleutelwoorden uitgelegd.\n\nStel je een klasse voor als het bouwplan van een huis, en elk object als een echt gebouwd huis met eigen waarden (de ene Plant heet \"Rufa\" en is 60 cm hoog, de andere heet \"Buxus\" en is 120 cm hoog). Een klasse bestaat altijd uit 3 onderdelen: attributen (gegevens), constructors (het aanmaken) en methodes (getters, setters en berekeningen).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nHet sleutelwoord private: Alleen zichtbaar binnen deze klasse zelf. Zet je op ALLE attributen (inkapseling!). Een voorbeeld is: private int hoogteInCm.\n\nHet sleutelwoord public: Overal aanspreekbaar (voor constructors, getters en publieke methodes). Een voorbeeld is: public int getHoogteInCm.\n\nHet sleutelwoord final (attribuut): Mag na de constructor NOOIT meer veranderd worden, wat geeft: dus GEEN setter, maar wel een private void controleer. methode! Een voorbeeld is: private final String naam.\n\nHet sleutelwoord static final: Een vaste constante die voor alle objecten gelijk is (altijd in HOOFDLETTERS). Een voorbeeld is: private static final int MAX_HOOGTE is gelijk aan 400.\n\nHet sleutelwoord this.naam: Verwijst naar het attribuut van dit object (handig als de parameter dezelfde naam heeft). Een voorbeeld is: this.naam is gelijk aan naam.\n\nHet sleutelwoord this(.): Roept een ANDERE constructor van dezelfde klasse aan (constructor chaining). MOET op regel 1 staan! Een voorbeeld is: this(naam, soortCode, 100).\n\nHet sleutelwoord throw new IllegalArgumentException(.): Stopt de constructor of methode onmiddellijk en meldt dat er ongeldige gegevens zijn meegegeven. Een voorbeeld is: if (hoogte kleiner dan of gelijk aan 0) throw new IllegalArgumentException(\".\").\n\n2. Het officiële HOGENT-sjabloon voor een Domeinklasse.\n\nOp het HOGENT-examen (bijvoorbeeld Plant of Cocktail) schrijf je bijna elke domeinklasse volgens dit exacte stramien. Let op hoe de korte constructor (2 parameters) het werk doorgeeft aan de lange constructor (3 parameters) via this(.) zodat je geen validatie dubbel schrijft!\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nWaarom private void controleerNaam? Omdat naam final is, mag je hem alleen in de constructor toewijzen (niet in een setter). Daarom controleer je eerst met controleerNaam(naam) en schrijf je daarna this.naam is gelijk aan naam.\n\nWaarom staat er final op een public setter die je in de constructor aanroept? Op HOGENT zet je public final void set. zodat een subklasse die setter niet per ongeluk kan overschrijven tijdens het aanmaken.\n\n3. Wat betekent static? (Klasse versus Object).\n\nZonder static krijgt elk object zijn eigen kopie van een attribuut (elke Cocktail heeft zijn eigen naam en verkoopprijs). Met static hoort het attribuut of de methode bij de klasse zelf: er bestaat maar één gedeeld exemplaar voor alle objecten samen (zoals een teller die bijhoudt hoeveel cocktails er in totaal gemaakt zijn!).\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nWaarom kan een static methode niet aan een gewoon attribuut? Omdat je Cocktail.getAantalDrankenGemaakt kunt aanroepen zonder dat er ook maar één Cocktail-object bestaat! Java weet dan niet van welke cocktail hij verkoopprijs zou moeten pakken, wat geeft: compileerfout!\n\nWaarom pas ophogen ná validatie? Als new Cocktail(\" \", 6 punt 00) mislukt en een IllegalArgumentException gooit, stopt de constructor meteen. Daardoor wordt een mislukte cocktail niet meegeteld in aantalDrankenGemaakt!\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nthis(.) in een constructor MOET de aller-eerste regel zijn (er mag zelfs geen lokale variabele boven staan!), anders geeft Java een compileerfout.\n\nAls een attribuut achteraf niet meer mag wijzigen: maak het private final, schrijf GEEN setter, en valideer via private void controleer. in de constructor.\n\nEen static methode heeft geen this en kan nooit rechtstreeks een gewoon (niet-static) attribuut gebruiken.\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "4": "Welkom bij Deel 4: Arrays, ArrayList, Enhanced For en Objectreferenties.\n\nEerst even het grote plaatje. Als je veel gegevens tegelijk wilt bijhouden (zoals 50 planten of 3 tellers), gebruik je een array (vaste lengte, telt vanaf index 0) of een ArrayList (kan vrij groeien en krimpen). Let extra op objectreferenties: wijzig altijd het object dat IN de lijst zit, niet een tijdelijk nieuw object!\n\n1. Arrays (vaste grootte) versus ArrayList (groeit mee).\n\nEen array (tabel) is een vaste rij vakjes van hetzelfde type. Zodra je new int[5] maakt, liggen er voor altijd exact 5 vakjes klaar (genummerd van index 0 tot en met 4!). Vraag je index 5 op? Dan crasht Java met een ArrayIndexOutOfBoundsException.\n\nEen ArrayList werkt als een rekbare lijst waaraan je altijd elementen kunt toevoegen of verwijderen. Op HOGENT declareer je een lijst altijd als List van Type links en new ArrayList rechts.\n\nBelangrijke regel voor ArrayList: tussen de punthaken <.> mogen alleen objecttypes staan, nooit primitieve types zoals int of double! Daarvoor bestaan wrapper classes (wikkelklassen): int, wat geeft: Integer, double, wat geeft: Double, char, wat geeft: Character, boolean, wat geeft: Boolean.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nVoor aanmaken: bij een gewone array gebruik je int-array tab is gelijk aan new int[3]. (gevuld met 0). Bij een List of ArrayList gebruik je List van Plant lijst is gelijk aan new ArrayList.\n\nVoor lengte opvragen: bij een gewone array gebruik je tab punt length (GEEN haakjes!). Bij een List of ArrayList gebruik je lijst punt size (WEL haakjes!).\n\nVoor element lezen: bij een gewone array gebruik je tab[0] (laatste = tab[tab punt length - 1]). Bij een List of ArrayList gebruik je lijst punt get (laatste = lijst punt get).\n\nVoor toevoegen / zetten: bij een gewone array gebruik je tab[0] = 15. Bij een List of ArrayList gebruik je lijst punt add. (achteraan). lijst.set(0, p).\n\nVoor verwijderen / leeg?: bij een gewone array gebruik je Niet mogelijk (vaste grootte). Bij een List of ArrayList gebruik je lijst.remove(0). lijst punt isEmpty.\n\n2. Enhanced for-lus en de 3 HOGENT Repository-patronen.\n\nWil je elk element in een array of lijst één voor één bekijken zonder dat je het indexnummer (0, 1, 2.) nodig hebt? Gebruik dan de enhanced for-lus (for-each): je leest for (Plant p: planten) letterlijk als \"voor elke Plant p in de lijst planten\".\n\nLet op met referenties (de beroemde examenbug!): wanneer je een bestaand object p in planten vindt en je wilt de voorraad verhogen, moet je p.setAantalInVoorraad(.) oproepen (op het object IN de lijst) — en NIET op de parameter plant!\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nWaarom index groter dan of gelijk aan cocktails punt size? Als een lijst 3 items heeft (index 0, 1, 2), dan zijn index 3 en hoger ongeldig. Schrijf je per ongeluk cocktails punt size > index (omgekeerd!), dan is 3 > 1 waar en keur je zelfs geldige indexen af!\n\nWrapper-check: List van Integer scores is gelijk aan new ArrayList. is juist. List van int compileert niet en new List<> kan niet omdat List een interface is.\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nEchte examenbug in Tuincentrum.voegPlantToe: plant.setAantalInVoorraad(.) wijzigt het tijdelijke object dat NIET in de lijst zit, terwijl de plant p in de lijst onveranderd blijft!\n\nOngeldige index op een lijst is index = lijst punt size — keer het teken groter dan of gelijk aan nooit per ongeluk om.\n\nRoep nooit lijst.remove(.) aan binnen een enhanced for-lus (geeft ConcurrentModificationException).\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "5": "Welkom bij Deel 5: Overerving, Abstracte Klassen en Polymorfisme.\n\nEerst even het grote plaatje. Met overerving (extends) bouw je een specifiekere 'kind'-klasse bovenop een algemene 'ouder'-klasse zonder code dubbel te schrijven (bijvoorbeeld een ElektrischeFiets IS EEN Fiets). Via super(.) roep je de ouder-constructor op, met de annotatie Override pas je gedrag aan, en dankzij polymorfisme kiest Java automatisch de juiste versie van een methode.\n\n1. Wat is overerving (extends), super en de annotatie Override?\n\nStel dat je een algemene klasse Fiets hebt (met snelheid) en nu ook een ElektrischeFiets wilt maken die alles van Fiets heeft, plus een batterijBereik. Met public class ElektrischeFiets extends Fiets erft de subklasse automatisch alle eigenschappen en methodes van de superklasse! (In Java kun je maar van één superklasse tegelijk erven.).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nHet sleutelwoord extends: Maakt een subklasse van een superklasse ('is-een' relatie). Belangrijk detail: private attributen worden wel geërfd maar zijn alleen bereikbaar via getters/setters of super(.). Met protected mag een subklasse er wél rechtstreeks bij.\n\nHet sleutelwoord super(.): Roept de constructor van de superklasse aan. Belangrijk detail: Moet ALTIJD op regel 1 van de subklasse-constructor staan! Schrijf je niets, dan voegt Java stiekem super. toe — wat een compileerfout geeft als de superklasse geen lege constructor heeft!\n\nHet sleutelwoord de annotatie Override: Label boven een methode die je uit de superklasse herdefinieert. Belangrijk detail: De compiler controleert of de naam en parameters 100% gelijk zijn zodat je geen tikfout maakt.\n\nHet sleutelwoord super.methode: Roept de oorspronkelijke versie van een methode uit de superklasse aan. Belangrijk detail: Super handig om code te hergebruiken in plaats van formules dubbel te schrijven!\n\n2. Abstracte klassen, Polymorfisme en instanceof.\n\nSoms is een superklasse te algemeen om rechtstreeks aan te maken (je koopt bijvoorbeeld een Auto of Boot, niet een vaag \"Voertuig\"). Dan zet je abstract voor de klasse: public abstract class Voertuig. Je kunt dan geen new Voertuig meer doen, maar de abstracte klasse mag nog steeds gewone attributen, een constructor (voor super(.)) én gewone methodes bevatten!\n\nPolymorfisme betekent \"meervormigheid\": omdat een ElektrischeFiets ook een Fiets is, mag je ze samen in één List van Fiets stoppen! Wanneer je in een lus f.berekenMaxAfstand(3) aanroept, kijkt Java tijdens het uitvoeren (dynamische binding) wat voor object f in het echt is:.\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nLinks versus rechts: bij Fiets f is gelijk aan new ElektrischeFiets(25, 60). bepaalt de linkerkant (Fiets) welke methodes de compiler je laat aanroepen (bijvoorbeeld berekenMaxAfstand wel, maar getBatterijBereik niet zonder cast), terwijl de rechterkant (ElektrischeFiets) bepaalt welke versie er tijdens het uitvoeren echt draait!\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nHeeft de superklasse enkel een constructor mét parameters? Dan MOET de subklasse expliciet super(.) aanroepen op regel 1 — anders compileerfout!\n\nEen abstract class mag wél een constructor en gewone (niet-abstracte) methodes bevatten. je mag er alleen geen rechtstreekse new van aanroepen.\n\nOp Examen Deel 2 Vraag 1 vragen ze vaak: \"bereken zo efficiënt mogelijk\", wat geeft: gebruik super.methode(.) in plaats van de formule te kopiëren, en vergeet de annotatie Override niet!\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "6": "Welkom bij Deel 6: Drielagenarchitectuur, D-T-O Records en Console UI (de C-U-I).\n\nEerst even het grote plaatje. Grote Java-programma's worden opgesplitst in 3 gescheiden lagen zodat je makkelijk een console kunt vervangen door een grafische app zonder je logica te herschrijven. De de C-U-I (gebruikersinterface) praat NOOIT rechtstreeks met domeinklassen zoals Plant, maar enkel met de DomeinController en krijgt veilige, onveranderlijke D-T-O-records terug.\n\n1. De 3 lagen uitgelegd (denk aan een restaurant!).\n\nStel je een restaurant voor: de ober (de C-U-I) neemt de bestelling van de klant op en brengt het bord uit. De keuken (domein) bereidt het eten volgens de recepten en regels. De voorraadkamer (persistentie) bewaart de ingrediënten. Een klant loopt nooit zelf de voorraadkamer binnen — alles gaat via vaste afspraken!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nDe laag de C-U-I (Presentatie): Menu tonen, invoer vragen (Scanner), uitvoer printen (printf), fouten opvangen (try-catch). En over imports: WEL: DomeinController, dto.*.\nNOOIT: domein.Plant, Tuincentrum of persistentie.*!\n\nDe laag domein (+ dto): Alle domeinregels, validaties (IllegalArgumentException), berekeningen en de DomeinController. En over imports: WEL: andere domeinklassen, dto.*, en Repository kent persistentie.*.\nNOOIT: Scanner of System dot out dot println!\n\nDe laag persistentie: Gegevens ophalen/bewaren (bijvoorbeeld PlantMapper geeft startlijst van planten). En over imports: Enkel aangeroepen door een Repository (zoals Tuincentrum).\n\nDe laag main (StartUp): Bevat alleen main om de app op te starten. En over imports: Maakt new DomeinController en geeft die door aan new TuincentrumApplicatie(dc).start.\n\n2. Wat is een Java record (D-T-O) en waarom gebruiken we dit?\n\nStel dat DomeinController rechtstreeks een echte List van Plant aan de de C-U-I zou teruggeven. Dan zou de de C-U-I stiekem plant.setPrijsInEuro(-999) kunnen oproepen of planten uit de lijst kunnen wissen buiten de controller om!\n\nDaarom pakken we de gegevens in een D-T-O (Data Transfer Object) met een Java record. Een record is een compacte, onveranderlijke (immutable) datadrager: je schrijft 1 regel, en Java maakt er automatisch private final velden, een constructor en leesmethodes voor aan!\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nRecord-methode = exact de veldnaam + haakjes: bij record PlantDTO(String naam.) schrijf je p.naam — er staat géén get voor, en je hebt wél haakjes nodig omdat het een methode is.\n\nFouten tussen lagen: typt een gebruiker een fout getal (bijvoorbeeld -5 voorraad) in? Dan gooit Plant (domein) een IllegalArgumentException, en vangt de de C-U-I die op met try {. } catch (IllegalArgumentException e) { System dot out dot println van e.getMessage. }.\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nNOOIT System dot out dot println of Scanner in het domein, en NOOIT een domeinklasse (Plant, Tuincentrum) of Mapper importeren in de C-U-I!\n\nBij een Java record heten de leesmethodes exact zoals de velden: plant.naam, NIET plant.getNaam.\n\nDe DomeinController voert zelf geen berekeningen uit: hij geeft het werk door (delegeert) aan expert-klassen zoals Tuincentrum en zet het resultaat om naar D-T-O's.\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "7": "Welkom bij Deel 7: U-M-L Ontwerpklassendiagram (D-C-D) en GRASP-principes.\n\nEerst even het grote plaatje. Een D-C-D (Design Class Diagram) is de technische bouwtekening van je Java-klassen. Je leest er exact op af welke attributen, methodes, overerving en koppelingen er bestaan. Met de 5 GRASP-regels beslis je logisch WELKE klasse WELKE taak krijgt.\n\n1. Hoe lees je een U-M-L-klassendiagram (D-C-D)?\n\nElk rechthoekig vak in een U-M-L-diagram stelt één Java-klasse voor en bestaat uit 3 delen van boven naar onder: (1) de klassennaam, (2) de attributen (velden), en (3) de methodes (inclusief constructors met <<create>>).\n\nIn U-M-L staat het type altijd achteraan na een dubbele punt (naam: String), terwijl in Java het type vooraan staat (String naam). Kijk goed naar de tekens en opmaak:.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nU-M-L-symbool: - (min-teken). Exacte Java-vertaling: private. Voorbeeld: - hoogte: int, wat geeft: private int hoogte.\n\nU-M-L-symbool: + (plus-teken). Exacte Java-vertaling: public. Voorbeeld: + getNaam: String, wat geeft: public String getNaam.\n\nU-M-L-symbool: # (hekje). Exacte Java-vertaling: protected. Voorbeeld: Toegankelijk in de klasse zelf én in subklassen.\n\nU-M-L-symbool: Onderstreept. Exacte Java-vertaling: static. Voorbeeld: - MAX: int = 400, wat geeft: hoort bij de klasse.\n\nU-M-L-symbool: readOnly tussen accolades. Exacte Java-vertaling: final. Voorbeeld: Waarde kan na initialisatie niet meer veranderen.\n\nU-M-L-symbool: Cursieve naam. Exacte Java-vertaling: abstract. Voorbeeld: Fiets, wat geeft: public abstract class Fiets.\n\nU-M-L-symbool: Open driehoek (──▷). Exacte Java-vertaling: extends (overerving). Voorbeeld: ElektrischeFiets ──▷ Fiets, wat geeft: class ElektrischeFiets extends Fiets.\n\nU-M-L-symbool: Gewone pijl (───>). Exacte Java-vertaling: Attribuut naar ander object. Voorbeeld: Pijl van A naar B met rolnaam - repo en 1, wat geeft: private B repo. in A. Bij nul tot sterretje, wat geeft: private List van B!\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nAlles gecombineerd: staat er - MAX_HOOGTE: int = 400 readOnly tussen accolades (onderstreept)? Dan lees je stuk voor stuk: - = private, onderstreept = static, readOnly tussen accolades = final, int = type, wat geeft: private static final int MAX_HOOGTE is gelijk aan 400.!\n\n2. De 5 GRASP-principes: wie krijgt welke taak?\n\nOp Examen Deel 2 Vraag 2 krijg je een analyse: een Use Case (wat de gebruiker doet), Domeinregels, een S-S-D (System Sequence Diagram: pijlen van gebruiker naar systeem) en Operation Contracts (wat er moet gebeuren na elke operatie). Met GRASP vertaal je die naar je D-C-D:.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nHet GRASP-principe 1. Controller. De vraag die je jezelf stelt is: Welke klasse vangt alle systeemoperaties van de S-S-D op? Een voorbeeld uit echte HOGENT-examens: Altijd DomeinController! Elke pijl op het S-S-D (bijvoorbeeld startWedstrijd, speelSpel) wordt een publieke methode op DomeinController.\n\nHet GRASP-principe 2. Creator. De vraag die je jezelf stelt is: Welke klasse roept new B aan? Een voorbeeld uit echte HOGENT-examens: Klasse A maakt B aan als A objecten van B bevat/bijhoudt of de startdata heeft. Bv. Wedstrijd houdt het huidige Spel bij, wat geeft: Wedstrijd maakt new Spel(.) aan!\n\nHet GRASP-principe 3. Information Expert. De vraag die je jezelf stelt is: Welke klasse voert een berekening of regel uit? Een voorbeeld uit echte HOGENT-examens: De klasse die de nodige gegevens (attributen) heeft! Bv. Plant kent prijs en BTW, wat geeft: Plant.berekenVerkoopprijs. Spel kent beide keuzes, wat geeft: Spel.bepaalWinnaar. Tuincentrum kent alle planten, wat geeft: bepaalWaardeVerkoop.\n\nHet GRASP-principe 4. Low Coupling. De vraag die je jezelf stelt is: Hoe voorkom je onnodige afhankelijkheden? Een voorbeeld uit echte HOGENT-examens: Teken alleen een pijl van A naar B als A écht methodes op B moet aanroepen. Zo blijft je code makkelijk aanpasbaar.\n\nHet GRASP-principe 5. High Cohesion. De vraag die je jezelf stelt is: Doet elke klasse één duidelijke, afgebakende taak? Een voorbeeld uit echte HOGENT-examens: Propt niet alle spelregels in DomeinController. verdeel elke taak netjes naar de juiste expertklasse.\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nVergeet in Visual Paradigm de navigatierichting (open pijlpunt) en rolnaam (bijvoorbeeld - wedstrijd) op associaties niet — die bepalen welk attribuut er in Java gegenereerd wordt!\n\nZet een domeinklasse nooit als attribuut in het vak van een klasse als er al een associatiepijl naar die klasse staat (dubbel noteren kost punten!).\n\nElke systeemoperatie op het S-S-D moet als publieke methode op DomeinController staan.\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "8": "Welkom bij Deel 8: Testontwerp (E-P en B-V-A) en JUnit 5 Unit Testen.\n\nEerst even het grote plaatje. Je kunt nooit élke mogelijke invoer testen. Daarom kies je slimme testwaarden met E-P (1 waarde per geldige of ongeldige groep) en B-V-A (exact op de grens en 1 stap ernaast). Met JUnit 5 laat je Java al die testen automatisch uitvoeren zodat je meteen ziet of je code werkt.\n\n1. Wat zijn E-P en B-V-A? (Slimme testwaarden kiezen).\n\nStel dat een Lift deze regels heeft: laagsteVerdieping < 0 (moet strikt negatief zijn) en hoogsteVerdieping > 0 (moet strikt positief zijn). Hoe kies je de beste testwaarden zonder honderd testen te schrijven?\n\nEquivalence Partitioning (E-P) deelt alle mogelijke getallen op in groepen die zich hetzelfde gedragen: een geldige groep en één of meer ongeldige groepen. Voor E-P volstaat 1 willekeurige waarde per groep (bijvoorbeeld -5 voor geldig en 5 voor ongeldig).\n\nBoundary Value Analysis (B-V-A) gaat één stap slimmer te werk: programmeurs maken de meeste fouten precies op de grens (< in plaats van kleiner dan of gelijk aan). Daarom test je bij elke grens altijd de laatste geldige waarde én de eerste ongeldige waarde!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nBij de domeinregel laagsteVerdieping < 0: de geldige grens is -1. De ongeldige grens is 0. Waarom? -1 is het grootste nog geldige negatieve getal. 0 is net niet meer < 0.\n\nBij de domeinregel hoogsteVerdieping > 0: de geldige grens is 1. De ongeldige grens is 0. Waarom? 1 is het kleinste nog geldige positieve getal. 0 is net niet meer > 0.\n\nBij de domeinregel 0 < hoogte kleiner dan of gelijk aan 400: de geldige grens is 1 en 400. De ongeldige grens is 0 en 401. Waarom? Zowel de ondergrens (0 vs 1) als de bovengrens (400 vs 401) testen!\n\nBij de domeinregel aantalVerdiepingen > 0: de geldige grens is 1. De ongeldige grens is 0 (en bijvoorbeeld -5). Waarom? 0 is exact de grens waar de lift een exception moet werpen.\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nGouden regel bij meerdere parameters: maak bij een ongeldige test maar 1 parameter tegelijk fout! Test dus new Lift(0, 5) (alleen laagste fout) en new Lift(-5, 0) (alleen hoogste fout) — NIET new Lift(0, 0), want dan weet je niet welke van de twee controles de fout gaf!\n\nOp het examen vul je bij een constructor-test vaak enkel MaaktLift (geldig) of WerptException (ongeldig) in als verwacht resultaat.\n\n2. JUnit 5 vanaf nul: elke annotatie uitgelegd.\n\nEen unit test is een aparte Java-klasse (in package testen, bijvoorbeeld LiftTest of PlantTest) die automatisch één klasse of methode controleert. Boven elke testmethode zet je een annotatie (een label dat begint met @) zodat JUnit weet wat hij ermee moet doen:.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nDe annotatie of methode de annotatie Test: Markeert een gewone, enkelvoudige testmethode (draait 1 keer).\n\nDe annotatie of methode de annotatie BeforeEach: Draait automatisch VÓÓR elke afzonderlijke test (ideaal om een verse lift is gelijk aan new Lift(-2, 5). klaar te zetten zodat testen elkaar niet beïnvloeden).\n\nDe annotatie of methode de annotatie ParameterizedTest: Draait dezelfde testmethode automatisch meerdere keren, telkens met een andere testwaarde.\n\nDe annotatie of methode de annotatie ValueSource(.): Geeft een lijst van losse testwaarden mee, bijvoorbeeld de annotatie ValueSource(ints = { 0, -1, -5 }) of strings = { \" \", \"backslash tee\" }.\n\nDe annotatie of methode de annotatie NullAndEmptySource: Voegt automatisch null én de lege string lege tekst toe (want de annotatie ValueSource kan geen null bevatten!).\n\nDe annotatie of methode de annotatie CsvSource({.}): Geeft koppels van (invoer, verwacht resultaat) mee per regel, bijvoorbeeld \"6, 5\", wat geeft: bij invoer 6 verwachten we uitkomst 5.\n\nDe annotatie of methode assertEquals(verwacht, echt): Controleert of jouw code het verwachte resultaat teruggeeft. Let op de volgorde: eerst verwacht, dan echt!\n\nDe annotatie of methode assertEquals(v, e, delta): Speciaal voor double-kommagetallen: delta (bijvoorbeeld 0 punt 0001) is de toegestane afrondingsmarge.\n\nDe annotatie of methode assertThrows(Exc.class, een lege lambda-pijl.): Controleert of de code achter de pijl een lege lambda-pijl écht de verwachte exception werpt!\n\n3. Volledig voorbeeld uit het echte HOGENT-examen (LiftTest).\n\nOp HOGENT gebruik je voor testmethodes de vaste naamgeving: methode_situatie_verwachtResultaat (bijvoorbeeld gaNaarOmhoog_ongeldigAantal_werptException). Kijk regel per regel hoe alles samenkomt:.\n\nLaten we dit nog eens rustig stap voor stap bekijken.\n\nWaarom staat er een lege lambda-pijl in assertThrows? Die pijl is een lambda: je geeft de opdracht als 'pakketje' aan JUnit zodat JUnit het veilig zélf kan uitvoeren en kan opvangen of er een IllegalArgumentException uit springt. Zonder een lege lambda-pijl crasht je test al vóór assertThrows kan kijken!\n\nWaarom geeft \"6, 5\" in de annotatie CsvSource 5 terug? Omdat de lift een hoogsteVerdieping van 5 heeft: als hij 6 verdiepingen stijgt vanaf 0, plafonneert hij op 5 (via Math.min(verdieping + aantal, hoogsteVerdieping)).\n\nTot slot, let extra goed op deze typische examenvalkuilen.\n\nTest bij ongeldige combinaties altijd maar één ongeldige parameter tegelijk! Als je new Lift(0, 0) test, weet je niet welke parameter de exception veroorzaakte.\n\nVergeet de lambda een lege lambda-pijl. niet in assertThrows(IllegalArgumentException.class, een lege lambda-pijl lift.gaNaarOmhoog(aantal)).\n\nBij een double vergelijking moet je een delta (3e parameter, bijvoorbeeld 0 punt 0001) meegeven omdat computers kommagetallen soms miniem afronden (bijvoorbeeld 22 punt 977900000000002).\n\nZo, je hebt nu alle uitleg van dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!"};
 
 let audioPartLoaded = null;
+let audioVoiceLoaded = null;
 let audioShowTranscript = false;
-let audioUsingFallback = false;
-let audioFallbackSpeaking = false;
+let audioLoading = false;
+let audioErrorMsg = "";
+let audioPendingSeek = null;
+let audioPendingRatio = null;
+
+function getAudioVoice() {
+  try {
+    const v = localStorage.getItem(AUDIO_VOICE_KEY);
+    if (AUDIO_VOICES.some(x => x.id === v)) return v;
+  } catch {}
+  return "fenna";
+}
+
+function getAudioVoiceLabel(id) {
+  const found = AUDIO_VOICES.find(v => v.id === id);
+  return found ? found.label : AUDIO_VOICES[0].label;
+}
 
 function getAudioSpeed() {
   try {
     const v = parseFloat(localStorage.getItem(AUDIO_SPEED_KEY));
     return AUDIO_SPEEDS.includes(v) ? v : 1;
   } catch { return 1; }
+}
+
+function getAudioUrl(partId, voiceId) {
+  const rel = `audio/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+  const onPages = (typeof location !== "undefined") && (location.hostname === "seppex05-afk.github.io");
+  return onPages ? rel : `${AUDIO_REMOTE_BASE}/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+}
+
+function applyPendingSeek(el) {
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+  if (audioPendingSeek !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingSeek));
+    audioPendingSeek = null;
+    try { el.currentTime = target; } catch {}
+  } else if (audioPendingRatio !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingRatio * el.duration));
+    audioPendingRatio = null;
+    try { el.currentTime = target; } catch {}
+  }
 }
 
 function getTeacherAudioEl() {
@@ -3775,13 +3813,40 @@ function getTeacherAudioEl() {
     el.preload = "metadata";
     document.body.appendChild(el);
     el.addEventListener("timeupdate", updateTeacherAudioUI);
-    el.addEventListener("loadedmetadata", updateTeacherAudioUI);
-    el.addEventListener("play", updateTeacherAudioUI);
-    el.addEventListener("pause", updateTeacherAudioUI);
-    el.addEventListener("ended", updateTeacherAudioUI);
+    el.addEventListener("loadedmetadata", () => {
+      applyPendingSeek(el);
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("canplay", () => {
+      applyPendingSeek(el);
+      audioLoading = false;
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("waiting", () => {
+      audioLoading = true;
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("playing", () => {
+      audioLoading = false;
+      audioErrorMsg = "";
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("play", () => {
+      audioErrorMsg = "";
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("pause", () => {
+      audioLoading = false;
+      updateTeacherAudioUI();
+    });
+    el.addEventListener("ended", () => {
+      audioLoading = false;
+      updateTeacherAudioUI();
+    });
     el.addEventListener("error", () => {
-      if (audioPartLoaded !== null && !audioUsingFallback) {
-        audioUsingFallback = true;
+      audioLoading = false;
+      if (audioPartLoaded !== null) {
+        audioErrorMsg = "Audio kon niet laden. Controleer je internetverbinding en tik opnieuw op Afspelen.";
         updateTeacherAudioUI();
       }
     });
@@ -3796,27 +3861,53 @@ function fmtAudioTime(sec) {
   return m + ":" + (s < 10 ? "0" : "") + s;
 }
 
+function getActiveAudioSectionLabel(partId) {
+  const el = document.getElementById("teacherAudio");
+  const voice = audioVoiceLoaded || getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || null;
+  if (!el || !offsets || audioPartLoaded !== partId || !isFinite(el.currentTime)) return "";
+  const t = el.currentTime + 0.35;
+  const part = COURSE_PARTS.find(p => p.id === partId);
+  if (!part) return "";
+  const entries = [{ key: "intro", label: "Inleiding & In 30 seconden", t: offsets.intro || 0 }];
+  part.sections.forEach((sec, i) => {
+    const k = "sec_" + i;
+    if (offsets[k] !== undefined) entries.push({ key: k, label: sec.heading, t: offsets[k] });
+  });
+  if (offsets.traps !== undefined) entries.push({ key: "traps", label: "Examen-valkuilen", t: offsets.traps });
+  let current = entries[0];
+  for (const e of entries) {
+    if (t >= e.t) current = e;
+  }
+  return current ? current.label : "";
+}
+
 function renderTeacherAudioCard(part) {
   const el = document.getElementById("teacherAudio");
-  const samePart = audioPartLoaded === part.id;
-  const isPlaying = samePart && ((el && !el.paused && !audioUsingFallback) || audioFallbackSpeaking);
+  const voice = getAudioVoice();
+  const samePart = audioPartLoaded === part.id && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
   const speed = getAudioSpeed();
   const cur = (samePart && el && isFinite(el.currentTime)) ? el.currentTime : 0;
   const dur = (samePart && el && isFinite(el.duration) && el.duration > 0) ? el.duration : 0;
   const pct = dur > 0 ? Math.round((cur / dur) * 100) : 0;
   const script = TEACHER_SCRIPTS[part.id] || "";
+  const activeSec = samePart ? getActiveAudioSectionLabel(part.id) : "";
 
   return `
     <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-4 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
           <button id="audioPlayBtn" onclick="toggleTeacherAudio(${part.id})"
             class="px-3.5 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90 flex items-center gap-1.5">
-            <span>${isPlaying ? "⏸ Pauzeer" : "▶ Luister naar docent"}</span>
+            <span>${audioLoading && samePart ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor")}</span>
           </button>
-          <div>
-            <div class="text-xs font-bold text-[var(--foreground)]">${TEACHER_VOICE_LABEL}</div>
-            <div class="text-xs text-[var(--muted-foreground)]">Hoofdstuk ${part.id} uitgelegd als in de les</div>
+          <div class="flex items-center gap-1.5">
+            <label for="audioVoiceSelect" class="text-xs text-[var(--muted-foreground)] font-medium">Stem:</label>
+            <select id="audioVoiceSelect" onchange="selectAudioVoice(this.value)"
+              class="text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-[var(--foreground)] px-2 py-1.5 cursor-pointer">
+              ${AUDIO_VOICES.map(v => `<option value="${v.id}" ${v.id === voice ? "selected" : ""}>${v.label}</option>`).join("")}
+            </select>
           </div>
         </div>
         <div class="flex items-center gap-1.5 text-xs">
@@ -3833,12 +3924,16 @@ function renderTeacherAudioCard(part) {
         <span id="audioTimeText" class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}</span>
       </div>
 
-      <div id="audioStatusNote" class="${audioUsingFallback ? "" : "hidden"} text-xs text-[var(--muted-foreground)]">
-        Lokale preview gebruikt je browser-stem. Open je iPad-link voor de natuurlijke Vlaamse docentstem (MP3).
+      <div id="audioNowPlaying" class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+        <span>${activeSec ? `Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(activeSec)}</strong>` : "Volledige uitleg inclusief alle tabellen & stappen — of tik bij een onderdeel op <strong>Lees voor</strong>."}</span>
+      </div>
+
+      <div id="audioErrorNote" class="${audioErrorMsg ? "" : "hidden"} text-xs text-[var(--error)] font-medium">
+        ${escapeHtml(audioErrorMsg)}
       </div>
 
       ${audioShowTranscript && script ? `
-        <div class="text-xs sm:text-sm text-[var(--foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-3 leading-relaxed">
+        <div class="text-xs sm:text-sm text-[var(--foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-3 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto">
           ${escapeHtml(script)}
         </div>` : ""}
     </section>`;
@@ -3850,84 +3945,73 @@ function updateTeacherAudioUI() {
   const seek = document.getElementById("audioSeekBar");
   const timeEl = document.getElementById("audioTimeText");
   const speedBtn = document.getElementById("audioSpeedBtn");
-  const note = document.getElementById("audioStatusNote");
-  const samePart = state.view === "part" && audioPartLoaded === state.activePartId;
-  const isPlaying = samePart && ((el && !el.paused && !audioUsingFallback) || audioFallbackSpeaking);
+  const nowEl = document.getElementById("audioNowPlaying");
+  const errEl = document.getElementById("audioErrorNote");
+  const voice = getAudioVoice();
+  const samePart = state.view === "part" && audioPartLoaded === state.activePartId && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
 
-  if (playBtn) playBtn.innerHTML = `<span>${isPlaying ? "⏸ Pauzeer" : "▶ Luister naar docent"}</span>`;
+  if (playBtn) {
+    const txt = (audioLoading && samePart) ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor");
+    playBtn.innerHTML = `<span>${txt}</span>`;
+  }
   if (speedBtn) speedBtn.textContent = getAudioSpeed() + "×";
-  if (note) note.classList.toggle("hidden", !audioUsingFallback);
-  if (el && samePart && !audioUsingFallback) {
+  if (errEl) {
+    errEl.textContent = audioErrorMsg || "";
+    errEl.classList.toggle("hidden", !audioErrorMsg);
+  }
+  if (el && samePart) {
     const cur = isFinite(el.currentTime) ? el.currentTime : 0;
     const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
     if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 100));
     if (timeEl) timeEl.textContent = `${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}`;
+    if (nowEl) {
+      const secLbl = getActiveAudioSectionLabel(state.activePartId);
+      if (secLbl) {
+        nowEl.innerHTML = `<span>Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(secLbl)}</strong></span>`;
+      }
+    }
   }
 }
 
-function stopFallbackSpeech() {
-  if (typeof window !== "undefined" && window.speechSynthesis) {
-    try { window.speechSynthesis.cancel(); } catch {}
+function loadAndPlayTeacherAudio(partId, voiceId, seekSec, ratio) {
+  const el = getTeacherAudioEl();
+  audioErrorMsg = "";
+  audioLoading = true;
+  audioPartLoaded = partId;
+  audioVoiceLoaded = voiceId;
+  audioPendingSeek = (typeof seekSec === "number") ? seekSec : null;
+  audioPendingRatio = (typeof ratio === "number") ? ratio : null;
+  el.src = getAudioUrl(partId, voiceId);
+  el.load();
+  el.playbackRate = getAudioSpeed();
+  const p = el.play();
+  if (p && p.catch) {
+    p.catch(() => {
+      audioLoading = false;
+      updateTeacherAudioUI();
+    });
   }
-  audioFallbackSpeaking = false;
-}
-
-function playFallbackSpeech(partId) {
-  if (!window.speechSynthesis) return;
-  stopFallbackSpeech();
-  const text = TEACHER_SCRIPTS[partId] || "";
-  if (!text) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "nl-BE";
-  u.rate = getAudioSpeed();
-  const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-  const preferred = voices.find(v => /nl-BE/i.test(v.lang)) || voices.find(v => /nl/i.test(v.lang));
-  if (preferred) u.voice = preferred;
-  u.onend = () => { audioFallbackSpeaking = false; updateTeacherAudioUI(); };
-  u.onerror = () => { audioFallbackSpeaking = false; updateTeacherAudioUI(); };
-  audioFallbackSpeaking = true;
-  window.speechSynthesis.speak(u);
   updateTeacherAudioUI();
 }
 
 function toggleTeacherAudio(partId) {
   const el = getTeacherAudioEl();
-  const targetSrc = `audio/${NOTES_SUBJECT}/deel${partId}.mp3`;
+  const voice = getAudioVoice();
 
-  if (audioUsingFallback) {
-    if (audioFallbackSpeaking && audioPartLoaded === partId) {
-      stopFallbackSpeech();
-      updateTeacherAudioUI();
-    } else {
-      audioPartLoaded = partId;
-      playFallbackSpeech(partId);
-    }
-    return;
-  }
-
-  if (audioPartLoaded !== partId) {
-    stopFallbackSpeech();
-    audioPartLoaded = partId;
-    el.src = targetSrc;
-    el.playbackRate = getAudioSpeed();
-    const p = el.play();
-    if (p && p.catch) {
-      p.catch(() => {
-        audioUsingFallback = true;
-        playFallbackSpeech(partId);
-      });
-    }
-    updateTeacherAudioUI();
+  if (audioPartLoaded !== partId || audioVoiceLoaded !== voice || audioErrorMsg) {
+    loadAndPlayTeacherAudio(partId, voice, 0, null);
     return;
   }
 
   if (el.paused) {
+    audioErrorMsg = "";
     el.playbackRate = getAudioSpeed();
     const p = el.play();
     if (p && p.catch) {
       p.catch(() => {
-        audioUsingFallback = true;
-        playFallbackSpeech(partId);
+        audioErrorMsg = "Tik nog een keer om af te spelen.";
+        updateTeacherAudioUI();
       });
     }
   } else {
@@ -3936,16 +4020,55 @@ function toggleTeacherAudio(partId) {
   updateTeacherAudioUI();
 }
 
+function playTeacherSection(partId, secKey) {
+  const el = getTeacherAudioEl();
+  const voice = getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || {};
+  const targetSec = typeof offsets[secKey] === "number" ? offsets[secKey] : 0;
+
+  if (audioPartLoaded === partId && audioVoiceLoaded === voice && !audioErrorMsg && el.readyState >= 1) {
+    try { el.currentTime = targetSec; } catch { audioPendingSeek = targetSec; }
+    el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) p.catch(() => {});
+    updateTeacherAudioUI();
+    return;
+  }
+
+  loadAndPlayTeacherAudio(partId, voice, targetSec, null);
+}
+
+function selectAudioVoice(newVoiceId) {
+  if (!AUDIO_VOICES.some(v => v.id === newVoiceId)) return;
+  try { localStorage.setItem(AUDIO_VOICE_KEY, newVoiceId); } catch {}
+  const el = document.getElementById("teacherAudio");
+  const wasLoaded = (state.view === "part" && audioPartLoaded === state.activePartId);
+  const wasPlaying = Boolean(wasLoaded && el && !el.paused);
+  const ratio = (wasLoaded && el && isFinite(el.duration) && el.duration > 0) ? (el.currentTime / el.duration) : 0;
+  if (wasPlaying) {
+    loadAndPlayTeacherAudio(state.activePartId, newVoiceId, null, ratio);
+  } else if (wasLoaded && el) {
+    el.pause();
+    audioVoiceLoaded = newVoiceId;
+    audioPendingRatio = ratio;
+    el.src = getAudioUrl(state.activePartId, newVoiceId);
+    el.load();
+    updateTeacherAudioUI();
+  } else {
+    updateTeacherAudioUI();
+  }
+}
+
 function skipTeacherAudio(deltaSec) {
   const el = document.getElementById("teacherAudio");
-  if (!el || audioUsingFallback || !isFinite(el.duration)) return;
+  if (!el || !isFinite(el.duration)) return;
   el.currentTime = Math.max(0, Math.min(el.duration, el.currentTime + deltaSec));
   updateTeacherAudioUI();
 }
 
 function seekTeacherAudio(pct) {
   const el = document.getElementById("teacherAudio");
-  if (!el || audioUsingFallback || !isFinite(el.duration) || el.duration <= 0) return;
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
   el.currentTime = (Number(pct) / 100) * el.duration;
   updateTeacherAudioUI();
 }
@@ -3964,16 +4087,15 @@ function toggleTeacherTranscript() {
   renderAll();
 }
 
-// Stop audio netjes wanneer je van hoofdstuk wisselt (blijft wél spelen als je in hetzelfde deel blijft!)
 const _origOpenPartAudio = openPart;
 openPart = function(partId, tab) {
   if (audioPartLoaded !== null && audioPartLoaded !== partId) {
     const el = document.getElementById("teacherAudio");
     if (el && !el.paused) el.pause();
-    stopFallbackSpeech();
   }
   _origOpenPartAudio(partId, tab);
 };
+
 
 
 const THEME_KEY = "hogent_study_theme";
