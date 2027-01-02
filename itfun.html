@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>IT Fundamentals — HOGENT Interactieve Leeromgeving (26/27)</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HOGENT Studie" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html[data-theme="dark"] {
+      --background: #0f172a;
+      --content: #0f172a;
+      --card: #1e293b;
+      --sidebar: #162033;
+      --border: #334155;
+      --card-border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #334155;
+      --secondary-foreground: #f1f5f9;
+      --accent: #1e3a5f;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .code-block {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      tab-size: 4;
+    }
+    .code-editor {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      tab-size: 4;
+      resize: vertical;
+      width: 100%;
+    }
+    .code-editor:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .nav-item {
+      transition: background-color 140ms ease, border-color 140ms ease;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover { background: var(--accent); }
+    .nav-item.active {
+      background: var(--accent);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    .option-card {
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: border-color 140ms ease, background-color 140ms ease;
+      cursor: pointer;
+    }
+    .option-card:hover:not(.locked) { border-color: var(--primary); background: var(--accent); }
+    .option-card.selected { border-color: var(--primary); background: var(--accent); }
+    .option-card.correct {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 14%, var(--card));
+    }
+    .option-card.wrong {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 14%, var(--card));
+    }
+    .badge-mix {
+      background: color-mix(in srgb, var(--warning) 18%, var(--card));
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border));
+    }
+    .badge-lab {
+      background: color-mix(in srgb, var(--primary) 15%, var(--card));
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
+    }
+    .badge-ok {
+      background: color-mix(in srgb, var(--success) 15%, var(--card));
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 40%, var(--border));
+    }
+    .badge-err {
+      background: color-mix(in srgb, var(--error) 15%, var(--card));
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, var(--border));
+    }
+    .callout-trap {
+      border-left: 3px solid var(--error);
+      background: color-mix(in srgb, var(--error) 8%, var(--card));
+    }
+    .callout-tip {
+      border-left: 3px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    }
+    .callout-ok {
+      border-left: 3px solid var(--success);
+      background: color-mix(in srgb, var(--success) 10%, var(--card));
+    }
+    .progress-fill {
+      background: var(--primary);
+      transition: width 280ms ease;
+    }
+    .sidebar-desktop { width: 280px; }
+    .sidebar-desktop.collapsed { display: none; }
+    .sidebar-desktop.drawer-open {
+      display: flex !important;
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(310px, 86vw);
+      z-index: 50;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+    .notes-pane {
+      width: 390px;
+      border-left: 1px solid var(--border);
+      background: var(--card);
+    }
+    .notes-pane.wide { width: 50%; min-width: 0; }
+    .canvas-paper-blank { background-color: transparent; }
+    .canvas-paper-lines {
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, color-mix(in srgb, var(--border) 75%, transparent) 28px);
+    }
+    .canvas-paper-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #notesCanvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    @media (max-width: 900px) {
+      .sidebar-desktop { display: none; }
+      .sidebar-desktop.open,
+      .sidebar-desktop.drawer-open {
+        display: flex;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(310px, 86vw);
+        z-index: 50;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      }
+    }
+    @media (max-width: 767px) {
+      .notes-pane, .notes-pane.wide {
+        position: fixed;
+        inset: 38% 0 0 0;
+        width: 100%;
+        min-width: 0;
+        z-index: 45;
+        border-left: none;
+        border-top: 2px solid var(--primary);
+        box-shadow: 0 -10px 30px rgba(0,0,0,0.28);
+      }
+      .notes-pane.wide { inset: 8% 0 0 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/40 z-40 hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Zijbalk -->
+    <aside id="sidebar" class="sidebar-desktop shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col">
+      <div class="p-4 border-b border-[var(--border)]">
+        <a href="index.html" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] hover:underline mb-2 no-underline">← Alle vakken</a>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">HOGENT · TI 26/27</div>
+            <h1 class="text-base font-bold text-[var(--foreground)] mt-0.5 leading-snug">IT Fundamentals</h1>
+          </div>
+          <button onclick="closeSidebarExplicit()" title="Zijmenu sluiten" class="px-2.5 py-1 text-xs font-semibold rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] shrink-0">✕ Sluit</button>
+        </div>
+
+        <div class="mt-3">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1">
+            <span>Totale beheersing</span>
+            <span id="globalScoreText" class="font-semibold text-[var(--foreground)] tabular-nums">0 / 35</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="globalProgressBar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-2 space-y-1" id="sidebarNav" aria-label="Cursusonderdelen"></nav>
+
+      <div class="p-3 border-t border-[var(--border)] space-y-1.5">
+        <button onclick="openView('exam')" id="nav-exam" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>Eindexamen Mix (10 vragen)</span>
+          <span id="examBestBadge" class="text-xs text-[var(--muted-foreground)] tabular-nums">—</span>
+        </button>
+        <button onclick="openView('cheatsheet')" id="nav-cheatsheet" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>HOGENT Examen-Spiekbrief</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Ref</span>
+        </button>
+        <button onclick="confirmReset()" class="w-full text-left px-3 py-1.5 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition-colors">
+          Voortgang wissen
+        </button>
+      </div>
+    </aside>
+
+    <!-- Hoofdinhoud + Split-Screen Notities -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="sidebarMenuBtn" onclick="toggleSidebarExplicit()" title="Zijmenu openen of sluiten" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] shrink-0">
+            ☰ Menu
+          </button>
+          <div class="min-w-0">
+            <div id="headerEyebrow" class="text-xs text-[var(--muted-foreground)] truncate">5 SP · Gesloten boek zonder rekenmachine (HOGENT TI)</div>
+            <div id="headerTitle" class="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">IT Fundamentals</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs" role="group" aria-label="Tekstgrootte">
+            <button onclick="changeFontScale(-0.15)" title="Tekst kleiner maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A−</button>
+            <button id="fontScaleLabel" onclick="resetFontScale()" title="Tekstgrootte terugzetten naar 100%" class="px-1.5 py-1 rounded hover:bg-[var(--accent)] text-[var(--muted-foreground)] tabular-nums">100%</button>
+            <button onclick="changeFontScale(0.15)" title="Tekst groter maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A+</button>
+          </div>
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]" title="Wissel licht/donker thema">Donker</button>
+          <button id="notesToggleBtn" onclick="toggleNotesPane()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] flex items-center gap-1.5" title="Open split-screen notities &amp; Apple Pencil tekencanvas">
+            <span>Notities</span>
+            <span id="notesHasDataDot" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+          </button>
+          <div class="flex items-center gap-2 shrink-0" id="headerModeTabs"></div>
+        </div>
+      </header>
+
+      <div class="flex-1 flex min-w-0 relative">
+        <main id="mainContent" class="flex-1 min-w-0 px-4 sm:px-6 py-6 w-full mx-auto" style="max-width: 960px;"></main>
+
+        <!-- Split-Screen Notities & Apple Pencil Paneel -->
+        <aside id="notesPane" class="notes-pane hidden shrink-0 flex flex-col sticky top-[57px] h-[calc(100vh-57px)] overflow-hidden" aria-label="Notities en tekenen">
+          <div class="px-3 py-2.5 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[var(--foreground)] truncate" id="notesScopeTitle">Notities · Deel 1</div>
+              <div class="text-xs text-[var(--muted-foreground)]" id="notesSaveStatus">Automatisch opgeslagen</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="toggleNotesWidth()" id="notesWidthBtn" title="Wissel tussen smal paneel en 50/50 split-screen" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] hover:bg-[var(--accent)]">Smal</button>
+              <button onclick="toggleNotesPane(false)" title="Notities sluiten" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+            </div>
+          </div>
+
+          <div class="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-0.5">
+              <button onclick="setNotesMode('text')" id="nMode-text" class="px-2.5 py-1 rounded font-semibold">Tekst</button>
+              <button onclick="setNotesMode('draw')" id="nMode-draw" class="px-2.5 py-1 rounded font-semibold">Tekenen</button>
+              <button onclick="setNotesMode('both')" id="nMode-both" class="px-2.5 py-1 rounded font-semibold">Beide</button>
+            </div>
+            <button onclick="exportSubjectNotes()" class="text-xs text-[var(--link)] hover:underline">Exporteer</button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-3 space-y-3 flex flex-col min-h-0">
+            <div id="notesTextSection" class="flex flex-col flex-1 min-h-[160px]">
+              <textarea id="notesTextarea" oninput="onNotesTextInput(this.value)" placeholder="Typ je eigen samenvatting, berekeningen, ezelsbruggetjes of schrijf met Apple Pencil Scribble..."
+                class="w-full flex-1 min-h-[160px] rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] p-3 text-sm leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"></textarea>
+            </div>
+
+            <div id="notesDrawSection" class="flex flex-col space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button onclick="setDrawTool('pen')" id="dTool-pen" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Pen</button>
+                <button onclick="setDrawTool('marker')" id="dTool-marker" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Markeer</button>
+                <button onclick="setDrawTool('eraser')" id="dTool-eraser" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Gum</button>
+                <span class="w-px h-4 bg-[var(--border)] mx-0.5"></span>
+                <button onclick="setDrawColor('auto')" id="dCol-auto" title="Standaard inkt" class="w-5 h-5 rounded-full border-2 border-[var(--border)] bg-[var(--foreground)]"></button>
+                <button onclick="setDrawColor('#2563eb')" id="dCol-blue" title="Blauw" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#2563eb"></button>
+                <button onclick="setDrawColor('#dc2626')" id="dCol-red" title="Rood" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#dc2626"></button>
+                <button onclick="setDrawColor('#16a34a')" id="dCol-green" title="Groen" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#16a34a"></button>
+                <span class="w-px h-4 bg-[var(--border)] mx-0.5"></span>
+                <button onclick="togglePencilOnly()" id="dPencilOnly" title="Alleen Apple Pencil tekent (handpalm & vingers scrollen)" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Alleen Pencil</button>
+                <button onclick="cyclePaperBg()" id="dPaperBg" title="Wissel papierstijl" class="px-2 py-1 rounded border border-[var(--border)]">Lijntjes</button>
+                <button onclick="undoDraw()" title="Ongedaan maken" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)]">↶</button>
+                <button onclick="clearDrawCanvas()" title="Tekening wissen" class="px-2 py-1 rounded border border-[var(--border)] hover:text-[var(--error)]">Wis</button>
+                <button onclick="downloadDrawPng()" title="Bewaar tekening als PNG" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)]">PNG</button>
+              </div>
+              <div id="canvasWrap" class="rounded-md border border-[var(--border)] bg-[var(--background)] overflow-hidden canvas-paper-lines">
+                <canvas id="notesCanvas" width="900" height="1150"></canvas>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">Tip: tik op <strong>Alleen Pencil</strong> om je hand op je iPad-scherm te laten rusten terwijl je schrijft of rekent.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "itfun_hogent_2627_v1";
+const FONT_SCALE_KEY = "hogent_study_font_scale";
+const NOTES_SUBJECT = "itfun";
+const COURSE_META = {"title": "IT Fundamentals", "shortTitle": "IT Fundamentals", "subtitle": "5 SP · Gesloten boek zonder rekenmachine (HOGENT TI)"};
+const COURSE_PARTS = [{"id": 1, "shortTitle": "Talstelsels & Binair Rekenen", "title": "Deel 1: Talstelsels, Kommagetallen & Binair Rekenen", "examWeight": "5 SP · Examen zonder rekenmachine", "summary30s": "Computers werken uitsluitend met 0 en 1 (binair). Op het HOGENT-examen moet je zonder rekenmachine vlot kunnen omzetten tussen decimaal (grondtal 10), binair (grondtal 2), octaal (grondtal 8) en hexadecimaal (grondtal 16) — óók met kommagetallen zoals (101,001)₂ en (73,8)₁₆!", "sections": [{"heading": "1. De 4 talstelsels & machten van 2 uit het hoofd", "body": "<p>In ons gewone <strong>decimale talstelsel</strong> (grondtal 10) heeft elke positie een waarde van een macht van 10 (1, 10, 100, ...). In het <strong>binaire talstelsel</strong> (grondtal 2) bestaan enkel de cijfers <code>0</code> en <code>1</code> (bits), en heeft elke positie een waarde van een <strong>macht van 2</strong>.</p>\n<p>Omdat lange binaire getallen moeilijk leesbaar zijn, groeperen IT'ers bits in blokjes van 3 (<strong>octaal</strong>, 0 t.e.m. 7) of blokjes van 4 (<strong>hexadecimaal</strong>, 0 t.e.m. 9 en A=10, B=11, C=12, D=13, E=14, F=15).</p>", "table": {"headers": ["Talstelsel", "Grondtal", "Cijfers", "Bits per cijfer", "Voorbeeld"], "rows": [["Decimaal", "10", "0 t.e.m. 9", "n.v.t.", "<code>(111)₁₀</code>"], ["Binair", "2", "0, 1", "1 bit", "<code>(0110 1111)₂</code>"], ["Octaal", "8", "0 t.e.m. 7", "3 bits (2³ = 8)", "<code>(157)₈</code>"], ["Hexadecimaal", "16", "0–9, A–F (A=10, F=15)", "4 bits (2⁴ = 16)", "<code>(6F)₁₆</code>"]]}, "walkthrough": ["<strong>Ken de machten van 2 vanbuiten:</strong> 2⁰ = 1, 2¹ = 2, 2² = 4, 2³ = 8, 2⁴ = 16, 2⁵ = 32, 2⁶ = 64, 2⁷ = 128, 2⁸ = 256, 2⁹ = 512, 2¹⁰ = 1024.", "<strong>Hexadecimaal ↔ Binair (supersnel!):</strong> elk hex-cijfer is exact 4 bits! Bv. <code>6 = 0110</code> en <code>F (15) = 1111</code>, dus <code>(6F)₁₆ = (0110 1111)₂</code>.", "<strong>Decimaal → Hexadecimaal zonder rekenmachine:</strong> deel door 16 met rest! Voor <code>111</code>: 111 = 6 × 16 + 15. Quotiënt is <code>6</code>, rest is <code>15 = F</code> → antwoord <code>(6F)₁₆</code>!"]}, {"heading": "2. Kommagetallen omzetten (Klassieke HOGENT-examenvraag!)", "body": "<p>Achter de komma lopen de machten gewoon negatief verder! In het binaire stelsel zijn de posities na de komma <code>2⁻¹ = 0,5</code>, <code>2⁻² = 0,25</code>, <code>2⁻³ = 0,125</code> en <code>2⁻⁴ = 0,0625</code>.</p>\n<p>Voor <strong>hexadecimaal naar binair met een komma</strong> geldt exact dezelfde 4-bit regel aan beide kanten van de komma!</p>", "table": {"headers": ["Positie na komma (binair)", "Breuk", "Decimale waarde"], "rows": [["1e cijfer (2⁻¹)", "1/2", "0,5"], ["2e cijfer (2⁻²)", "1/4", "0,25"], ["3e cijfer (2⁻³)", "1/8", "0,125"], ["4e cijfer (2⁻⁴)", "1/16", "0,0625"]]}, "walkthrough": ["<strong>Echt HOGENT-examen: zet <code>(101,001)₂</code> om naar decimaal.</strong> Voor de komma: <code>1×4 + 0×2 + 1×1 = 5</code>. Na de komma: <code>0×0,5 + 0×0,25 + 1×0,125 = 0,125</code>. Samen: <strong>5,125</strong>!", "<strong>Echt HOGENT-examen: zet <code>(73,8)₁₆</code> om naar binair.</strong> Vervang elk hex-cijfer door 4 bits: <code>7 = 0111</code>, <code>3 = 0011</code>, na de komma <code>8 = 1000</code>. Samen: <strong>1110011,1</strong> (voorloop- en naloopnullen mag je weglaten!).", "<strong>Decimaal kommadeel → Binair:</strong> blijf vermenigvuldigen met 2 en noteer het getal vóór de komma! Bv. <code>0,625 × 2 = 1,25</code> (noteer 1) → <code>0,25 × 2 = 0,5</code> (noteer 0) → <code>0,5 × 2 = 1,0</code> (noteer 1) → <code>(0,101)₂</code>."]}], "traps": ["<strong>Hex naar binair vergeten aan te vullen tot 4 bits:</strong> <code>(73)₁₆</code> is NIET <code>111</code> + <code>11</code> (= <code>11111</code>), maar <code>0111</code> + <code>0011</code> (= <code>1110011</code>)! Elk hex-cijfer MOET 4 bits krijgen!", "<strong>Resten in omgekeerde volgorde lezen:</strong> bij herhaald delen door 2 of 16 lees je de resten altijd van <em>onder naar boven</em> (laatste rest is het meest linkse cijfer).", "<strong>Binair optellen carry vergeten:</strong> <code>1 + 1 = 10₂</code> (schrijf 0, onthoud 1) en <code>1 + 1 + 1 = 11₂</code> (schrijf 1, onthoud 1)."], "questions": [{"id": "it1_q1", "type": "short", "prompt": "Zet het binaire kommagetal <code>(101,001)₂</code> om naar het decimale talstelsel (gebruik een komma of punt).", "placeholder": "bv. 5,125", "accepted": ["5,125", "5.125"], "hint": "Tel de machten voor de komma (4+1) en na de komma (1/8 = 0,125) op.", "explanation": "Voor de komma: 1×4 + 0×2 + 1×1 = 5. Na de komma: 0×0,5 + 0×0,25 + 1×0,125 = 0,125. Totaal = <strong>5,125</strong> (letterlijke HOGENT-examenvraag!)."}, {"id": "it1_q2", "type": "short", "prompt": "Zet <code>(111)₁₀</code> om naar het hexadecimale talstelsel (zonder haakjes of 0x).", "placeholder": "bv. 6F", "accepted": ["6f", "6F"], "hint": "Deel 111 door 16: hoeveel keer past 16 in 111 en wat is de rest?", "explanation": "111 = 6 × 16 + 15. Omdat 15 in hex gelijk is aan F, wordt het antwoord <strong>6F</strong>."}, {"id": "it1_q3", "type": "short", "prompt": "Zet het hexadecimale getal <code>(73,8)₁₆</code> om naar het binaire talstelsel.", "placeholder": "bv. 1110011,1", "accepted": ["1110011,1", "1110011.1", "01110011,1000", "01110011.1000", "1110011,1000", "01110011,1"], "hint": "Zet 7, 3 en 8 elk apart om in exact 4 bits!", "explanation": "7 = 0111, 3 = 0011, en na de komma is 8 = 1000. Aan elkaar: 01110011,1000 = <strong>1110011,1</strong>."}, {"id": "it1_q4", "type": "mc", "prompt": "Wat is de som van <code>(10110)₂ + (01111)₂</code> in het binaire talstelsel?", "options": ["<code>(100101)₂</code>", "<code>(100011)₂</code>", "<code>(101001)₂</code>", "<code>(110101)₂</code>"], "answer": 0, "explanation": "Controle in decimaal: 22 + 15 = 37 = 32 + 4 + 1 = <strong>100101₂</strong>. Kolom per kolom van rechts naar links: 0+1=1, 1+1=0 (carry 1), 1+1+1=1 (carry 1), 0+1+1=0 (carry 1), 1+0+1=10."}, {"id": "it1_q5", "type": "short", "prompt": "Zet het decimale getal <code>(13,375)₁₀</code> om naar binair.", "placeholder": "bv. 1101,011", "accepted": ["1101,011", "1101.011"], "hint": "13 = 8 + 4 + 1. En 0,375 = 0,25 + 0,125.", "explanation": "13 = 8+4+1 = 1101₂. En 0,375 = 0×0,5 + 1×0,25 + 1×0,125 = ,011₂. Samen: <strong>1101,011</strong>."}]}, {"id": 2, "shortTitle": "2's Complement & Overflow", "title": "Deel 2: Negatieve Getallen, 2's Complement & Overflow", "examWeight": "Zekere examenvraag (2's complement + overflow!)", "summary30s": "Computers gebruiken 2's complement om negatieve gehele getallen voor te stellen omdat er maar één nul bestaat en optellen/aftrekken met dezelfde schakeling werkt. Leer het bereik (-128 t.e.m. +127 voor 8 bits), de snelle omzettruc én de exacte HOGENT overflow-regel!", "sections": [{"heading": "1. Waarom 2's complement? (vs. Teken + absolute waarde)", "body": "<p>Bij <strong>teken + absolute waarde</strong> (sign-magnitude) is de meest linkse bit het teken (0 = +, 1 = −), maar dat geeft een probleem: er bestaan <strong>twee voorstellingen voor 0</strong> (<code>0000 0000</code> = +0 en <code>1000 0000</code> = −0) en je kunt getallen niet gewoon binair optellen.</p>\n<p>In <strong>2's complement</strong> op <em>n</em> bits krijgt de meest linkse bit (tekenbit) het <strong>negatieve gewicht −2ⁿ⁻¹</strong> (bij 8 bits is dat <strong>−128</strong>!). Alle andere bits houden hun positieve gewicht (64, 32, 16, 8, 4, 2, 1).</p>", "table": {"headers": ["Eigenschap (8-bit = 1 byte)", "Waarde / Regel"], "rows": [["Gewichten van links naar rechts", "<code>-128, 64, 32, 16, 8, 4, 2, 1</code>"], ["Kleinste getal (8-bit)", "<code>1000 0000</code> = <strong>−128</strong>"], ["Grootste getal (8-bit)", "<code>0111 1111</code> = <strong>+127</strong>"], ["Decimaal −1", "<code>1111 1111</code> (= −128 + 127 = −1)"], ["Decimaal 0", "Enkel <code>0000 0000</code> (unieke nul!)"]]}, "walkthrough": ["<strong>Negatief getal omzetten naar 8-bit 2's complement (bv. −15):</strong> Stap 1: schrijf +15 in 8 bits = <code>0000 1111</code>. Stap 2: inverteer alle bits (1's complement) = <code>1111 0000</code>. Stap 3: tel er 1 bij op = <strong><code>1111 0001</code></strong>!", "<strong>Supersnelle truc:</strong> lees van rechts naar links, kopieer alle nullen tot en met de allereerste 1, en flip alles links daarvan! Voor <code>0000 1111</code>: houd de laatste <code>1</code>, flip de rest → <code>1111 0001</code>!", "<strong>Controle via gewichten:</strong> <code>1111 0001</code> = −128 + 64 + 32 + 16 + 1 = −15. Klopt 100%!"]}, {"heading": "2. Optellen, Aftrekken & de HOGENT Overflow-regel", "body": "<p>Aftrekken in 2's complement is gewoon <strong>optellen met het tegengestelde</strong>: <code>A − B = A + (−B)</code>. Een eventuele 9e bit (carry naar buiten) laat je gewoon vallen.</p>\n<p><strong>Wanneer treedt er OVERFLOW op?</strong> Wanneer het echte wiskundige resultaat buiten het bereik <code>[−128, +127]</code> valt! Op het HOGENT-examen moet je dit op twee manieren kunnen verantwoorden:</p>", "table": {"headers": ["Overflow-controle", "Hoe controleer je dit?"], "rows": [["Carry-regel (officiële HOGENT-verantwoording!)", "<strong>WEL overflow</strong> als <code>carry NAAR de tekenbit ≠ carry UIT de tekenbit</code>. Zijn ze gelijk (beide 0 of beide 1)? Dan <strong>GEEN overflow</strong>!"], ["Teken-check (snelle controle)", "Positief + Positief → Negatief? <strong>Overflow!</strong> Negatief + Negatief → Positief? <strong>Overflow!</strong> Positief + Negatief kan <strong>NOOIT</strong> overflow geven!"]]}, "code": "Echt HOGENT-examen: bereken (-120) + (-15) in 8-bit 2's complement\n  -120 = 1000 1000\n  -15  = 1111 0001  +\n  ------------------\nCarry:  1 0000 0000   (carry UIT tekenbit = 1, carry NAAR tekenbit = 0!)\nSom:     0111 1001    (= +121 -> FOUT! Want -120 + -15 = -135 < -128!)\nConclusie: WEL overflow, want carry naar buiten (1) != carry naar tekenbit (0).", "walkthrough": ["<strong>Waarom gaf <code>(-120) + (-15)</code> overflow?</strong> Twee negatieve getallen (tekenbit 1) leverden een positief resultaat (tekenbit 0) op, en de carry naar de tekenbit was 0 terwijl de carry uit de tekenbit 1 was!", "<strong>Pas op bij een carry naar buiten ZONDER overflow:</strong> bv. <code>(-1) + (+1)</code> = <code>1111 1111 + 0000 0001 = (1) 0000 0000</code>. Hier is carry naar tekenbit = 1 én carry uit tekenbit = 1 → ze zijn GELIJK → <strong>GEEN overflow</strong>, resultaat is gewoon 0!"]}], "traps": ["<strong>Denken dat 'carry naar buiten = overflow':</strong> FOUT! Bij <code>(-1) + (+1)</code> is er een carry naar buiten, maar GEEN overflow. Alleen wanneer <code>carry_in_tekenbit ≠ carry_out_tekenbit</code> is er overflow!", "<strong>Bereik verkeerd onthouden:</strong> bij <em>n</em> bits is het bereik van 2's complement altijd <code>−2ⁿ⁻¹</code> tot en met <code>+2ⁿ⁻¹ − 1</code> (voor 8 bits: <code>−128 t.e.m. +127</code>, niet −127 t.e.m. +128!).", "<strong>Vergeten vooraan aan te vullen tot 8 bits:</strong> schrijf altijd eerst alle 8 bits uit vóór je inverteert en +1 doet!"], "questions": [{"id": "it2_q1", "type": "short", "prompt": "Schrijf het decimale getal <code>−15</code> in 8-bit 2's complement (zonder of met spatie na 4 bits).", "placeholder": "bv. 1111 0001", "accepted": ["11110001", "1111 0001"], "hint": "+15 = 0000 1111 → inverteer alle bits → tel 1 op.", "explanation": "+15 = 0000 1111. Geïnverteerd: 1111 0000. Plus 1: <strong>1111 0001</strong>."}, {"id": "it2_q2", "type": "mc", "prompt": "Je telt <code>1000 1000</code> (−120) en <code>1111 0001</code> (−15) op in 8-bit 2's complement en krijgt <code>0111 1001</code>. Is er overflow, en waarom?", "options": ["Ja, er is WEL overflow omdat er WEL een carry uit de tekenbit is (1) en GEEN carry naar de tekenbit (0).", "Nee, want elke optelling met een carry naar buiten is normaal in 2's complement.", "Ja, maar alleen omdat beide getallen kleiner zijn dan −100.", "Nee, want het resultaat 0111 1001 past netjes in 8 bits."], "answer": 0, "explanation": "Officiële HOGENT-regel: carry naar tekenbit (0) ≠ carry uit tekenbit (1) → <strong>WEL overflow</strong> (en wiskundig is −135 buiten [−128, +127])."}, {"id": "it2_q3", "type": "mc", "mixLabel": "Mix Deel 1 + 2", "prompt": "Het hexadecimale patroon <code>(FA)₁₆</code> stelt een 8-bit getal in 2's complement voor. Welke decimale waarde heeft dit getal?", "options": ["−6", "−10", "+250", "−5"], "answer": 0, "explanation": "Stap 1 (Deel 1): (FA)₁₆ = 1111 1010₂. Stap 2 (Deel 2): tekenbit is 1, dus negatief. Inverteer + 1: 0000 0101 + 1 = 0000 0110 = 6 → waarde is <strong>−6</strong>!"}, {"id": "it2_q4", "type": "mc", "prompt": "Welke uitspraak over 8-bit getalvoorstellingen is <strong>FOUT</strong>?", "options": ["8-bit teken + absolute waarde heeft slechts één voorstelling voor de decimale 0.", "1111 1111 in 2's complement komt overeen met decimaal −1.", "Met 8-bit 2's complement kun je alle gehele getallen van −128 t.e.m. +127 voorstellen.", "Optellen van een positief en een negatief getal in 2's complement kan nooit overflow veroorzaken."], "answer": 0, "explanation": "Teken + absolute waarde heeft TWEE nullen: 0000 0000 (+0) en 1000 0000 (−0)! Alle andere uitspraken zijn juist (letterlijke HOGENT-examenvraag)."}, {"id": "it2_q5", "type": "short", "prompt": "Bereken <code>(+42) − (+50)</code> in 8-bit 2's complement. Geef de 8 bits van het resultaat.", "placeholder": "bv. 1111 1000", "accepted": ["11111000", "1111 1000"], "hint": "42 − 50 = −8. Zet −8 om naar 8-bit 2's complement!", "explanation": "42 − 50 = −8. +8 = 0000 1000 → inverteer 1111 0111 → +1 = <strong>1111 1000</strong> (geen overflow)."}]}, {"id": 3, "shortTitle": "IEEE 754 Floating-Point", "title": "Deel 3: IEEE 754 Vlottende Komma (Single Precision / binary32)", "examWeight": "Vaste grote examenvraag (hex → binary32 → decimaal)", "summary30s": "In IEEE 754 binary32 (32 bits = 8 hex-cijfers) wordt elk kommagetal opgeslagen als 1 tekenbit (S), 8 exponentbits (E met bias 127) en 23 mantissebits (M, met impliciete 1 voor de komma). Leer de 4 vaste stappen om elke hex-code foutloos om te zetten naar een decimaal getal!", "sections": [{"heading": "1. De 3 onderdelen van IEEE 754 binary32 (32 bits)", "body": "<p>Vergelijk vlottende komma met wetenschappelijke notatie, maar dan met grondtal 2: <code>± (1,mantisse)₂ × 2^(E − 127)</code>. Omdat elk genormeerd binair getal altijd met een <code>1</code> vóór de komma begint, slaat IEEE 754 die <code>1</code> <strong>niet</strong> op (de <em>impliciete / verborgen bit</em>)!</p>", "table": {"headers": ["Veld", "Aantal bits", "Betekenis & formule"], "rows": [["Tekenbit (S)", "1 bit (bit 31)", "<code>0</code> = positief (+), <code>1</code> = negatief (−)"], ["Exponent (E)", "8 bits (bits 30..23)", "Opgeslagen met <strong>bias +127</strong>! Echte exponent = <code>E − 127</code>"], ["Mantisse / Fractie (M)", "23 bits (bits 22..0)", "De cijfers <em>achter</em> de komma: de echte mantisse is <code>(1,M)₂</code>"]]}, "code": "Echt HOGENT-examen: zet binary32 hex (4420 0000)₁₆ om naar decimaal\nStap 1 — Hex -> 32 bits:\n  4=0100, 4=0100, 2=0010, 0=0000 ...\n  0 | 10001000 | 01000000000000000000000\n  S |    E     |           M\n\nStap 2 — Lees S, E en M uit:\n  S = 0  -> positief (+)\n  E = (10001000)₂ = 128 + 8 = 136 -> echte exponent = 136 - 127 = 9\n  M = 01000... -> genormeerde mantisse = (1,01)₂\n\nStap 3 — Genormeerde vorm: +(1,01)₂ × 2⁹\nStap 4 — Komma 9 plaatsen naar rechts -> (1010000000)₂ = 512 + 128 = 640!", "walkthrough": ["<strong>Omgekeerd (decimaal → binary32 hex), bv. −6,5:</strong> (1) Teken S = <code>1</code>. (2) 6,5 = <code>(110,1)₂</code>. (3) Normeer: <code>(1,101)₂ × 2²</code>. (4) Biased exponent E = <code>2 + 127 = 129 = 10000001₂</code>. (5) Mantisse M = <code>101000...0</code>. (6) Groepeer per 4 bits: <code>1100 0000 1101 0000 ... = (C0D0 0000)₁₆</code>!", "<strong>Belangrijke theorievraag:</strong> Kan binary32 <em>alle</em> reële getallen ℝ voorstellen? <strong>NEE!</strong> Met 32 bits kun je maximaal 2³² patronen voorstellen (eindig veel), terwijl ℝ oneindig is (bv. 0,1 heeft een oneindige binaire breuk en wordt afgerond!)."]}], "traps": ["<strong>De bias 127 vergeten af te trekken (of op te tellen):</strong> E in de bits is altijd <code>echte_exponent + 127</code>. Een echte exponent van 0 geeft dus E = 127 = <code>0111 1111</code>!", "<strong>De verborgen 1 voor de komma vergeten:</strong> als M = <code>01000...</code>, dan is de mantisse <code>1,01₂</code> (= 1,25), NIET <code>0,01₂</code>!", "<strong>Fout groeperen na bit 1:</strong> de exponent begint bij bit 2 van het eerste hex-cijfer (1 bit S + 8 bits E = 9 bits, dus E loopt tot en met de eerste bit van het 3e hex-cijfer!)."], "questions": [{"id": "it3_q1", "type": "short", "mixLabel": "Mix Deel 1 + 3", "prompt": "Zet het IEEE 754 binary32 getal <code>(4420 0000)₁₆</code> om naar een gewoon decimaal getal (letterlijke HOGENT-examenvraag).", "placeholder": "bv. 640", "accepted": ["640", "+640"], "hint": "4420 = 0100 0100 0010 0000 → S=0, E=10001000 (136 → exp 9), M=01 → 1,01₂ × 2⁹.", "explanation": "S=0 (+), E=136 → exponent 136−127 = 9, mantisse = (1,01)₂ = 1,25. 1,25 × 512 = <strong>640</strong>."}, {"id": "it3_q2", "type": "short", "prompt": "Zet het IEEE 754 binary32 getal <code>(C0D0 0000)₁₆</code> om naar een decimaal getal.", "placeholder": "bv. -6,5", "accepted": ["-6,5", "-6.5"], "hint": "C0D0 = 1100 0000 1101 0000 → S=1 (−), E=10000001 (129 → exp 2), M=101 → −(1,101)₂ × 2².", "explanation": "S=1 (−), E=129 → exp = 2, mantisse = (1,101)₂. Verschuif komma 2 plaatsen: −(110,1)₂ = <strong>−6,5</strong>."}, {"id": "it3_q3", "type": "short", "prompt": "Schrijf het decimale getal <code>+3,5</code> als IEEE 754 binary32 in 8 hexadecimale cijfers.", "placeholder": "bv. 40600000", "accepted": ["40600000", "4060 0000"], "hint": "3,5 = (11,1)₂ = (1,11)₂ × 2¹ → S=0, E=128 (10000000), M=11000...", "explanation": "S=0, E=1+127=128 (10000000), M=110... → 0100 0000 0110 0000 ... = <strong>4060 0000</strong>."}, {"id": "it3_q4", "type": "mc", "prompt": "Welke uitspraak over IEEE 754 single-precision (binary32) is <strong>JUIST</strong>?", "options": ["Je kunt er strikt negatieve kommagetallen mee voorstellen, maar NIET alle reële getallen uit ℝ.", "Je kunt er alle reële getallen uit ℝ exact mee voorstellen dankzij de 23-bit mantisse.", "De bias van de exponent in binary32 bedraagt 128.", "Een getal met tekenbit 1 wordt in 2's complement opgeslagen in de mantisse."], "answer": 0, "explanation": "Met 32 bits heb je maar eindig veel patronen (dus nooit heel ℝ). De bias is 127 (niet 128), en IEEE 754 gebruikt een aparte tekenbit (géén 2's complement voor de mantisse)."}, {"id": "it3_q5", "type": "mc", "mixLabel": "Mix Deel 2 + 3", "prompt": "Wat is de opgeslagen biased exponent <code>E</code> (in 8 bits) voor het getal <code>+0,25</code> in IEEE 754 binary32?", "options": ["<code>0111 1101</code> (125)", "<code>1111 1110</code> (−2 in 2's complement)", "<code>1000 0001</code> (129)", "<code>0111 1110</code> (126)"], "answer": 0, "explanation": "0,25 = 2⁻² = (1,0)₂ × 2⁻². Echte exponent = −2. In binary32 tel je de bias 127 op (géén 2's complement!): E = −2 + 127 = 125 = <strong>0111 1101₂</strong>."}]}, {"id": 4, "shortTitle": "Pariteit & Hamming-code", "title": "Deel 4: Foutdetectie & Foutcorrectie (Pariteitsbit & Hamming-code)", "examWeight": "Vaste examenvraag (Pariteitstabel + Hamming corrigeren!)", "summary30s": "Tijdens datatransmissie kunnen bits omklappen door ruis. Een pariteitsbit detecteert 1 bitfout (maar mist 2 bitfouten!). Een Hamming-code gebruikt slimme overlappende pariteitsbits op posities 1, 2, 4, 8 om een enkele bitfout niet alleen te detecteren, maar ook exact aan te wijzen én te verbeteren!", "sections": [{"heading": "1. Even & Oneven Pariteitsbit (Foutdetectie)", "body": "<p>Bij <strong>even pariteit</strong> kies je de pariteitsbit (0 of 1) zo dat het <strong>totale aantal enen</strong> in het hele bericht <em>even</em> is. Bij <strong>oneven pariteit</strong> maak je het totaal aantal enen <em>oneven</em>.</p>", "table": {"headers": ["Situatie na verzenden (even pariteit)", "Aantal enen ontvangen", "Detecteert pariteit de fout?"], "rows": [["0 bitfouten (bv. <code>1100110 0</code> → <code>1100110 0</code>)", "4 (even)", "Geen fout"], ["1 bitfout (bv. <code>1100110 0</code> → <code>1100111 0</code>)", "5 (oneven)", "<strong>WEL gedetecteerd!</strong> (maar je weet niet welke bit)"], ["2 bitfouten (bv. <code>1100110 0</code> → <code>1100111 1</code>)", "6 (even!)", "<strong>NIET gedetecteerd!</strong> (twee fouten heffen elkaar op)"]]}}, {"heading": "2. Hamming-afstand & Hamming-code corrigeren (HOGENT-stappenplan!)", "body": "<p>De <strong>Hamming-afstand</strong> tussen twee even lange codewoorden is het aantal posities waarop ze van elkaar verschillen. Heeft een code minimale Hamming-afstand <em>d</em>, dan kan ze tot <code>d − 1</code> fouten detecteren en tot <code>⌊(d − 1) / 2⌋</code> fouten corrigeren.</p>\n<p>In een <strong>Hamming-code</strong> staan de pariteitsbits op alle <strong>machten van 2</strong>: posities <strong>1, 2, 4, 8, ...</strong>. Alle overige posities (3, 5, 6, 7, 9, 10, 11, 12, 13, ...) zijn de <strong>databits</strong>!</p>", "table": {"headers": ["Pariteitsbit", "Welke posities controleert deze bit? (tel vanaf 1!)"], "rows": [["P1 (positie 1)", "1 nemen, 1 overslaan: <strong>1, 3, 5, 7, 9, 11, 13</strong> (alle oneven posities)"], ["P2 (positie 2)", "2 nemen, 2 overslaan: <strong>2, 3, 6, 7, 10, 11</strong>"], ["P4 (positie 4)", "4 nemen, 4 overslaan: <strong>4, 5, 6, 7, 12, 13</strong>"], ["P8 (positie 8)", "8 nemen, 8 overslaan: <strong>8, 9, 10, 11, 12, 13</strong>"]]}, "code": "Echt HOGENT-examen: ontvangen Hamming-code (even pariteit):\nPositie:  1  2  3  4  5  6  7  8  9 10 11 12 13\nBits:     1  1  1  1  1  1  0  0  0  1  1  0  1\n\nControleer elke pariteitsgroep op EVEN aantal enen:\n- P1 (1,3,5,7,9,11,13): 1,1,1,0,0,1,1 -> 5 enen (ONEVEN = FOUT -> +1)\n- P2 (2,3,6,7,10,11):   1,1,1,0,1,1   -> 5 enen (ONEVEN = FOUT -> +2)\n- P4 (4,5,6,7,12,13):   1,1,1,0,0,1   -> 4 enen (EVEN   = JUIST -> +0)\n- P8 (8,9,10,11,12,13): 0,0,1,1,0,1   -> 3 enen (ONEVEN = FOUT -> +8)\n\nFoutpositie = 1 + 2 + 8 = bit 11!\nFlip bit 11 (1 -> 0) en lees de DATABITS uit (posities 3,5,6,7,9,10,11,12,13):\nOrigineel datawoord = 1 1 1 0 0 1 0 0 1 = 1110 0100 1!", "walkthrough": ["<strong>Stap 1:</strong> Nummer de ontvangen bits van links naar rechts als 1, 2, 3, 4, ...", "<strong>Stap 2:</strong> Check P1, P2, P4, P8 op even pariteit. Tel de nummers op van elke groep die FOUT (oneven) is!", "<strong>Stap 3:</strong> Die som is exact het nummer van de foute bit! Flip die bit en haal daarna posities 1, 2, 4, 8 weg om het zuivere <strong>datawoord</strong> over te houden."]}], "traps": ["<strong>De pariteitsbits laten staan in het eindantwoord:</strong> als het HOGENT-examen vraagt naar het <em>originele datawoord</em>, moet je posities 1, 2, 4, 8 weghalen nádat je de foute bit hebt geflipt!", "<strong>Even aantal bitfouten bij pariteit:</strong> bij 2, 4 of 6 fouten blijft de pariteit kloppen — de fout wordt dus <strong>NIET</strong> gedetecteerd!", "<strong>Fout bij de foutpositie 0:</strong> als álle pariteitscontroles kloppen (som = 0), dan is er geen fout gebeurd."], "questions": [{"id": "it4_q1", "type": "mc", "prompt": "Verzonden bericht met even pariteitsbit rechts: <code>1100110 0</code>. Ontvangen bericht: <code>1100111 1</code>. Wat is juist?", "options": ["Er is een fout, maar de pariteitsbit detecteert de fout NIET.", "Er is een fout en de pariteitsbit detecteert de fout WEL.", "Er is geen fout gebeurd.", "De pariteitsbit kan de foute bits automatisch corrigeren."], "answer": 0, "explanation": "Er zijn 2 bits omgeklapt (bit 7 en bit 8). Het ontvangen bericht heeft 6 enen (even!), dus de even pariteitsbit ziet geen fout (letterlijke HOGENT-examenvraag!)."}, {"id": "it4_q2", "type": "short", "prompt": "Je ontvangt de 7-bit Hamming-code (even pariteit) <code>0110111</code>. Op welke positie (1 t.e.m. 7) zit de foute bit? (Typ 0 als er geen fout is.)", "placeholder": "bv. 5", "accepted": ["5", "bit 5", "positie 5"], "hint": "Check P1 (1,3,5,7), P2 (2,3,6,7) en P4 (4,5,6,7) op even aantal enen!", "explanation": "Posities 1..7 = 0,1,1,0,1,1,1. P1 (1,3,5,7) = 0,1,1,1 (3 enen → FOUT +1). P2 (2,3,6,7) = 1,1,1,1 (4 enen → OK). P4 (4,5,6,7) = 0,1,1,1 (3 enen → FOUT +4). Som = 1 + 4 = <strong>positie 5</strong>!"}, {"id": "it4_q3", "type": "short", "prompt": "Echte HOGENT-examenvraag: ontvangen Hamming-code (even pariteit) is <code>1111 1100 0110 1</code>. Welk bitnummer (1 t.e.m. 13) is fout?", "placeholder": "bv. 11", "accepted": ["11", "bit 11", "positie 11"], "hint": "Check P1, P2, P4 en P8 op even pariteit en tel de foute groepen op!", "explanation": "P1 (5 enen -> fout +1), P2 (5 enen -> fout +2), P4 (4 enen -> juist), P8 (3 enen -> fout +8). Som = 1 + 2 + 8 = <strong>bit 11</strong>!"}, {"id": "it4_q4", "type": "short", "prompt": "Wat is de Hamming-afstand tussen de twee codewoorden <code>1011001</code> en <code>1110011</code>?", "placeholder": "bv. 3", "accepted": ["3"], "hint": "Tel op hoeveel posities de bits verschillen.", "explanation": "Ze verschillen op positie 2 (0 vs 1), positie 4 (1 vs 0) en positie 6 (0 vs 1). Hamming-afstand = <strong>3</strong>."}, {"id": "it4_q5", "type": "mc", "mixLabel": "Mix Deel 1 + 4", "prompt": "Een code heeft minimale Hamming-afstand <code>d = 5</code>. Hoeveel bitfouten kan deze code maximaal detecteren, en hoeveel maximaal corrigeren?", "options": ["Maximaal 4 detecteren, maximaal 2 corrigeren", "Maximaal 5 detecteren, maximaal 2 corrigeren", "Maximaal 4 detecteren, maximaal 3 corrigeren", "Maximaal 2 detecteren, maximaal 1 corrigeren"], "answer": 0, "explanation": "Detecteren = d − 1 = 5 − 1 = <strong>4</strong>. Corrigeren = ⌊(d − 1) / 2⌋ = ⌊4 / 2⌋ = <strong>2</strong>."}]}, {"id": 5, "shortTitle": "Booleaanse Algebra & Wetten", "title": "Deel 5: Booleaanse Algebra, Axioma's & Vereenvoudigen", "examWeight": "Vaste examenvraag (vereenvoudiging + axioma's benoemen!)", "summary30s": "In de Boole-algebra B = ({0,1}, +, ·, ¯, 0, 1) stelt + de OR-operator voor, · de AND-operator en een streep boven een letter (of ¬) de NOT-operator. Op het HOGENT-examen moet je uitdrukkingen stap voor stap vereenvoudigen én bij elke stap de juiste wet benoemen!", "sections": [{"heading": "1. De essentiële wetten & axioma's van Booleaanse Algebra", "body": "<p>Let op: in Booleaanse algebra gedraagt <code>+</code> zich anders dan in gewone wiskunde! Zo is <code>x + x = x</code> (idempotentie) en <code>x + 1 = 1</code> (dominantie) — én distributiviteit werkt in <strong>twee richtingen</strong> (ook <code>+</code> over <code>·</code>!).</p>", "table": {"headers": ["Wet / Axioma", "Met OR (+)", "Met AND (·)"], "rows": [["Commutativiteit", "<code>x + y = y + x</code>", "<code>x · y = y · x</code>"], ["Associativiteit", "<code>(x + y) + z = x + (y + z)</code>", "<code>(x · y) · z = x · (y · z)</code>"], ["Distributiviteit", "<code>x + (y · z) = (x + y) · (x + z)</code>", "<code>x · (y + z) = (x · y) + (x · z)</code>"], ["Neutrale elementen", "<code>x + 0 = x</code>", "<code>x · 1 = x</code>"], ["Dominantie (opslorping)", "<code>x + 1 = 1</code>", "<code>x · 0 = 0</code>"], ["Complement", "<code>x + x̄ = 1</code>", "<code>x · x̄ = 0</code>"], ["Idempotentie", "<code>x + x = x</code>", "<code>x · x = x</code>"], ["Absorptie (examengoud!)", "<code>x + (x · y) = x</code>", "<code>x · (x + y) = x</code>"], ["Wetten van De Morgan", "<code>(x + y)̄ = x̄ · ȳ</code>", "<code>(x · y)̄ = x̄ + ȳ</code>"]]}, "walkthrough": ["<strong>De Morgan ezelsbruggetje ('Breek de lijn, draai het teken'):</strong> knip de lange streep boven <code>x + y</code> door in twee korte streepjes en verander <code>+</code> in <code>·</code> (en omgekeerd)!", "<strong>Absorptie herkennen op het examen:</strong> zie je <code>y + (y · z)</code> of <code>y + (x · y)</code>? Dan slokt <code>y</code> de hele term met <code>y</code> op, en blijft er gewoon <strong><code>y</code></strong> over! (Bewijs: <code>y · 1 + y · z = y · (1 + z) = y · 1 = y</code>.)"]}], "traps": ["<strong>De Morgan verkeerd toepassen:</strong> <code>(x + y)̄</code> is NIET <code>x̄ + ȳ</code> — je MOET het teken ertussen omklappen naar <code>·</code>!", "<strong>Prioriteit vergeten:</strong> eerst <code>NOT (¯)</code>, dan <code>AND (·)</code>, en pas als laatste <code>OR (+)</code> — net zoals vermenigvuldigen vóór optellen!", "<strong>Idempotentie vs. Absorptie verwarren op het examen:</strong> <code>y · y = y</code> is <em>Idempotentie</em>; <code>y + (y · z) = y</code> is <em>Absorptie</em>!"], "questions": [{"id": "it5_q1", "type": "mc", "prompt": "Welke wet van de Boole-algebra gebruik je om <code>y + (y · z)</code> in één stap te vereenvoudigen tot <code>y</code>?", "options": ["Absorptie", "Idempotentie", "Associativiteit", "De Morgan"], "answer": 0, "explanation": "<code>y + (y · z) = y</code> is de wet van <strong>Absorptie</strong> (letterlijke stap uit het HOGENT-voorbeeldexamen!)."}, {"id": "it5_q2", "type": "mc", "prompt": "Pas de wetten van De Morgan correct toe op <code>¬(x · (y + ¬z))</code>:", "options": ["<code>¬x + (¬y · z)</code>", "<code>¬x · (¬y + z)</code>", "<code>¬x + ¬y + z</code>", "<code>¬x · ¬y · z</code>"], "answer": 0, "explanation": "Stap 1: ¬(x · (...)) = ¬x + ¬(y + ¬z). Stap 2: ¬(y + ¬z) = ¬y · ¬¬z = ¬y · z. Totaal: <strong>¬x + (¬y · z)</strong>."}, {"id": "it5_q3", "type": "mc", "prompt": "Vereenvoudig de uitdrukking <code>(x · y) + (x · z) + y + (y · z)</code> tot de eenvoudigste vorm (letterlijk HOGENT-examen!):", "options": ["<code>y + (x · z)</code>", "<code>x + y + z</code>", "<code>y · (x + z)</code>", "<code>(x · y) + z</code>"], "answer": 0, "explanation": "y + (y·z) = y (absorptie). Daarna y + (x·y) = y (nogmaals absorptie!). Er blijft over: <strong>y + (x · z)</strong>!"}, {"id": "it5_q4", "type": "short", "prompt": "Bereken de waarde (0 of 1) van <code>((1 + 0)̄ + 0) · 1̄</code> in de Boole-algebra.", "placeholder": "0 of 1", "accepted": ["0"], "hint": "Let op de allerlaatste factor: wat is 1̄ (NOT 1)?", "explanation": "1̄ = 0, en álles vermenigvuldigd met 0 is meteen <strong>0</strong> (dominantie)!"}, {"id": "it5_q5", "type": "match", "mixLabel": "Mix Deel 4 + 5", "prompt": "Verbind elke Booleaanse regel of code-eigenschap met de juiste naam:", "pairs": [{"left": "x · x = x", "right": "Idempotentie"}, {"left": "x + (x · y) = x", "right": "Absorptie"}, {"left": "(x + y)̄ = x̄ · ȳ", "right": "Wet van De Morgan"}, {"left": "Aantal afwijkende bitposities", "right": "Hamming-afstand"}], "choices": ["Idempotentie", "Absorptie", "Wet van De Morgan", "Hamming-afstand"], "explanation": "Idempotentie (x·x=x), Absorptie (x+(x·y)=x), De Morgan (teken omdraaien bij negatie) en Hamming-afstand zijn vaste examenvragen."}]}, {"id": 6, "shortTitle": "Karnaugh-kaarten & Poorten", "title": "Deel 6: Karnaugh-kaarten (K-maps), DNV/CNV & Logische Poorten", "examWeight": "2 grote examenvragen (K-map + schakeling analyseren!)", "summary30s": "Met een Karnaugh-kaart vereenvoudig je Booleaanse functies visueel zonder ingewikkeld rekenwerk. Leer de Gray-code volgorde (00, 01, 11, 10), rechthoeken van 1/2/4/8, het verschil tussen DNV en CNV, en alle logische poorten (AND, OR, NOT, NAND, NOR, XOR)!", "sections": [{"heading": "1. Karnaugh-kaarten lezen, vereenvoudigen, DNV & CNV", "body": "<p>In een Karnaugh-kaart staan aangrenzende kolommen altijd in <strong>Gray-code</strong>: <code>00, 01, 11, 10</code> (dus <code>x̄ȳ, x̄y, xy, xȳ</code>), zodat er tussen elke twee buurvakjes — én tussen de linker- en rechterrand! — altijd maar <strong>één variabele verandert</strong>.</p>", "table": {"headers": ["Begrip", "Hoe werk je op het examen?"], "rows": [["Minimale vorm via ENEN", "Omcirkel alle <strong>1'en</strong> met zo weinig mogelijk, zo groot mogelijke rechthoeken van grootte <strong>1, 2, 4 of 8</strong>. Per rechthoek schrijf je een product (AND) van de variabelen die <em>constant</em> blijven, en je telt de rechthoeken op (+)."], ["Minimale vorm via NULLEN", "Soms zijn er minder <strong>0'en</strong>! Omcirkel alle 0'en: per rechthoek schrijf je een som (OR) met <em>omgekeerde</em> variabelen (0 → x, 1 → x̄), en je vermenigvuldigt de rechthoeken (·)."], ["DNV (Disjunctieve Normaalvorm)", "Som (+) van alle <strong>mintermen</strong> (elke rij/cel waar f = 1, met álle variabelen erin)."], ["CNV (Conjunctieve Normaalvorm)", "Product (·) van alle <strong>maxtermen</strong> (elke rij/cel waar f = 0, met álle variabelen <em>omgekeerd</em> erin!)."]]}, "code": "Echt HOGENT-examen Karnaugh-kaart:\n        x̄ȳ   x̄y   xy   xȳ\n  z̄   |  1  |  1 |  1 |  1 |   <- hele bovenrij van 4 enen -> z̄\n  z   |  1  |  0 |  0 |  0 |   <- linkerkolom van 2 enen (overlappen mag!) -> x̄·ȳ\n\nEenvoudigste vorm: f(x,y,z) = z̄ + (x̄ · ȳ)\nCNV (kijk naar de drie 0'en: (0,1,1), (1,1,1), (1,0,1) — keer 0/1 om!):\n  (x + ȳ + z̄) · (x̄ + ȳ + z̄) · (x̄ + y + z̄)", "walkthrough": ["<strong>Overlappen is toegestaan én slim!</strong> In het HOGENT-voorbeeld hierboven gebruik je de 1 linksboven (0,0,0) in TWEE rechthoeken: de rij van 4 (<code>z̄</code>) én de kolom van 2 (<code>x̄·ȳ</code>). Daardoor valt <code>z</code> weg en wordt de formule korter!", "<strong>CNV-truc (nul-cellen):</strong> voor de 0 op <code>(x=0, y=1, z=1)</code> schrijf je <code>(x + ȳ + z̄)</code>, want als je <code>0, 1, 1</code> invult krijg je <code>0 + 0 + 0 = 0</code>!"]}, {"heading": "2. De 6 Logische Poorten in schakelingen", "body": "<p>Een logische schakeling zet een Booleaanse formule om in hardware-poorten. Lees een schakeling altijd <strong>van links (ingangen) naar rechts (uitgang)</strong> en noteer na elke poort de tussenformule!</p>", "table": {"headers": ["Poort", "Formule", "Wanneer is uitgang = 1?"], "rows": [["AND (EN)", "<code>a · b</code>", "Enkel als ALLE ingangen 1 zijn"], ["OR (OF)", "<code>a + b</code>", "Als minstens één ingang 1 is"], ["NOT (NIET)", "<code>ā</code>", "Keert 0 om naar 1 en 1 naar 0 (bolletje op uitgang!)"], ["NAND", "<code>(a · b)̄</code>", "Altijd 1, BEHALVE als beide ingangen 1 zijn (universele poort!)"], ["NOR", "<code>(a + b)̄</code>", "Enkel 1 als ALLE ingangen 0 zijn (universele poort!)"], ["XOR (Exclusieve OF)", "<code>a ⊕ b = (a·b̄) + (ā·b)</code>", "Enkel 1 als de ingangen VERSCHILLEN (0,1 of 1,0)"]]}}], "traps": ["<strong>Kolomvolgorde fout schrijven:</strong> schrijf NOOIT <code>00, 01, 10, 11</code> in een Karnaugh-kaart — de derde en vierde kolom MOETEN <strong><code>11, 10</code></strong> zijn (Gray-code)!", "<strong>Rechthoek van 3 of 6 maken:</strong> ongeldig! Enkel machten van 2 (<strong>1, 2, 4, 8, 16</strong>) zijn toegelaten!", "<strong>CNV-tekens omkeren vergeten:</strong> bij CNV (maxtermen op de nullen) hoort bij waarde <code>1</code> een <strong>negatie</strong> (<code>x̄</code>) en bij waarde <code>0</code> géén negatie (<code>x</code>)!"], "questions": [{"id": "it6_q1", "type": "mc", "prompt": "In de Karnaugh-kaart van een functie f(x,y,z) zijn alle 4 vakjes van rij <code>z̄</code> gelijk aan 1, en op rij <code>z</code> is alleen <code>x̄ȳ</code> gelijk aan 1 (de andere 3 zijn 0). Wat is de eenvoudigste vorm van f?", "options": ["<code>z̄ + (x̄ · ȳ)</code>", "<code>z̄ + (x̄ · ȳ · z)</code>", "<code>z̄ · (x̄ + ȳ)</code>", "<code>z + (x · y)</code>"], "answer": 0, "explanation": "De hele bovenrij van 4 enen geeft z̄. De 1 op (0,0,1) combineer je met de 1 erboven (0,0,0) tot een kolom van 2: x̄·ȳ. Samen: <strong>z̄ + (x̄ · ȳ)</strong>!"}, {"id": "it6_q2", "type": "mc", "prompt": "Welke maxterm hoort in de <strong>CNV</strong> bij een 0-cel op <code>(x = 0, y = 1, z = 1)</code>?", "options": ["<code>(x + ȳ + z̄)</code>", "<code>(x̄ + y + z)</code>", "<code>(x̄ · y · z)</code>", "<code>(x · ȳ · z̄)</code>"], "answer": 0, "explanation": "In een maxterm (CNV) gebruik je + en keer je 1 om naar negatie (en 0 zonder negatie), zodat invullen van (0,1,1) nul geeft: 0 + 0 + 0 = 0 → <strong>(x + ȳ + z̄)</strong>."}, {"id": "it6_q3", "type": "mc", "prompt": "Welke twee logische poorten zijn elk afzonderlijk een <strong>universele poort</strong> (je kunt er élke andere poort mee bouwen)?", "options": ["NAND en NOR", "AND en OR", "XOR en XNOR", "AND en NOT"], "answer": 0, "explanation": "Zowel <strong>NAND</strong> als <strong>NOR</strong> zijn functioneel compleet (universeel): met enkel NAND-poorten (of enkel NOR-poorten) bouw je NOT, AND en OR."}, {"id": "it6_q4", "type": "short", "mixLabel": "Mix Deel 5 + 6", "prompt": "Een schakeling bestaat uit een NOR-poort met ingangen <code>a</code> en <code>b</code>, gevolgd door een AND-poort met <code>c</code>. Bereken de uitgang (0 of 1) voor <code>a=0, b=0, c=1</code>.", "placeholder": "0 of 1", "accepted": ["1"], "hint": "NOR(0,0) = NOT(0 + 0) = 1. Daarna AND(1, c).", "explanation": "NOR(0, 0) = (0 + 0)̄ = 1. Daarna 1 · c = 1 · 1 = <strong>1</strong>."}, {"id": "it6_q5", "type": "mc", "prompt": "Waarom staan kolommen in een Karnaugh-kaart in de volgorde <code>00, 01, 11, 10</code>?", "options": ["Gray-code: tussen elke twee aangrenzende kolommen (ook rand-aan-rand) verschilt exact 1 bit, zodat die ene variabele wegvalt bij groeperen.", "Omdat 11 in binair kleiner is dan 10.", "Zodat diagonale enen samengenomen mogen worden.", "Enkel om symmetrie te krijgen voor CNV."], "answer": 0, "explanation": "In Gray-code verandert er tussen buren precies 1 bit (bv. x̄y + xy = (x̄+x)y = y). Diagonale enen mag je nooit groeperen!"}]}, {"id": 7, "shortTitle": "Functies & Eindige Velden Z_p", "title": "Deel 7: Reële Functies, Grafieken & Eindige Velden (ℤ_p, +, ·)", "examWeight": "2 vaste examenvragen (Parabool/Log + Modulair rekenen in ℤ_p!)", "summary30s": "In het laatste deel beheers je twee pijlers uit het HOGENT-examen: (1) reële functies (domein, beeld, berg-/dalparabool, top, logaritmen en floor/ceil) en (2) eindige velden ℤ_p — rekenen modulo een priemgetal p, inclusief inversen en vergelijkingen oplossen!", "sections": [{"heading": "1. Reële Functies: Parabolen, Logaritmen & Floor/Ceil", "body": "<p>Een <strong>functie</strong> koppelt aan elk element <em>x</em> uit het <strong>domein</strong> (toegelaten x-waarden) <em>exact één</em> functiewaarde <em>y = f(x)</em> uit het <strong>beeld</strong> (bereikte y-waarden).</p>", "table": {"headers": ["Functietype", "Formule & kenmerken", "Domein & Beeld (examencheck!)"], "rows": [["Tweedegraadsfunctie (parabool)", "<code>f(x) = ax² + bx + c</code>. Als <code>a > 0</code>: <strong>dalparabool</strong> (minimum). Als <code>a < 0</code>: <strong>bergparabool</strong> (maximum). Top op <code>x_top = −b / (2a)</code>!", "Domein = <code>ℝ</code>. Beeld bij bergparabool = <code>]−∞, y_top]</code>; bij dalparabool = <code>[y_top, +∞[</code>."], ["Logaritmische functie", "<code>h(x) = log_a(x)</code> betekent: tot welke macht moet ik grondtal <code>a</code> verheffen om <code>x</code> te krijgen? Bv. <code>log_{1/4}(4) = −1</code> want <code>(1/4)⁻¹ = 4</code>!", "Domein = <code>]0, +∞[</code> (enkel strikt positieve x!). Beeld = <code>ℝ</code>."], ["Floor & Ceil", "<code>floor(x) = ⌊x⌋</code> rondt altijd <strong>naar beneden</strong> af (op de getallenlijn naar links!). <code>ceil(x) = ⌈x⌉</code> rondt altijd <strong>naar boven</strong> af.", "Pas op bij negatieve getallen: <code>floor(−1,2) = −2</code> (NIET −1)!"]]}, "walkthrough": ["<strong>Echt HOGENT-examen:</strong> <code>g(x) = −x² − 2x + 3</code>. Hier is <code>a = −1 < 0</code> → <strong>bergparabool</strong>! Top: <code>x = −(−2)/(2·(−1)) = 2/(−2) = −1</code>. Hoogte top: <code>g(−1) = −(1) − 2(−1) + 3 = 4</code>. Dus beeld = <strong><code>]−∞, 4]</code></strong> en snijpunt y-as = <code>(0, 3)</code>!", "<strong>Echt HOGENT-examen:</strong> bereken <code>floor(log_{1/4}(16^{0,5}))</code>. Stap 1: <code>16^{0,5} = √16 = 4</code>. Stap 2: <code>log_{1/4}(4) = −1</code>. Stap 3: <code>floor(−1) = −1</code>!"]}, {"heading": "2. Eindige Velden (ℤ_p, +, ·) — Modulair Rekenen", "body": "<p>Het eindige veld <code>ℤ_p = {0, 1, 2, ..., p−1}</code> (met <em>p</em> een <strong>priemgetal</strong>, bv. 5, 7, 11, 13) werkt als een klok met <em>p</em> uren: na elke optelling of vermenigvuldiging neem je de <strong>rest bij deling door p</strong> (<code>mod p</code>). Omdat <em>p</em> priem is, heeft elk getal behalve 0 een <strong>unieke multiplicatieve inverse</strong>!</p>", "table": {"headers": ["Bewerking in ℤ_p (bv. ℤ_7)", "Betekenis", "Voorbeeld in ℤ_7"], "rows": [["Optellen <code>a + b mod p</code>", "Tel op en neem rest bij deling door p", "<code>5 + 4 = 9 ≡ 2 (mod 7)</code>"], ["Additieve inverse <code>−a</code>", "Welk getal <em>x</em> geeft <code>a + x ≡ 0 (mod p)</code>?", "<code>−3 ≡ 4 (mod 7)</code> want 3 + 4 = 7 ≡ 0"], ["Vermenigvuldigen <code>a · b mod p</code>", "Vermenigvuldig en neem rest bij deling door p", "<code>4 · 5 = 20 ≡ 6 (mod 7)</code>"], ["Multiplicatieve inverse <code>a⁻¹</code>", "Welk getal <em>x</em> geeft <code>a · x ≡ 1 (mod p)</code>?", "<code>3⁻¹ ≡ 5 (mod 7)</code> want 3 · 5 = 15 ≡ 1!"], ["Delen <code>b / a</code>", "Vermenigvuldig met de inverse: <code>b · a⁻¹ mod p</code>!", "<code>2 / 3 = 2 · 3⁻¹ = 2 · 5 = 10 ≡ 3 (mod 7)</code>"]]}, "walkthrough": ["<strong>Vergelijking oplossen in ℤ_7:</strong> los <code>3x + 5 ≡ 2 (mod 7)</code> op. Stap 1: trek 5 af (of tel +2 op): <code>3x ≡ 2 − 5 = −3 ≡ 4 (mod 7)</code>. Stap 2: vermenigvuldig beide leden met <code>3⁻¹ = 5</code>: <code>x ≡ 4 · 5 = 20 ≡ 6 (mod 7)</code>. Controle: 3·6 + 5 = 23 = 3×7 + 2 ≡ 2. Klopt!"]}], "traps": ["<strong>Waarom MOET p een priemgetal zijn voor een veld ℤ_p?</strong> In ℤ_6 (geen priem!) is 2 · 3 = 6 ≡ 0 (nuldelers!), dus 2 en 3 hebben géén multiplicatieve inverse!", "<strong>Negatieve <code>floor()</code> fout afronden:</strong> <code>floor(−2,3)</code> is <strong>−3</strong>, NIET −2!", "<strong>Snijpunt y-as vs nulpunt:</strong> snijpunt met y-as vind je door <code>x = 0</code> in te vullen; nulpunten (snijpunten x-as) door <code>f(x) = 0</code> op te lossen!"], "questions": [{"id": "it7_q1", "type": "short", "prompt": "Echte HOGENT-examenvraag: gegeven <code>g(x) = −x² − 2x + 3</code>. Wat is de y-waarde van de top (het maximum) van deze bergparabool?", "placeholder": "bv. 4", "accepted": ["4"], "hint": "x_top = −b / (2a) = −(−2)/(2·−1) = −1. Vul x = −1 in g(x) in!", "explanation": "x_top = −1 → g(−1) = −(−1)² − 2(−1) + 3 = −1 + 2 + 3 = <strong>4</strong>. Beeld is ]−∞, 4]."}, {"id": "it7_q2", "type": "short", "prompt": "Bereken <code>log_{1/4}(4)</code> (zonder rekenmachine).", "placeholder": "bv. -1", "accepted": ["-1"], "hint": "Tot welke macht moet je 1/4 verheffen om 4 te krijgen?", "explanation": "(1/4)⁻¹ = 4, dus log_{1/4}(4) = <strong>−1</strong>."}, {"id": "it7_q3", "type": "short", "prompt": "Wat is de multiplicatieve inverse <code>4⁻¹</code> in het eindige veld <code>(ℤ_7, +, ·)</code>?", "placeholder": "getal van 1 t.e.m. 6", "accepted": ["2"], "hint": "Zoek x in {1..6} zodat 4 · x ≡ 1 (mod 7).", "explanation": "4 × 2 = 8 = 1×7 + 1 ≡ 1 (mod 7), dus 4⁻¹ = <strong>2</strong>."}, {"id": "it7_q4", "type": "short", "mixLabel": "Mix Deel 1 + 7", "prompt": "Los de vergelijking <code>3x + 5 ≡ 2 (mod 7)</code> op in <code>ℤ_7</code>. Geef de waarde van <code>x</code> (tussen 0 en 6).", "placeholder": "bv. 6", "accepted": ["6"], "hint": "3x ≡ 2 − 5 = −3 ≡ 4 (mod 7). Vermenigvuldig daarna met 3⁻¹ = 5!", "explanation": "3x ≡ 4 (mod 7). Omdat 3·5 = 15 ≡ 1, vermenigvuldig je met 5: x ≡ 4·5 = 20 ≡ <strong>6</strong> (mod 7)."}, {"id": "it7_q5", "type": "mc", "prompt": "Waarom is <code>(ℤ_6, +, ·)</code> GEEN eindig veld, terwijl <code>(ℤ_7, +, ·)</code> dat WEL is?", "options": ["6 is geen priemgetal: in ℤ_6 bestaan er nuldelers (2 · 3 ≡ 0) en hebben 2, 3 en 4 geen multiplicatieve inverse.", "6 is een even getal en velden mogen enkel oneven getallen bevatten.", "In ℤ_6 bestaat er geen additieve inverse voor 3.", "In ℤ_6 geldt de commutativiteit van optelling niet."], "answer": 0, "explanation": "ℤ_n is een veld als en slechts als <strong>n een priemgetal is</strong>! Voor samengestelde getallen zoals 6 bestaan nuldelers (2·3 ≡ 0) en ontbreken multiplicatieve inversen."}]}];
+const CHEATSHEET_ITEMS = [{"term": "Machten van 2", "cat": "Talstelsels", "desc": "2⁰=1, 2¹=2, 2²=4, 2³=8, 2⁴=16, 2⁵=32, 2⁶=64, 2⁷=128, 2⁸=256, 2⁹=512, 2¹⁰=1024."}, {"term": "Negatieve machten van 2", "cat": "Kommagetallen", "desc": "2⁻¹=0,5 · 2⁻²=0,25 · 2⁻³=0,125 · 2⁻⁴=0,0625."}, {"term": "Hexadecimaal A–F", "cat": "Talstelsels", "desc": "A=10 (1010), B=11 (1011), C=12 (1100), D=13 (1101), E=14 (1110), F=15 (1111). Elk hex-cijfer = exact 4 bits!"}, {"term": "2's Complement (8-bit)", "cat": "Negatieve getallen", "desc": "Bereik: −128 t.e.m. +127. Negatief maken: inverteer alle 8 bits en tel +1 op. 1111 1111 = −1."}, {"term": "Overflow-regel (HOGENT)", "cat": "2's Complement", "desc": "WEL overflow ⇔ carry NAAR tekenbit ≠ carry UIT tekenbit. Pos + Neg kan NOOIT overflow geven."}, {"term": "IEEE 754 binary32", "cat": "Floating-Point", "desc": "1 bit S + 8 bits E (bias +127) + 23 bits M. Waarde = (−1)^S × (1,M)₂ × 2^(E−127)."}, {"term": "Even / Oneven Pariteit", "cat": "Foutdetectie", "desc": "Detecteert elk oneven aantal bitfouten (bv. 1 fout), maar MIST elk even aantal bitfouten (bv. 2 fouten)."}, {"term": "Hamming-code posities", "cat": "Foutcorrectie", "desc": "Pariteitsbits op machten van 2 (1, 2, 4, 8). Som van foute pariteitsgroepen = exacte foute bitpositie!"}, {"term": "Hamming-afstand d", "cat": "Foutcorrectie", "desc": "Detecteert tot d−1 fouten · Corrigeert tot ⌊(d−1)/2⌋ fouten."}, {"term": "Wetten van De Morgan", "cat": "Boole-algebra", "desc": "(x + y)̄ = x̄ · ȳ en (x · y)̄ = x̄ + ȳ ('breek de lijn, draai het teken')."}, {"term": "Absorptie & Idempotentie", "cat": "Boole-algebra", "desc": "Absorptie: x + (x·y) = x en x·(x+y) = x. Idempotentie: x + x = x en x · x = x."}, {"term": "Karnaugh-kaart Gray-code", "cat": "K-maps", "desc": "Kolommen altijd 00, 01, 11, 10! Rechthoeken enkel grootte 1, 2, 4, 8 (rand-aan-rand en overlappen mag!)."}, {"term": "DNV vs. CNV", "cat": "K-maps", "desc": "DNV = som van mintermen (op de 1'en). CNV = product van maxtermen (op de 0'en, met 0/1 omgekeerd!)."}, {"term": "Parabool top & beeld", "cat": "Functies", "desc": "f(x)=ax²+bx+c: a<0 bergparabool, a>0 dalparabool. Top op x = −b/(2a)."}, {"term": "Eindig veld (ℤ_p, +, ·)", "cat": "Modulair rekenen", "desc": "Enkel een veld als p priem is! Delen door a = vermenigvuldigen met a⁻¹ waarbij a·a⁻¹ ≡ 1 (mod p)."}];
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function loadFontScale() {
+  try {
+    const v = parseFloat(localStorage.getItem(FONT_SCALE_KEY));
+    return (!isNaN(v) && v >= 0.85 && v <= 1.75) ? v : 1.0;
+  } catch { return 1.0; }
+}
+function applyFontScale(scale) {
+  const c = Math.round(Math.min(1.75, Math.max(0.85, scale)) * 100) / 100;
+  document.documentElement.style.fontSize = (16 * c) + "px";
+  const lbl = document.getElementById("fontScaleLabel");
+  if (lbl) lbl.textContent = Math.round(c * 100) + "%";
+  try { localStorage.setItem(FONT_SCALE_KEY, String(c)); } catch {}
+}
+function changeFontScale(delta) { applyFontScale(loadFontScale() + delta); }
+function resetFontScale() { applyFontScale(1.0); }
+
+const DEFAULT_STATE = {
+  view: "part",
+  activePartId: 1,
+  activeTab: "learn",
+  answers: {},
+  exam: null,
+  examBest: null,
+  cheatFilter: ""
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+  } catch { return structuredClone(DEFAULT_STATE); }
+}
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function getPart(id) { return COURSE_PARTS.find(p => p.id === id) || COURSE_PARTS[0]; }
+function getPartScore(partId) {
+  const p = getPart(partId);
+  let correct = 0, answered = 0;
+  for (const q of p.questions) {
+    const a = state.answers[q.id];
+    if (a && a.submitted) {
+      answered++;
+      if (a.correct) correct++;
+    }
+  }
+  return { correct, answered, total: p.questions.length };
+}
+function getGlobalScore() {
+  let correct = 0, total = 0;
+  for (const p of COURSE_PARTS) {
+    const s = getPartScore(p.id);
+    correct += s.correct;
+    total += s.total;
+  }
+  return { correct, total };
+}
+
+function normalizeShort(s) {
+  return String(s || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/,\s*/g, ",").replace(/;+$/g, "");
+}
+
+function evaluateQuestion(q, userInput) {
+  if (q.type === "mc") {
+    const ok = Number(userInput) === Number(q.answer);
+    return { correct: ok, checks: [] };
+  }
+  if (q.type === "short") {
+    const norm = normalizeShort(userInput);
+    const normNoSpace = norm.replace(/\s+/g, "");
+    const accepted = (q.accepted || []).map(a => normalizeShort(a));
+    const ok = accepted.some(a => norm === a || normNoSpace === a.replace(/\s+/g, ""));
+    return { correct: ok, checks: [] };
+  }
+  if (q.type === "match") {
+    const picks = userInput || {};
+    let allOk = true;
+    const checks = (q.pairs || []).map((pair, idx) => {
+      const chosen = picks[idx] || "";
+      const pass = chosen === pair.right;
+      if (!pass) allOk = false;
+      return { label: `${pair.left} → ${pair.right}`, pass };
+    });
+    return { correct: allOk, checks };
+  }
+  if (q.type === "code") {
+    const code = String(userInput || "");
+    const checks = (q.checks || []).map(c => {
+      let pass = false;
+      try {
+        const re = new RegExp(c.pattern, c.flags || "i");
+        pass = c.negate ? !re.test(code) : re.test(code);
+      } catch { pass = false; }
+      return { label: c.label, pass };
+    });
+    const allOk = checks.length > 0 && checks.every(c => c.pass);
+    return { correct: allOk, checks };
+  }
+  return { correct: false, checks: [] };
+}
+
+
+
+function toggleSidebar(open) {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("mobileOverlay");
+  if (open) {
+    sb.classList.add("open");
+    ov.classList.remove("hidden");
+  } else {
+    sb.classList.remove("open");
+    ov.classList.add("hidden");
+  }
+}
+
+function openPart(partId, tab = "learn") {
+  state.view = "part";
+  state.activePartId = partId;
+  state.activeTab = tab;
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function openView(view) {
+  state.view = view;
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function switchPartTab(tab) {
+  state.activeTab = tab;
+  saveState();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderSidebar() {
+  const nav = document.getElementById("sidebarNav");
+  const g = getGlobalScore();
+  document.getElementById("globalScoreText").textContent = `${g.correct} / ${g.total}`;
+  document.getElementById("globalProgressBar").style.width = `${Math.round((g.correct / Math.max(1, g.total)) * 100)}%`;
+  document.getElementById("examBestBadge").textContent = state.examBest !== null ? `${state.examBest}/20` : "—";
+
+  nav.innerHTML = COURSE_PARTS.map(p => {
+    const s = getPartScore(p.id);
+    const active = state.view === "part" && state.activePartId === p.id;
+    const done = s.correct === s.total && s.total > 0;
+    const badgeCls = done ? "text-[var(--success)] font-bold" : (s.answered > 0 ? "text-[var(--primary)] font-semibold" : "text-[var(--muted-foreground)]");
+    const hasNote = scopeHasNotes("part_" + p.id);
+    return `
+      <button onclick="openPart(${p.id}, 'learn')" class="nav-item ${active ? "active" : ""} w-full text-left px-3 py-2 rounded-md text-xs flex items-center justify-between gap-2 text-[var(--foreground)]">
+        <span class="truncate"><span class="text-[var(--muted-foreground)] mr-1">${p.id}.</span>${escapeHtml(p.shortTitle)}</span>
+        <span class="flex items-center gap-1.5 shrink-0">
+          ${hasNote ? '<span title="Heeft notities" class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>' : ''}
+          <span class="${badgeCls} tabular-nums">${s.correct}/${s.total}</span>
+        </span>
+      </button>`;
+  }).join("");
+
+  document.getElementById("nav-exam").classList.toggle("active", state.view === "exam");
+  document.getElementById("nav-cheatsheet").classList.toggle("active", state.view === "cheatsheet");
+}
+
+function renderHeader() {
+  const eyebrow = document.getElementById("headerEyebrow");
+  const title = document.getElementById("headerTitle");
+  const tabs = document.getElementById("headerModeTabs");
+
+  if (state.view === "part") {
+    const p = getPart(state.activePartId);
+    const s = getPartScore(p.id);
+    eyebrow.textContent = `Deel ${p.id} van ${COURSE_PARTS.length} · ${p.examWeight || COURSE_META.subtitle}`;
+    title.textContent = p.shortTitle;
+    tabs.innerHTML = `
+      <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-0.5 text-xs">
+        <button onclick="switchPartTab('learn')" class="px-3 py-1 rounded font-semibold ${state.activeTab === 'learn' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">Uitleg</button>
+        <button onclick="switchPartTab('quiz')" class="px-3 py-1 rounded font-semibold ${state.activeTab === 'quiz' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">Quiz (${s.correct}/${s.total})</button>
+      </div>`;
+  } else if (state.view === "exam") {
+    eyebrow.textContent = `${COURSE_META.shortTitle} · Cumulatieve simulatie`;
+    title.textContent = "Eindexamen Mix (10 vragen op 20)";
+    tabs.innerHTML = "";
+  } else {
+    eyebrow.textContent = `${COURSE_META.shortTitle} · Snel overzicht`;
+    title.textContent = "HOGENT Examen-Spiekbrief";
+    tabs.innerHTML = "";
+  }
+}
+
+function renderLearnView(part) {
+  const s = getPartScore(part.id);
+  const prevBtn = part.id > 1
+    ? `<button onclick="openPart(${part.id - 1}, 'learn')" class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">← Deel ${part.id - 1}</button>`
+    : `<span></span>`;
+
+  return `
+    <div class="space-y-5">
+      ${renderTeacherAudioCard(part)}
+      <section class="callout-tip rounded-lg p-4">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">In 30 seconden</div>
+          <button onclick="playTeacherSection(${part.id}, 'intro')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees voor</button>
+        </div>
+        <p class="text-sm text-[var(--foreground)] m-0">${part.summary30s}</p>
+      </section>
+
+      ${part.sections.map((sec, sIdx) => `
+        <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
+            <button onclick="playTeacherSection(${part.id}, 'sec_${sIdx}')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees dit stuk voor</button>
+          </div>
+          <div class="text-sm text-[var(--foreground)] space-y-2 leading-relaxed">${sec.body}</div>
+          ${sec.table ? `
+            <div class="overflow-x-auto rounded-md border border-[var(--border)]">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead class="bg-[var(--sidebar)] text-[var(--foreground)]">
+                  <tr>${sec.table.headers.map(h => `<th class="p-2.5 border-b border-[var(--border)] font-semibold">${h}</th>`).join("")}</tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)] text-[var(--foreground)]">
+                  ${sec.table.rows.map(row => `<tr>${row.map((cell, ci) => `<td class="p-2.5 align-top ${ci === 0 ? "font-mono font-semibold text-[var(--primary)]" : ""}">${cell}</td>`).join("")}</tr>`).join("")}
+                </tbody>
+              </table>
+            </div>` : ""}
+          ${sec.code ? `<pre class="code-block rounded-md p-3.5 overflow-x-auto m-0"><code>${escapeHtml(sec.code)}</code></pre>` : ""}
+          ${sec.walkthrough ? `
+            <div class="rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-3.5 space-y-1.5 text-xs sm:text-sm text-[var(--foreground)]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Zo lees je dit stap voor stap</div>
+              <ul class="list-disc list-inside space-y-1 m-0">${sec.walkthrough.map(w => `<li>${w}</li>`).join("")}</ul>
+            </div>` : ""}
+        </section>
+      `).join("")}
+
+      <section class="callout-trap rounded-lg p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Examen-valkuilen (HOGENT tips)</div>
+          <button onclick="playTeacherSection(${part.id}, 'traps')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees valkuilen voor</button>
+        </div>
+        <ul class="space-y-1.5 text-sm text-[var(--foreground)] list-disc list-inside m-0">
+          ${part.traps.map(t => `<li>${t}</li>`).join("")}
+        </ul>
+      </section>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        ${prevBtn}
+        <button onclick="switchPartTab('quiz')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">
+          ${s.answered > 0 ? `Verder met Quiz (${s.correct}/${s.total})` : `Start Quiz van Deel ${part.id} (5 vragen)`} →
+        </button>
+      </div>
+    </div>`;
+}
+
+function renderQuestionCard(q, context) {
+  const ans = context.ansObj || {};
+  const submitted = Boolean(ans.submitted);
+  const typeLabel = q.type === "code" ? (q.labType || "Praktijk-Lab") : q.type === "match" ? "Verbind-opdracht" : q.type === "short" ? "Kort antwoord / Rekenen" : "Meerkeuze";
+
+  let badges = `<span class="text-xs font-semibold px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${typeLabel}</span>`;
+  if (q.mixLabel) badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-mix">${q.mixLabel}</span>`;
+  if (q.type === "code" || q.type === "match") badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-lab">Interactief Lab</span>`;
+  if (submitted) {
+    badges += ans.correct
+      ? `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-ok">Juist</span>`
+      : `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-err">Nog niet juist</span>`;
+  }
+
+  const qKey = context.mode === "exam" ? `exam_${context.idx}` : q.id;
+  let bodyHtml = "";
+
+  if (q.type === "mc") {
+    bodyHtml = `<div class="space-y-2">` + q.options.map((opt, oi) => {
+      let cls = "option-card rounded-md p-3 text-sm flex items-start gap-2.5";
+      if (submitted) {
+        cls += " locked";
+        if (oi === q.answer) cls += " correct";
+        else if (ans.value === oi && oi !== q.answer) cls += " wrong";
+      } else if (ans.value === oi) {
+        cls += " selected";
+      }
+      const letter = String.fromCharCode(65 + oi);
+      return `
+        <div onclick="${submitted ? '' : `selectMc('${context.mode}', '${qKey}', ${oi})`}" class="${cls}">
+          <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--border)] shrink-0">${letter}</span>
+          <span class="text-[var(--foreground)]">${opt}</span>
+        </div>`;
+    }).join("") + `</div>`;
+  } else if (q.type === "short") {
+    const val = ans.value || "";
+    bodyHtml = `
+      <div class="space-y-2">
+        <input id="inp-${qKey}" type="text" value="${escapeHtml(val)}" ${submitted ? "disabled" : ""}
+          oninput="setDraftValue('${context.mode}', '${qKey}', this.value)"
+          onkeydown="if(event.key==='Enter') submitQuestion('${context.mode}', '${qKey}')"
+          placeholder="${escapeHtml(q.placeholder || 'Typ je antwoord...')}"
+          class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+      </div>`;
+  } else if (q.type === "match") {
+    const picks = (ans.value && typeof ans.value === "object") ? ans.value : {};
+    const rightChoices = q.choices || q.pairs.map(p => p.right);
+    bodyHtml = `<div class="space-y-2">` + q.pairs.map((pair, pi) => `
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)]">
+        <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">${pair.left}</span>
+        <select ${submitted ? "disabled" : ""} onchange="setMatchPick('${context.mode}', '${qKey}', ${pi}, this.value)"
+          class="rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs sm:text-sm">
+          <option value="">— Kies juiste match —</option>
+          ${rightChoices.map(rc => `<option value="${escapeHtml(rc)}" ${picks[pi] === rc ? "selected" : ""}>${escapeHtml(rc)}</option>`).join("")}
+        </select>
+      </div>`).join("") + `</div>`;
+  } else if (q.type === "code") {
+    const val = (ans.value !== undefined && ans.value !== null) ? ans.value : (q.starter || "");
+    const livePreview = q.liveHtml ? `
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Live browser-preview</span>
+          <button type="button" onclick="refreshLivePreview('${qKey}')" class="text-xs text-[var(--link)] hover:underline">Vernieuw preview</button>
+        </div>
+        <iframe id="prev-${qKey}" sandbox="allow-same-origin" class="w-full h-44 rounded-md border border-[var(--border)] bg-white" srcdoc="${escapeHtml(val)}"></iframe>
+      </div>` : "";
+    const liveSqlBtn = q.sqlDemo ? `
+      <button type="button" onclick="runSqlPreview('${qKey}')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">▶ Test query op voorbeeldtabel</button>` : "";
+    bodyHtml = `
+      <div class="space-y-2.5">
+        <textarea id="inp-${qKey}" rows="${q.rows || 6}" ${submitted ? "readonly" : ""}
+          oninput="setDraftValue('${context.mode}', '${qKey}', this.value)${q.liveHtml ? `; refreshLivePreview('${qKey}')` : ''}"
+          class="code-editor rounded-md p-3">${escapeHtml(val)}</textarea>
+        ${livePreview}
+        ${liveSqlBtn}
+        <div id="sqlOut-${qKey}" class="hidden text-xs rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-2.5 overflow-x-auto"></div>
+      </div>`;
+  }
+
+  let feedbackHtml = "";
+  if (submitted) {
+    const checksHtml = (ans.checks && ans.checks.length)
+      ? `<ul class="space-y-1 text-xs mt-2 mb-2 list-none pl-0">${ans.checks.map(c => `<li class="${c.pass ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${c.pass ? '✓' : '✗'} ${escapeHtml(c.label)}</li>`).join("")}</ul>`
+      : "";
+    const solHtml = q.solution
+      ? `<details class="mt-2"><summary class="text-xs font-semibold text-[var(--link)] cursor-pointer">Toon modeloplossing</summary><pre class="code-block rounded-md p-3 mt-1.5 overflow-x-auto"><code>${escapeHtml(q.solution)}</code></pre></details>`
+      : "";
+    feedbackHtml = `
+      <div class="${ans.correct ? 'callout-ok' : 'callout-trap'} rounded-md p-3.5 text-sm space-y-1">
+        <div class="font-bold text-xs uppercase tracking-wider ${ans.correct ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${ans.correct ? 'Juist!' : 'Nog niet juist — bekijk de uitleg'}</div>
+        ${checksHtml}
+        <div class="text-[var(--foreground)] text-xs sm:text-sm leading-relaxed">${q.explanation}</div>
+        ${solHtml}
+      </div>`;
+  }
+
+  const actionBar = !submitted
+    ? `<div class="flex flex-wrap items-center gap-2 pt-1">
+         <button onclick="submitQuestion('${context.mode}', '${qKey}')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90">Controleer antwoord</button>
+         ${q.hint ? `<button onclick="toggleHint('${qKey}')" class="px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Hint</button>` : ''}
+       </div>
+       ${q.hint ? `<div id="hint-${qKey}" class="hidden text-xs text-[var(--muted-foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-2.5">${q.hint}</div>` : ''}`
+    : `<div class="pt-1">
+         <button onclick="retryQuestion('${context.mode}', '${qKey}')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">Opnieuw proberen</button>
+       </div>`;
+
+  return `
+    <article class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-[var(--muted-foreground)]">Vraag ${context.idx + 1} van ${context.total}</div>
+        <div class="flex flex-wrap items-center gap-1.5">${badges}</div>
+      </div>
+      <div class="text-sm sm:text-base font-semibold text-[var(--foreground)] leading-snug">${q.prompt}</div>
+      ${q.snippet ? `<pre class="code-block rounded-md p-3 overflow-x-auto m-0"><code>${escapeHtml(q.snippet)}</code></pre>` : ""}
+      ${bodyHtml}
+      ${actionBar}
+      ${feedbackHtml}
+    </article>`;
+}
+
+function renderQuizView(part) {
+  const s = getPartScore(part.id);
+  const nextBtn = part.id < COURSE_PARTS.length
+    ? `<button onclick="openPart(${part.id + 1}, 'learn')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Volgende: Deel ${part.id + 1} →</button>`
+    : `<button onclick="openView('exam')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Start Eindexamen Mix →</button>`;
+
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)] font-semibold">Deel ${part.id} Quiz (examenniveau${part.id > 1 ? ' + cumulatieve Mix-vragen' : ''})</div>
+          <div class="text-base font-bold text-[var(--foreground)]">Score: ${s.correct} / ${s.total} juist</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchPartTab('learn')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-xs font-semibold text-[var(--foreground)]">← Terug naar uitleg</button>
+          <button onclick="resetPartQuiz(${part.id})" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--error)]">Reset quiz</button>
+        </div>
+      </div>
+
+      ${part.questions.map((q, idx) => renderQuestionCard(q, { mode: "part", idx, total: part.questions.length, ansObj: state.answers[q.id] })).join("")}
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button onclick="switchPartTab('learn')" class="px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--foreground)]">← Uitleg herbekijken</button>
+        ${nextBtn}
+      </div>
+    </div>`;
+}
+
+function startExamMix() {
+  const allQs = COURSE_PARTS.flatMap(p => p.questions.map(q => Object.assign({}, q, { _partId: p.id })));
+  const pool = [...allQs].sort(() => Math.random() - 0.5).slice(0, 10);
+  state.exam = { qIds: pool.map(q => q.id), answers: {} };
+  saveState();
+  renderAll();
+}
+
+function getQuestionById(qid) {
+  for (const p of COURSE_PARTS) {
+    const f = p.questions.find(q => q.id === qid);
+    if (f) return f;
+  }
+  return null;
+}
+
+function renderExamView() {
+  if (!state.exam || !state.exam.qIds || !state.exam.qIds.length) {
+    return `
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-6 space-y-4">
+        <h2 class="text-lg font-bold text-[var(--foreground)] m-0">Eindexamen Mix — 10 willekeurige vragen op 20</h2>
+        <p class="text-sm text-[var(--foreground)] m-0">Test jezelf over álle hoofdstukken door elkaar (2 punten per vraag). Ideaal als laatste check vóór het echte HOGENT-examen!</p>
+        ${state.examBest !== null ? `<div class="text-sm font-semibold text-[var(--success)]">Beste score tot nu toe: ${state.examBest} / 20</div>` : ""}
+        <button onclick="startExamMix()" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Start nieuwe Eindexamen Mix</button>
+      </div>`;
+  }
+
+  const qs = state.exam.qIds.map(getQuestionById).filter(Boolean);
+  let correct = 0, submittedCount = 0;
+  qs.forEach((_, idx) => {
+    const a = state.exam.answers[`exam_${idx}`];
+    if (a && a.submitted) {
+      submittedCount++;
+      if (a.correct) correct++;
+    }
+  });
+  const score20 = correct * 2;
+  if (submittedCount === qs.length && (state.examBest === null || score20 > state.examBest)) {
+    state.examBest = score20;
+    saveState();
+  }
+
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)] font-semibold">Beantwoord: ${submittedCount} / ${qs.length} · Beste: ${state.examBest !== null ? state.examBest + '/20' : '—'}</div>
+          <div class="text-base font-bold text-[var(--foreground)]">Huidige score: ${score20} / 20 (${correct}/${qs.length} juist)</div>
+        </div>
+        <button onclick="startExamMix()" class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">Nieuwe mix trekken</button>
+      </div>
+      ${qs.map((q, idx) => renderQuestionCard(q, { mode: "exam", idx, total: qs.length, ansObj: state.exam.answers[`exam_${idx}`] })).join("")}
+    </div>`;
+}
+
+function renderCheatsheetView() {
+  const f = (state.cheatFilter || "").trim().toLowerCase();
+  const filtered = CHEATSHEET_ITEMS.filter(item =>
+    !f || item.term.toLowerCase().includes(f) || item.desc.toLowerCase().includes(f) || (item.cat || "").toLowerCase().includes(f)
+  );
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-[var(--foreground)] m-0">HOGENT Examen-Spiekbrief (${filtered.length} items)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] m-0">Alle formules, commando's, regels en examenvalkuilen doorzoekbaar op één plek.</p>
+        </div>
+        <input type="search" value="${escapeHtml(state.cheatFilter || '')}" oninput="state.cheatFilter=this.value; renderMain();"
+          placeholder="Zoek begrip, formule of commando..."
+          class="w-full sm:w-64 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${filtered.map(it => `
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs sm:text-sm font-bold text-[var(--primary)]">${escapeHtml(it.term)}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--border)] text-[var(--muted-foreground)]">${escapeHtml(it.cat || 'Ref')}</span>
+            </div>
+            <div class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${it.desc}</div>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function renderMain() {
+  const main = document.getElementById("mainContent");
+  if (state.view === "part") {
+    const part = getPart(state.activePartId);
+    main.innerHTML = state.activeTab === "quiz" ? renderQuizView(part) : renderLearnView(part);
+  } else if (state.view === "exam") {
+    main.innerHTML = renderExamView();
+  } else {
+    main.innerHTML = renderCheatsheetView();
+  }
+}
+
+function renderAll() {
+  renderSidebar();
+  renderHeader();
+  renderMain();
+  syncNotesScope(false);
+  updateTeacherAudioUI();
+}
+
+function getAnsStore(mode) { return mode === "exam" ? state.exam.answers : state.answers; }
+function getQuestionForKey(mode, qKey) {
+  if (mode === "exam") {
+    const idx = parseInt(qKey.replace("exam_", ""), 10);
+    return getQuestionById(state.exam.qIds[idx]);
+  }
+  return getQuestionById(qKey);
+}
+
+function selectMc(mode, qKey, optIdx) {
+  const store = getAnsStore(mode);
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: optIdx });
+  saveState();
+  renderMain();
+}
+function setDraftValue(mode, qKey, val) {
+  const store = getAnsStore(mode);
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: val });
+  saveState();
+}
+function setMatchPick(mode, qKey, pairIdx, val) {
+  const store = getAnsStore(mode);
+  const cur = (store[qKey] && typeof store[qKey].value === "object") ? Object.assign({}, store[qKey].value) : {};
+  cur[pairIdx] = val;
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: cur });
+  saveState();
+}
+function refreshLivePreview(qKey) {
+  const ta = document.getElementById("inp-" + qKey);
+  const iframe = document.getElementById("prev-" + qKey);
+  if (ta && iframe) iframe.srcdoc = ta.value;
+}
+function submitQuestion(mode, qKey) {
+  const q = getQuestionForKey(mode, qKey);
+  if (!q) return;
+  const store = getAnsStore(mode);
+  const cur = store[qKey] || {};
+  let val = cur.value;
+  if ((q.type === "short" || q.type === "code") && val === undefined) {
+    const el = document.getElementById("inp-" + qKey);
+    val = el ? el.value : (q.starter || "");
+  }
+  const res = evaluateQuestion(q, val);
+  store[qKey] = { value: val, submitted: true, correct: res.correct, checks: res.checks };
+  saveState();
+  renderAll();
+}
+function retryQuestion(mode, qKey) {
+  const store = getAnsStore(mode);
+  if (store[qKey]) {
+    store[qKey].submitted = false;
+    saveState();
+    renderAll();
+  }
+}
+function toggleHint(qKey) {
+  const el = document.getElementById("hint-" + qKey);
+  if (el) el.classList.toggle("hidden");
+}
+function resetPartQuiz(partId) {
+  const p = getPart(partId);
+  for (const q of p.questions) delete state.answers[q.id];
+  saveState();
+  renderAll();
+}
+function confirmReset() {
+  if (confirm("Alle voortgang en quizscores voor dit vak wissen? (Je notities blijven bewaard.)")) {
+    state = structuredClone(DEFAULT_STATE);
+    saveState();
+    renderAll();
+  }
+}
+
+/* ============================================================================
+   SPLIT-SCREEN NOTITIES & APPLE PENCIL PAPIER (50/50 + per hoofdstuk)
+   ============================================================================ */
+const NOTES_PREFS_KEY = "hogent_notes_prefs_v1";
+function loadNotesPrefs() {
+  try {
+    return Object.assign({ open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 },
+      JSON.parse(localStorage.getItem(NOTES_PREFS_KEY) || "{}"));
+  } catch {
+    return { open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 };
+  }
+}
+let notesPrefs = loadNotesPrefs();
+function saveNotesPrefs() { try { localStorage.setItem(NOTES_PREFS_KEY, JSON.stringify(notesPrefs)); } catch {} }
+
+function getCurrentNotesScope() {
+  if (state.view === "part") {
+    const p = getPart(state.activePartId);
+    return { key: "part_" + p.id, label: `Notities · Deel ${p.id}` };
+  }
+  if (state.view === "exam") return { key: "exam", label: "Notities · Eindexamen" };
+  return { key: "cheatsheet", label: "Notities · Spiekbrief" };
+}
+function notesTextKey(scopeKey) { return `hogent_nt_${NOTES_SUBJECT}_${scopeKey}`; }
+function notesDrawKey(scopeKey) { return `hogent_nd_${NOTES_SUBJECT}_${scopeKey}`; }
+function scopeHasNotes(scopeKey) {
+  try {
+    return ((localStorage.getItem(notesTextKey(scopeKey)) || "").trim().length > 0) || Boolean(localStorage.getItem(notesDrawKey(scopeKey)));
+  } catch { return false; }
+}
+
+let currentNotesScope = null;
+let notesCanvasReady = false;
+let isDrawing = false;
+let drawUndoStack = [];
+let notesSaveTimer = null;
+
+function updateNotesLayout() {
+  const pane = document.getElementById("notesPane");
+  const toggleBtn = document.getElementById("notesToggleBtn");
+  const widthBtn = document.getElementById("notesWidthBtn");
+  if (!pane) return;
+
+  pane.classList.toggle("hidden", !notesPrefs.open);
+  pane.classList.toggle("wide", notesPrefs.wide);
+  if (toggleBtn) {
+    toggleBtn.classList.toggle("bg-[var(--primary)]", notesPrefs.open);
+    toggleBtn.classList.toggle("text-[var(--primary-foreground)]", notesPrefs.open);
+  }
+  if (widthBtn) widthBtn.textContent = notesPrefs.wide ? "Smal" : "50/50";
+  if (typeof applySidebarLayout === "function") applySidebarLayout();
+
+  const txtSec = document.getElementById("notesTextSection");
+  const drwSec = document.getElementById("notesDrawSection");
+  if (txtSec) txtSec.classList.toggle("hidden", notesPrefs.mode === "draw");
+  if (drwSec) drwSec.classList.toggle("hidden", notesPrefs.mode === "text");
+  for (const m of ["text", "draw", "both"]) {
+    const b = document.getElementById("nMode-" + m);
+    if (!b) continue;
+    const active = notesPrefs.mode === m;
+    b.style.background = active ? "var(--primary)" : "transparent";
+    b.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+  }
+  updateDrawToolbarUI();
+}
+
+function toggleNotesPane(force) {
+  notesPrefs.open = typeof force === "boolean" ? force : !notesPrefs.open;
+  saveNotesPrefs();
+  updateNotesLayout();
+  if (notesPrefs.open) {
+    initNotesCanvasOnce();
+    syncNotesScope(true);
+  }
+}
+function toggleNotesWidth() { notesPrefs.wide = !notesPrefs.wide; saveNotesPrefs(); updateNotesLayout(); }
+function setNotesMode(m) { notesPrefs.mode = m; saveNotesPrefs(); updateNotesLayout(); if (m !== "text") initNotesCanvasOnce(); }
+
+function syncNotesScope(forceReload) {
+  const sc = getCurrentNotesScope();
+  const dot = document.getElementById("notesHasDataDot");
+  if (dot) dot.classList.toggle("hidden", !scopeHasNotes(sc.key));
+  const titleEl = document.getElementById("notesScopeTitle");
+  if (titleEl) titleEl.textContent = sc.label;
+  if (!forceReload && currentNotesScope === sc.key) return;
+  currentNotesScope = sc.key;
+
+  const ta = document.getElementById("notesTextarea");
+  if (ta) { try { ta.value = localStorage.getItem(notesTextKey(sc.key)) || ""; } catch { ta.value = ""; } }
+  if (notesCanvasReady) loadDrawFromStorage(sc.key);
+}
+
+function onNotesTextInput(val) {
+  if (!currentNotesScope) currentNotesScope = getCurrentNotesScope().key;
+  const st = document.getElementById("notesSaveStatus");
+  if (st) st.textContent = "Opslaan...";
+  clearTimeout(notesSaveTimer);
+  notesSaveTimer = setTimeout(() => {
+    try { localStorage.setItem(notesTextKey(currentNotesScope), val); } catch {}
+    if (st) st.textContent = "Opgeslagen";
+    renderSidebar();
+    syncNotesScope(false);
+  }, 220);
+}
+
+function updateDrawToolbarUI() {
+  for (const t of ["pen", "marker", "eraser"]) {
+    const b = document.getElementById("dTool-" + t);
+    if (!b) continue;
+    const act = notesPrefs.tool === t;
+    b.style.background = act ? "var(--primary)" : "var(--card)";
+    b.style.color = act ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const colMap = { auto: "dCol-auto", "#2563eb": "dCol-blue", "#dc2626": "dCol-red", "#16a34a": "dCol-green" };
+  for (const [val, id] of Object.entries(colMap)) {
+    const b = document.getElementById(id);
+    if (!b) continue;
+    b.style.outline = notesPrefs.color === val ? "2px solid var(--primary)" : "none";
+    b.style.outlineOffset = "2px";
+  }
+  const po = document.getElementById("dPencilOnly");
+  if (po) {
+    po.style.background = notesPrefs.pencilOnly ? "var(--primary)" : "var(--card)";
+    po.style.color = notesPrefs.pencilOnly ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const wrap = document.getElementById("canvasWrap");
+  const pBtn = document.getElementById("dPaperBg");
+  if (wrap) {
+    wrap.classList.remove("canvas-paper-lines", "canvas-paper-grid", "canvas-paper-blank");
+    wrap.classList.add("canvas-paper-" + (notesPrefs.paper || "lines"));
+  }
+  if (pBtn) pBtn.textContent = notesPrefs.paper === "grid" ? "Ruitjes" : notesPrefs.paper === "blank" ? "Blanco" : "Lijntjes";
+}
+function setDrawTool(t) { notesPrefs.tool = t; saveNotesPrefs(); updateDrawToolbarUI(); }
+function setDrawColor(c) { notesPrefs.color = c; if (notesPrefs.tool === "eraser") notesPrefs.tool = "pen"; saveNotesPrefs(); updateDrawToolbarUI(); }
+function togglePencilOnly() { notesPrefs.pencilOnly = !notesPrefs.pencilOnly; saveNotesPrefs(); updateDrawToolbarUI(); }
+function cyclePaperBg() {
+  const order = ["lines", "grid", "blank"];
+  notesPrefs.paper = order[(order.indexOf(notesPrefs.paper) + 1) % order.length];
+  saveNotesPrefs();
+  updateDrawToolbarUI();
+}
+
+function resolveInkColor() {
+  if (notesPrefs.color === "auto") return getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim() || "#0f172a";
+  return notesPrefs.color;
+}
+
+function initNotesCanvasOnce() {
+  if (notesCanvasReady) return;
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  notesCanvasReady = true;
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+  }
+  canvas.addEventListener("pointerdown", e => {
+    if (notesPrefs.pencilOnly && e.pointerType !== "pen") return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    drawUndoStack.push(canvas.toDataURL("image/png"));
+    if (drawUndoStack.length > 15) drawUndoStack.shift();
+    isDrawing = true;
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (notesPrefs.tool === "eraser") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 24;
+      ctx.globalAlpha = 1;
+    } else if (notesPrefs.tool === "marker") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = resolveInkColor();
+      ctx.lineWidth = 18;
+      ctx.globalAlpha = 0.25;
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = resolveInkColor();
+      const pressure = (e.pointerType === "pen" && e.pressure > 0) ? (0.65 + e.pressure * 1.1) : 1;
+      ctx.lineWidth = 3.2 * pressure;
+      ctx.globalAlpha = 1;
+    }
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!isDrawing) return;
+    if (notesPrefs.pencilOnly && e.pointerType !== "pen") return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  });
+  function endStroke() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    saveDrawToStorage();
+  }
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+  loadDrawFromStorage(currentNotesScope || getCurrentNotesScope().key);
+}
+
+function saveDrawToStorage() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !currentNotesScope) return;
+  try {
+    localStorage.setItem(notesDrawKey(currentNotesScope), canvas.toDataURL("image/png"));
+    const st = document.getElementById("notesSaveStatus");
+    if (st) st.textContent = "Tekening opgeslagen";
+    renderSidebar();
+    syncNotesScope(false);
+  } catch {}
+}
+function loadDrawFromStorage(scopeKey) {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawUndoStack = [];
+  try {
+    const data = localStorage.getItem(notesDrawKey(scopeKey));
+    if (data) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0);
+      img.src = data;
+    }
+  } catch {}
+}
+function undoDraw() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !drawUndoStack.length) return;
+  const prev = drawUndoStack.pop();
+  const ctx = canvas.getContext("2d");
+  const img = new Image();
+  img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); saveDrawToStorage(); };
+  img.src = prev;
+}
+function clearDrawCanvas() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  if (!confirm("Tekening voor dit onderdeel wissen?")) return;
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  try { localStorage.removeItem(notesDrawKey(currentNotesScope)); } catch {}
+  renderSidebar();
+  syncNotesScope(false);
+}
+function downloadDrawPng() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const tmp = document.createElement("canvas");
+  tmp.width = canvas.width; tmp.height = canvas.height;
+  const tctx = tmp.getContext("2d");
+  tctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#ffffff";
+  tctx.fillRect(0, 0, tmp.width, tmp.height);
+  tctx.drawImage(canvas, 0, 0);
+  const a = document.createElement("a");
+  a.download = `${NOTES_SUBJECT}_${currentNotesScope || "notitie"}.png`;
+  a.href = tmp.toDataURL("image/png");
+  a.click();
+}
+function exportSubjectNotes() {
+  let out = `=== Notities ${COURSE_META.shortTitle} (HOGENT 26/27) ===\n\n`;
+  for (const p of COURSE_PARTS) {
+    const txt = (localStorage.getItem(notesTextKey("part_" + p.id)) || "").trim();
+    if (txt) out += `--- Deel ${p.id}: ${p.shortTitle} ---\n${txt}\n\n`;
+  }
+  const ex = (localStorage.getItem(notesTextKey("exam")) || "").trim();
+  if (ex) out += `--- Eindexamen Mix ---\n${ex}\n\n`;
+  const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${NOTES_SUBJECT}_notities.txt`;
+  a.click();
+}
+
+// Zijmenu altijd sluitbaar op iPad (ook in split-screen & landscape)
+const SIDEBAR_COLLAPSED_KEY = "hogent_sidebar_collapsed_v1";
+let sidebarCollapsed = (() => {
+  try { return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1"; } catch { return false; }
+})();
+let sidebarDrawerOpen = false;
+
+function isSidebarDrawerMode() {
+  return (typeof window !== "undefined" && window.innerWidth <= 900) || (notesPrefs.open && notesPrefs.wide);
+}
+function applySidebarLayout() {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("mobileOverlay");
+  const menuBtn = document.getElementById("sidebarMenuBtn");
+  if (!sb) return;
+  const drawerMode = isSidebarDrawerMode();
+  if (drawerMode) {
+    sb.style.display = "";
+    sb.classList.toggle("collapsed", !sidebarDrawerOpen);
+    sb.classList.toggle("drawer-open", sidebarDrawerOpen);
+    sb.classList.toggle("open", sidebarDrawerOpen);
+    if (ov) ov.classList.toggle("hidden", !sidebarDrawerOpen);
+  } else {
+    sidebarDrawerOpen = false;
+    sb.classList.remove("drawer-open", "open");
+    sb.style.display = "";
+    sb.classList.toggle("collapsed", sidebarCollapsed);
+    if (ov) ov.classList.add("hidden");
+  }
+  if (menuBtn) {
+    const isVisible = drawerMode ? sidebarDrawerOpen : !sidebarCollapsed;
+    menuBtn.textContent = isVisible ? "✕ Menu" : "☰ Menu";
+    menuBtn.setAttribute("aria-expanded", String(isVisible));
+  }
+}
+function closeSidebarExplicit() {
+  if (isSidebarDrawerMode()) sidebarDrawerOpen = false;
+  else { sidebarCollapsed = true; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "1"); } catch {} }
+  applySidebarLayout();
+}
+function toggleSidebarExplicit() {
+  if (isSidebarDrawerMode()) sidebarDrawerOpen = !sidebarDrawerOpen;
+  else { sidebarCollapsed = !sidebarCollapsed; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, sidebarCollapsed ? "1" : "0"); } catch {} }
+  applySidebarLayout();
+}
+const _origToggleSidebar = toggleSidebar;
+toggleSidebar = function(open) {
+  if (typeof open === "undefined") { toggleSidebarExplicit(); return; }
+  if (open) {
+    if (isSidebarDrawerMode()) sidebarDrawerOpen = true;
+    else { sidebarCollapsed = false; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "0"); } catch {} }
+  } else {
+    sidebarDrawerOpen = false;
+  }
+  applySidebarLayout();
+};
+window.addEventListener("resize", () => applySidebarLayout());
+
+/* ============================================================================
+   DOCENT-AUDIO SPELER (4 natuurlijke stemmen + volledige tekst & tabellen)
+   ============================================================================ */
+const AUDIO_VOICES = [
+  { id: "fenna", label: "Fenna · Nederlands (natuurlijk)" },
+  { id: "emma",  label: "Emma · Warm & zacht" },
+  { id: "brian", label: "Brian · Rustige mannenstem" },
+  { id: "dena",  label: "Dena · Vlaams (HOGENT)" }
+];
+const AUDIO_VOICE_KEY = "hogent_audio_voice_v2";
+const AUDIO_SPEED_KEY = "hogent_audio_speed_v1";
+const AUDIO_SPEEDS = [0.85, 1, 1.15, 1.25, 1.5];
+const AUDIO_REMOTE_BASE = "https://seppex05-afk.github.io/hogent-studieomgeving/audio";
+const AUDIO_CACHE_V = "v2";
+
+const AUDIO_TIMESTAMPS = {"fenna":{"1":{"intro":0.0,"sec_0":36.1,"sec_1":237.4,"traps":413.4},"2":{"intro":0.0,"sec_0":33.1,"sec_1":237.3,"traps":380.2},"3":{"intro":0.0,"sec_0":40.8,"traps":209.8},"4":{"intro":0.0,"sec_0":34.4,"sec_1":129.5,"traps":286.1},"5":{"intro":0.0,"sec_0":33.3,"traps":244.5},"6":{"intro":0.0,"sec_0":38.2,"sec_1":189.4,"traps":292.2},"7":{"intro":0.0,"sec_0":36.5,"sec_1":240.2,"traps":457.3}},"emma":{"1":{"intro":0.0,"sec_0":33.4,"sec_1":212.0,"traps":369.6},"2":{"intro":0.0,"sec_0":30.0,"sec_1":207.6,"traps":337.1},"3":{"intro":0.0,"sec_0":39.1,"traps":192.5},"4":{"intro":0.0,"sec_0":32.0,"sec_1":119.2,"traps":264.3},"5":{"intro":0.0,"sec_0":30.9,"traps":204.4},"6":{"intro":0.0,"sec_0":34.9,"sec_1":174.8,"traps":266.6},"7":{"intro":0.0,"sec_0":33.8,"sec_1":222.3,"traps":419.6}},"brian":{"1":{"intro":0.0,"sec_0":33.8,"sec_1":221.1,"traps":388.2},"2":{"intro":0.0,"sec_0":29.8,"sec_1":214.2,"traps":346.4},"3":{"intro":0.0,"sec_0":38.9,"traps":204.5},"4":{"intro":0.0,"sec_0":33.0,"sec_1":124.5,"traps":276.9},"5":{"intro":0.0,"sec_0":31.5,"traps":223.7},"6":{"intro":0.0,"sec_0":36.5,"sec_1":179.9,"traps":280.3},"7":{"intro":0.0,"sec_0":33.9,"sec_1":241.1,"traps":446.0}},"dena":{"1":{"intro":0.0,"sec_0":32.1,"sec_1":212.9,"traps":374.8},"2":{"intro":0.0,"sec_0":28.8,"sec_1":208.0,"traps":333.7},"3":{"intro":0.0,"sec_0":36.0,"traps":186.8},"4":{"intro":0.0,"sec_0":31.2,"sec_1":116.0,"traps":257.0},"5":{"intro":0.0,"sec_0":29.8,"traps":223.0},"6":{"intro":0.0,"sec_0":33.6,"sec_1":168.6,"traps":267.0},"7":{"intro":0.0,"sec_0":32.1,"sec_1":217.8,"traps":409.5}}};
+const TEACHER_SCRIPTS = {"1": "Welkom bij Deel 1: Talstelsels, Kommagetallen en Binair Rekenen.\n\nEerst even het grote plaatje. Computers werken uitsluitend met 0 en 1 (binair). Op het HOGENT-examen moet je zonder rekenmachine vlot kunnen omzetten tussen decimaal (grondtal 10), binair (grondtal 2), octaal (grondtal 8) en hexadecimaal (grondtal 16) — óók met kommagetallen zoals (101,001)₂ en (73,8)₁₆!\n\n1. De 4 talstelsels en machten van 2 uit het hoofd.\n\nIn ons gewone decimale talstelsel (grondtal 10) heeft elke positie een waarde van een macht van 10 (1, 10, 100.). In het binaire talstelsel (grondtal 2) bestaan enkel de cijfers 0 en 1 (bits), en heeft elke positie een waarde van een macht van 2.\n\nOmdat lange binaire getallen moeilijk leesbaar zijn, groeperen IT'ers bits in blokjes van 3 (octaal, 0 tot en met 7) of blokjes van 4 (hexadecimaal, 0 tot en met 9 en A=10, B=11, C=12, D=13, E=14, F=15).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nTalstelsel: Decimaal. Grondtal: 10. Cijfers: 0 tot en met 9. Bits per cijfer: n.v.t. Voorbeeld: (111)₁₀.\n\nTalstelsel: Binair. Grondtal: 2. Cijfers: 0, 1. Bits per cijfer: 1 bit. Voorbeeld: (0110 1111)₂.\n\nTalstelsel: Octaal. Grondtal: 8. Cijfers: 0 tot en met 7. Bits per cijfer: 3 bits (2 tot de derde = 8). Voorbeeld: (157)₈.\n\nTalstelsel: Hexadecimaal. Grondtal: 16. Cijfers: 0–9, A–F (A=10, F=15). Bits per cijfer: 4 bits (2⁴ = 16). Voorbeeld: (6F)₁₆.\n\nLaten we dit rustig stap voor stap overlopen.\n\nKen de machten van 2 vanbuiten: 2⁰ = 1, 2¹ = 2, 2 kwadraat = 4, 2 tot de derde = 8, 2⁴ = 16, 2⁵ = 32, 2⁶ = 64, 2⁷ = 128, 2⁸ = 256, 2⁹ = 512, 2¹⁰ = 1024.\n\nHexadecimaal tussen Binair (supersnel!): elk hex-cijfer is exact 4 bits! Bv. 6 = 0110 en F (15) = 1111, dus (6F)₁₆ = (0110 1111)₂.\n\nDecimaal, wat geeft: Hexadecimaal zonder rekenmachine: deel door 16 met rest! Voor 111: 111 = 6 maal 16 + 15. Quotiënt is 6, rest is 15 = F, wat geeft: antwoord (6F)₁₆!\n\n2. Kommagetallen omzetten (Klassieke HOGENT-examenvraag!).\n\nAchter de komma lopen de machten gewoon negatief verder! In het binaire stelsel zijn de posities na de komma 2⁻¹ = 0,5, 2⁻ kwadraat = 0,25, 2⁻ tot de derde = 0,125 en 2⁻⁴ = 0,0625.\n\nVoor hexadecimaal naar binair met een komma geldt exact dezelfde 4-bit regel aan beide kanten van de komma!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nPositie na komma (binair): 1e cijfer (2⁻¹). Breuk: 1/2. Decimale waarde: 0,5.\n\nPositie na komma (binair): 2e cijfer (2⁻ kwadraat). Breuk: 1/4. Decimale waarde: 0,25.\n\nPositie na komma (binair): 3e cijfer (2⁻ tot de derde). Breuk: 1/8. Decimale waarde: 0,125.\n\nPositie na komma (binair): 4e cijfer (2⁻⁴). Breuk: 1/16. Decimale waarde: 0,0625.\n\nLaten we dit rustig stap voor stap overlopen.\n\nEcht HOGENT-examen: zet (101,001)₂ om naar decimaal. Voor de komma: 1 maal 4 + 0 maal 2 + 1 maal 1 = 5. Na de komma: 0 maal 0,5 + 0 maal 0,25 + 1 maal 0,125 = 0,125. Samen: 5,125!\n\nEcht HOGENT-examen: zet (73,8)₁₆ om naar binair. Vervang elk hex-cijfer door 4 bits: 7 = 0111, 3 = 0011, na de komma 8 = 1000. Samen: 1110011,1 (voorloop- en naloopnullen mag je weglaten!).\n\nDecimaal kommadeel, wat geeft: Binair: blijf vermenigvuldigen met 2 en noteer het getal vóór de komma! Bv. 0,625 maal 2 = 1,25 (noteer 1), wat geeft: 0,25 maal 2 = 0,5 (noteer 0), wat geeft: 0,5 maal 2 = 1,0 (noteer 1), wat geeft: (0,101)₂.\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nHex naar binair vergeten aan te vullen tot 4 bits: (73)₁₆ is NIET 111 + 11 (= 11111), maar 0111 + 0011 (= 1110011)! Elk hex-cijfer MOET 4 bits krijgen!\n\nResten in omgekeerde volgorde lezen: bij herhaald delen door 2 of 16 lees je de resten altijd van onder naar boven (laatste rest is het meest linkse cijfer).\n\nBinair optellen carry vergeten: 1 + 1 = 10₂ (schrijf 0, onthoud 1) en 1 + 1 + 1 = 11₂ (schrijf 1, onthoud 1).\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "2": "Welkom bij Deel 2: Negatieve Getallen, 2's Complement en Overflow.\n\nEerst even het grote plaatje. Computers gebruiken 2's complement om negatieve gehele getallen voor te stellen omdat er maar één nul bestaat en optellen/aftrekken met dezelfde schakeling werkt. Leer het bereik (-128 tot en met +127 voor 8 bits), de snelle omzettruc én de exacte HOGENT overflow-regel!\n\n1. Waarom 2's complement? (versus Teken + absolute waarde).\n\nBij teken + absolute waarde (sign-magnitude) is de meest linkse bit het teken (0 = +, 1 = −), maar dat geeft een probleem: er bestaan twee voorstellingen voor 0 (0000 0000 = +0 en 1000 0000 = −0) en je kunt getallen niet gewoon binair optellen.\n\nIn 2's complement op n bits krijgt de meest linkse bit (tekenbit) het negatieve gewicht −2ⁿ⁻¹ (bij 8 bits is dat −128!). Alle andere bits houden hun positieve gewicht (64, 32, 16, 8, 4, 2, 1).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nEigenschap (8-bit = 1 byte): Gewichten van links naar rechts. Waarde / Regel: -128, 64, 32, 16, 8, 4, 2, 1.\n\nEigenschap (8-bit = 1 byte): Kleinste getal (8-bit). Waarde / Regel: 1000 0000 = −128.\n\nEigenschap (8-bit = 1 byte): Grootste getal (8-bit). Waarde / Regel: 0111 1111 = +127.\n\nEigenschap (8-bit = 1 byte): Decimaal −1. Waarde / Regel: 1111 1111 (= −128 + 127 = −1).\n\nEigenschap (8-bit = 1 byte): Decimaal 0. Waarde / Regel: Enkel 0000 0000 (unieke nul!).\n\nLaten we dit rustig stap voor stap overlopen.\n\nNegatief getal omzetten naar 8-bit 2's complement (bijvoorbeeld −15): Stap 1: schrijf +15 in 8 bits = 0000 1111. Stap 2: inverteer alle bits (1's complement) = 1111 0000. Stap 3: tel er 1 bij op = 1111 0001!\n\nSupersnelle truc: lees van rechts naar links, kopieer alle nullen tot en met de allereerste 1, en flip alles links daarvan! Voor 0000 1111: houd de laatste 1, flip de rest, wat geeft: 1111 0001!\n\nControle via gewichten: 1111 0001 = −128 + 64 + 32 + 16 + 1 = −15. Klopt 100%!\n\n2. Optellen, Aftrekken en de HOGENT Overflow-regel.\n\nAftrekken in 2's complement is gewoon optellen met het tegengestelde: A − B = A + (−B). Een eventuele 9e bit (carry naar buiten) laat je gewoon vallen.\n\nWanneer treedt er OVERFLOW op? Wanneer het echte wiskundige resultaat buiten het bereik [−128, +127] valt! Op het HOGENT-examen moet je dit op twee manieren kunnen verantwoorden:.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nOverflow-controle: Carry-regel (officiële HOGENT-verantwoording!). Hoe controleer je dit?: WEL overflow als carry NAAR de tekenbit niet gelijk aan carry UIT de tekenbit. Zijn ze gelijk (beide 0 of beide 1)? Dan GEEN overflow!\n\nOverflow-controle: Teken-check (snelle controle). Hoe controleer je dit?: Positief + Positief, wat geeft: Negatief? Overflow! Negatief + Negatief, wat geeft: Positief? Overflow! Positief + Negatief kan NOOIT overflow geven!\n\nLaten we dit rustig stap voor stap overlopen.\n\nWaarom gaf (-120) + (-15) overflow? Twee negatieve getallen (tekenbit 1) leverden een positief resultaat (tekenbit 0) op, en de carry naar de tekenbit was 0 terwijl de carry uit de tekenbit 1 was!\n\nPas op bij een carry naar buiten ZONDER overflow: bijvoorbeeld (-1) + (+1) = 1111 1111 + 0000 0001 = (1) 0000 0000. Hier is carry naar tekenbit = 1 én carry uit tekenbit = 1, wat geeft: ze zijn GELIJK, wat geeft: GEEN overflow, resultaat is gewoon 0!\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nDenken dat 'carry naar buiten = overflow': FOUT! Bij (-1) + (+1) is er een carry naar buiten, maar GEEN overflow. Alleen wanneer carry_in_tekenbit niet gelijk aan carry_out_tekenbit is er overflow!\n\nBereik verkeerd onthouden: bij n bits is het bereik van 2's complement altijd −2ⁿ⁻¹ tot en met +2ⁿ⁻¹ − 1 (voor 8 bits: −128 tot en met +127, niet −127 tot en met +128!).\n\nVergeten vooraan aan te vullen tot 8 bits: schrijf altijd eerst alle 8 bits uit vóór je inverteert en +1 doet!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "3": "Welkom bij Deel 3: I-triple-E zevenhonderdvierenvijftig Vlottende Komma (Single Precision / binary32).\n\nEerst even het grote plaatje. In I-triple-E zevenhonderdvierenvijftig binary32 (32 bits = 8 hex-cijfers) wordt elk kommagetal opgeslagen als 1 tekenbit (S), 8 exponentbits (E met bias 127) en 23 mantissebits (M, met impliciete 1 voor de komma). Leer de 4 vaste stappen om elke hex-code foutloos om te zetten naar een decimaal getal!\n\n1. De 3 onderdelen van I-triple-E zevenhonderdvierenvijftig binary32 (32 bits).\n\nVergelijk vlottende komma met wetenschappelijke notatie, maar dan met grondtal 2: ± (1,mantisse)₂ maal 2^(E − 127). Omdat elk genormeerd binair getal altijd met een 1 vóór de komma begint, slaat I-triple-E zevenhonderdvierenvijftig die 1 niet op (de impliciete / verborgen bit)!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nVeld: Tekenbit (S). Aantal bits: 1 bit (bit 31). Betekenis en formule: 0 = positief (+), 1 = negatief (−).\n\nVeld: Exponent (E). Aantal bits: 8 bits (bits 30.23). Betekenis en formule: Opgeslagen met bias +127! Echte exponent = E − 127.\n\nVeld: Mantisse / Fractie (M). Aantal bits: 23 bits (bits 22.0). Betekenis en formule: De cijfers achter de komma: de echte mantisse is (1,M)₂.\n\nLaten we dit rustig stap voor stap overlopen.\n\nOmgekeerd (decimaal, wat geeft: binary32 hex), bijvoorbeeld −6,5: (1) Teken S = 1. (2) 6,5 = (110,1)₂. (3) Normeer: (1,101)₂ maal 2 kwadraat. (4) Biased exponent E = 2 + 127 = 129 = 10000001₂. (5) Mantisse M = 101000.0. (6) Groepeer per 4 bits: 1100 0000 1101 0000. = (C0D0 0000)₁₆!\n\nBelangrijke theorievraag: Kan binary32 alle reële getallen de reële getallen voorstellen? NEE! Met 32 bits kun je maximaal 2 tot de derde kwadraat patronen voorstellen (eindig veel), terwijl de reële getallen oneindig is (bijvoorbeeld 0,1 heeft een oneindige binaire breuk en wordt afgerond!).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nDe bias 127 vergeten af te trekken (of op te tellen): E in de bits is altijd echte_exponent + 127. Een echte exponent van 0 geeft dus E = 127 = 0111 1111!\n\nDe verborgen 1 voor de komma vergeten: als M = 01000., dan is de mantisse 1,01₂ (= 1,25), NIET 0,01₂!\n\nFout groeperen na bit 1: de exponent begint bij bit 2 van het eerste hex-cijfer (1 bit S + 8 bits E = 9 bits, dus E loopt tot en met de eerste bit van het 3e hex-cijfer!).\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "4": "Welkom bij Deel 4: Foutdetectie en Foutcorrectie (Pariteitsbit en Hamming-code).\n\nEerst even het grote plaatje. Tijdens datatransmissie kunnen bits omklappen door ruis. Een pariteitsbit detecteert 1 bitfout (maar mist 2 bitfouten!). Een Hamming-code gebruikt slimme overlappende pariteitsbits op posities 1, 2, 4, 8 om een enkele bitfout niet alleen te detecteren, maar ook exact aan te wijzen én te verbeteren!\n\n1. Even en Oneven Pariteitsbit (Foutdetectie).\n\nBij even pariteit kies je de pariteitsbit (0 of 1) zo dat het totale aantal enen in het hele bericht even is. Bij oneven pariteit maak je het totaal aantal enen oneven.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nSituatie na verzenden (even pariteit): 0 bitfouten (bijvoorbeeld 1100110 0, wat geeft: 1100110 0). Aantal enen ontvangen: 4 (even). Detecteert pariteit de fout?: Geen fout.\n\nSituatie na verzenden (even pariteit): 1 bitfout (bijvoorbeeld 1100110 0, wat geeft: 1100111 0). Aantal enen ontvangen: 5 (oneven). Detecteert pariteit de fout?: WEL gedetecteerd! (maar je weet niet welke bit).\n\nSituatie na verzenden (even pariteit): 2 bitfouten (bijvoorbeeld 1100110 0, wat geeft: 1100111 1). Aantal enen ontvangen: 6 (even!). Detecteert pariteit de fout?: NIET gedetecteerd! (twee fouten heffen elkaar op).\n\n2. Hamming-afstand en Hamming-code corrigeren (HOGENT-stappenplan!).\n\nDe Hamming-afstand tussen twee even lange codewoorden is het aantal posities waarop ze van elkaar verschillen. Heeft een code minimale Hamming-afstand d, dan kan ze tot d − 1 fouten detecteren en tot ⌊(d − 1) / 2⌋ fouten corrigeren.\n\nIn een Hamming-code staan de pariteitsbits op alle machten van 2: posities 1, 2, 4, 8. Alle overige posities (3, 5, 6, 7, 9, 10, 11, 12, 13.) zijn de databits!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nPariteitsbit: P1 (positie 1). Welke posities controleert deze bit? (tel vanaf 1!): 1 nemen, 1 overslaan: 1, 3, 5, 7, 9, 11, 13 (alle oneven posities).\n\nPariteitsbit: P2 (positie 2). Welke posities controleert deze bit? (tel vanaf 1!): 2 nemen, 2 overslaan: 2, 3, 6, 7, 10, 11.\n\nPariteitsbit: P4 (positie 4). Welke posities controleert deze bit? (tel vanaf 1!): 4 nemen, 4 overslaan: 4, 5, 6, 7, 12, 13.\n\nPariteitsbit: P8 (positie 8). Welke posities controleert deze bit? (tel vanaf 1!): 8 nemen, 8 overslaan: 8, 9, 10, 11, 12, 13.\n\nLaten we dit rustig stap voor stap overlopen.\n\nStap 1: Nummer de ontvangen bits van links naar rechts als 1, 2, 3, 4.\n\nStap 2: Check P1, P2, P4, P8 op even pariteit. Tel de nummers op van elke groep die FOUT (oneven) is!\n\nStap 3: Die som is exact het nummer van de foute bit! Flip die bit en haal daarna posities 1, 2, 4, 8 weg om het zuivere datawoord over te houden.\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nDe pariteitsbits laten staan in het eindantwoord: als het HOGENT-examen vraagt naar het originele datawoord, moet je posities 1, 2, 4, 8 weghalen nádat je de foute bit hebt geflipt!\n\nEven aantal bitfouten bij pariteit: bij 2, 4 of 6 fouten blijft de pariteit kloppen — de fout wordt dus NIET gedetecteerd!\n\nFout bij de foutpositie 0: als álle pariteitscontroles kloppen (som = 0), dan is er geen fout gebeurd.\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "5": "Welkom bij Deel 5: Booleaanse Algebra, Axioma's en Vereenvoudigen.\n\nEerst even het grote plaatje. In de Boole-algebra B = ({0,1}, +., ¯, 0, 1) stelt + de OR-operator voor. de AND-operator en een streep boven een letter (of niet ) de NOT-operator. Op het HOGENT-examen moet je uitdrukkingen stap voor stap vereenvoudigen én bij elke stap de juiste wet benoemen!\n\n1. De essentiële wetten en axioma's van Booleaanse Algebra.\n\nLet op: in Booleaanse algebra gedraagt + zich anders dan in gewone wiskunde! Zo is x + x = x (idempotentie) en x + 1 = 1 (dominantie) — én distributiviteit werkt in twee richtingen (ook + over.!).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nWet / Axioma: Commutativiteit. Met OR (+): x + y = y + x. Met AND (. ): x. y = y. x.\n\nWet / Axioma: Associativiteit. Met OR (+): (x + y) + z = x + (y + z). Met AND (. ): (x. y). z = x. (y. z).\n\nWet / Axioma: Distributiviteit. Met OR (+): x + (y. z) = (x + y). (x + z). Met AND (. ): x. (y + z) = (x. y) + (x. z).\n\nWet / Axioma: Neutrale elementen. Met OR (+): x + 0 = x. Met AND (. ): x. 1 = x.\n\nWet / Axioma: Dominantie (opslorping). Met OR (+): x + 1 = 1. Met AND (. ): x. 0 = 0.\n\nWet / Axioma: Complement. Met OR (+): x + x̄ = 1. Met AND (. ): x. x̄ = 0.\n\nWet / Axioma: Idempotentie. Met OR (+): x + x = x. Met AND (. ): x. x = x.\n\nWet / Axioma: Absorptie (examengoud!). Met OR (+): x + (x. y) = x. Met AND (. ): x. (x + y) = x.\n\nWet / Axioma: Wetten van De Morgan. Met OR (+): (x + y)̄ = x̄. ȳ. Met AND (. ): (x. y)̄ = x̄ + ȳ.\n\nLaten we dit rustig stap voor stap overlopen.\n\nDe Morgan ezelsbruggetje ('Breek de lijn, draai het teken'): knip de lange streep boven x + y door in twee korte streepjes en verander + in. (en omgekeerd)!\n\nAbsorptie herkennen op het examen: zie je y + (y. z) of y + (x. y)? Dan slokt y de hele term met y op, en blijft er gewoon y over! (Bewijs: y. 1 + y. z = y. (1 + z) = y. 1 = y.).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nDe Morgan verkeerd toepassen: (x + y)̄ is NIET x̄ + ȳ — je MOET het teken ertussen omklappen naar.!\n\nPrioriteit vergeten: eerst NOT (¯), dan AND (. ), en pas als laatste OR (+) — net zoals vermenigvuldigen vóór optellen!\n\nIdempotentie versus Absorptie verwarren op het examen: y. y = y is Idempotentie. y + (y. z) = y is Absorptie!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "6": "Welkom bij Deel 6: Karnaugh-kaarten (K-maps), D-N-V/C-N-V en Logische Poorten.\n\nEerst even het grote plaatje. Met een Karnaugh-kaart vereenvoudig je Booleaanse functies visueel zonder ingewikkeld rekenwerk. Leer de Gray-code volgorde (00, 01, 11, 10), rechthoeken van 1/2/4/8, het verschil tussen D-N-V en C-N-V, en alle logische poorten (AND, OR, NOT, NAND, NOR, XOR)!\n\n1. Karnaugh-kaarten lezen, vereenvoudigen, D-N-V en C-N-V.\n\nIn een Karnaugh-kaart staan aangrenzende kolommen altijd in Gray-code: 00, 01, 11, 10 (dus x̄ȳ, x̄y, xy, xȳ), zodat er tussen elke twee buurvakjes — én tussen de linker- en rechterrand! — altijd maar één variabele verandert.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nBegrip: Minimale vorm via ENEN. Hoe werk je op het examen?: Omcirkel alle 1'en met zo weinig mogelijk, zo groot mogelijke rechthoeken van grootte 1, 2, 4 of 8. Per rechthoek schrijf je een product (AND) van de variabelen die constant blijven, en je telt de rechthoeken op (+).\n\nBegrip: Minimale vorm via NULLEN. Hoe werk je op het examen?: Soms zijn er minder 0'en! Omcirkel alle 0'en: per rechthoek schrijf je een som (OR) met omgekeerde variabelen (0, wat geeft: x, 1, wat geeft: x̄), en je vermenigvuldigt de rechthoeken (. ).\n\nBegrip: D-N-V (Disjunctieve Normaalvorm). Hoe werk je op het examen?: Som (+) van alle mintermen (elke rij/cel waar f = 1, met álle variabelen erin).\n\nBegrip: C-N-V (Conjunctieve Normaalvorm). Hoe werk je op het examen?: Product (. ) van alle maxtermen (elke rij/cel waar f = 0, met álle variabelen omgekeerd erin!).\n\nLaten we dit rustig stap voor stap overlopen.\n\nOverlappen is toegestaan én slim! In het HOGENT-voorbeeld hierboven gebruik je de 1 linksboven (0,0,0) in TWEE rechthoeken: de rij van 4 (z̄) én de kolom van 2 (x̄. ȳ). Daardoor valt z weg en wordt de formule korter!\n\nC-N-V-truc (nul-cellen): voor de 0 op (x=0, y=1, z=1) schrijf je (x + ȳ + z̄), want als je 0, 1, 1 invult krijg je 0 + 0 + 0 = 0!\n\n2. De 6 Logische Poorten in schakelingen.\n\nEen logische schakeling zet een Booleaanse formule om in hardware-poorten. Lees een schakeling altijd van links (ingangen) naar rechts (uitgang) en noteer na elke poort de tussenformule!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nPoort: AND (EN). Formule: a. b. Wanneer is uitgang = 1?: Enkel als ALLE ingangen 1 zijn.\n\nPoort: OR (OF). Formule: a + b. Wanneer is uitgang = 1?: Als minstens één ingang 1 is.\n\nPoort: NOT (NIET). Formule: ā. Wanneer is uitgang = 1?: Keert 0 om naar 1 en 1 naar 0 (bolletje op uitgang!).\n\nPoort: NAND. Formule: (a. b)̄. Wanneer is uitgang = 1?: Altijd 1, BEHALVE als beide ingangen 1 zijn (universele poort!).\n\nPoort: NOR. Formule: (a + b)̄. Wanneer is uitgang = 1?: Enkel 1 als ALLE ingangen 0 zijn (universele poort!).\n\nPoort: XOR (Exclusieve OF). Formule: a XOR b = (a. b̄) + (ā. b). Wanneer is uitgang = 1?: Enkel 1 als de ingangen VERSCHILLEN (0,1 of 1,0).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nKolomvolgorde fout schrijven: schrijf NOOIT 00, 01, 10, 11 in een Karnaugh-kaart — de derde en vierde kolom MOETEN 11, 10 zijn (Gray-code)!\n\nRechthoek van 3 of 6 maken: ongeldig! Enkel machten van 2 (1, 2, 4, 8, 16) zijn toegelaten!\n\nC-N-V-tekens omkeren vergeten: bij C-N-V (maxtermen op de nullen) hoort bij waarde 1 een negatie (x̄) en bij waarde 0 géén negatie (x)!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "7": "Welkom bij Deel 7: Reële Functies, Grafieken en Eindige Velden (Z_p, +. ).\n\nEerst even het grote plaatje. In het laatste deel beheers je twee pijlers uit het HOGENT-examen: (1) reële functies (domein, beeld, berg-/dalparabool, top, logaritmen en floor/ceil) en (2) eindige velden Z_p — rekenen modulo een priemgetal p, inclusief inversen en vergelijkingen oplossen!\n\n1. Reële Functies: Parabolen, Logaritmen en Floor/Ceil.\n\nEen functie koppelt aan elk element x uit het domein (toegelaten x-waarden) exact één functiewaarde y = f(x) uit het beeld (bereikte y-waarden).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nFunctietype: Tweedegraadsfunctie (parabool). Formule en kenmerken: f(x) = ax kwadraat + bx + c. Als a > 0: dalparabool (minimum). Als a: bergparabool (maximum). Top op x_top = −b / (2a)! Domein en Beeld (examencheck!): Domein = de reële getallen. Beeld bij bergparabool = ]−oneindig, y_top]. bij dalparabool = [y_top, +oneindig[.\n\nFunctietype: Logaritmische functie. Formule en kenmerken: h(x) = log_a(x) betekent: tot welke macht moet ik grondtal a verheffen om x te krijgen? Bv. log_{1/4}(4) = −1 want (1/4)⁻¹ = 4! Domein en Beeld (examencheck!): Domein = ]0, +oneindig[ (enkel strikt positieve x!). Beeld = de reële getallen.\n\nFunctietype: Floor en Ceil. Formule en kenmerken: floor(x) = ⌊x⌋ rondt altijd naar beneden af (op de getallenlijn naar links!). ceil(x) = ⌈x⌉ rondt altijd naar boven af. Domein en Beeld (examencheck!): Pas op bij negatieve getallen: floor(−1,2) = −2 (NIET −1)!\n\nLaten we dit rustig stap voor stap overlopen.\n\nEcht HOGENT-examen: g(x) = −x kwadraat − 2x + 3. Hier is a = −1, wat geeft: bergparabool! Top: x = −(−2)/(2. (−1)) = 2/(−2) = −1. Hoogte top: g(−1) = −(1) − 2(−1) + 3 = 4. Dus beeld = ]−oneindig, 4] en snijpunt y-as = (0, 3)!\n\nEcht HOGENT-examen: bereken floor(log_{1/4}(16^{0,5})). Stap 1: 16^{0,5} = √16 = 4. Stap 2: log_{1/4}(4) = −1. Stap 3: floor(−1) = −1!\n\n2. Eindige Velden (Z_p, +. ) — Modulair Rekenen.\n\nHet eindige veld Z_p = {0, 1, 2., p−1} (met p een priemgetal, bijvoorbeeld 5, 7, 11, 13) werkt als een klok met p uren: na elke optelling of vermenigvuldiging neem je de rest bij deling door p (mod p). Omdat p priem is, heeft elk getal behalve 0 een unieke multiplicatieve inverse!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nBewerking in Z_p (bijvoorbeeld Z_7): Optellen a + b mod p. Betekenis: Tel op en neem rest bij deling door p. Voorbeeld in Z_7: 5 + 4 = 9 congruent met 2 (mod 7).\n\nBewerking in Z_p (bijvoorbeeld Z_7): Additieve inverse −a. Betekenis: Welk getal x geeft a + x congruent met 0 (mod p)? Voorbeeld in Z_7: −3 congruent met 4 (mod 7) want 3 + 4 = 7 congruent met 0.\n\nBewerking in Z_p (bijvoorbeeld Z_7): Vermenigvuldigen a. b mod p. Betekenis: Vermenigvuldig en neem rest bij deling door p. Voorbeeld in Z_7: 4. 5 = 20 congruent met 6 (mod 7).\n\nBewerking in Z_p (bijvoorbeeld Z_7): Multiplicatieve inverse a⁻¹. Betekenis: Welk getal x geeft a. x congruent met 1 (mod p)? Voorbeeld in Z_7: 3⁻¹ congruent met 5 (mod 7) want 3. 5 = 15 congruent met 1!\n\nBewerking in Z_p (bijvoorbeeld Z_7): Delen b / a. Betekenis: Vermenigvuldig met de inverse: b. a⁻¹ mod p! Voorbeeld in Z_7: 2 / 3 = 2. 3⁻¹ = 2. 5 = 10 congruent met 3 (mod 7).\n\nLaten we dit rustig stap voor stap overlopen.\n\nVergelijking oplossen in Z_7: los 3x + 5 congruent met 2 (mod 7) op. Stap 1: trek 5 af (of tel +2 op): 3x congruent met 2 − 5 = −3 congruent met 4 (mod 7). Stap 2: vermenigvuldig beide leden met 3⁻¹ = 5: x congruent met 4. 5 = 20 congruent met 6 (mod 7). Controle: 3. 6 + 5 = 23 = 3 maal 7 + 2 congruent met 2. Klopt!\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nWaarom MOET p een priemgetal zijn voor een veld Z_p? In Z_6 (geen priem!) is 2. 3 = 6 congruent met 0 (nuldelers!), dus 2 en 3 hebben géén multiplicatieve inverse!\n\nNegatieve floor fout afronden: floor(−2,3) is −3, NIET −2!\n\nSnijpunt y-as vs nulpunt: snijpunt met y-as vind je door x = 0 in te vullen. nulpunten (snijpunten x-as) door f(x) = 0 op te lossen!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!"};
+
+let audioPartLoaded = null;
+let audioVoiceLoaded = null;
+let audioShowTranscript = false;
+let audioLoading = false;
+let audioErrorMsg = "";
+let audioPendingSeek = null;
+let audioPendingRatio = null;
+
+function getAudioVoice() {
+  try {
+    const v = localStorage.getItem(AUDIO_VOICE_KEY);
+    if (AUDIO_VOICES.some(x => x.id === v)) return v;
+  } catch {}
+  return "fenna";
+}
+function getAudioSpeed() {
+  try {
+    const v = parseFloat(localStorage.getItem(AUDIO_SPEED_KEY));
+    return AUDIO_SPEEDS.includes(v) ? v : 1;
+  } catch { return 1; }
+}
+function getAudioUrl(partId, voiceId) {
+  const rel = `audio/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+  const onPages = (typeof location !== "undefined") && (location.hostname === "seppex05-afk.github.io");
+  return onPages ? rel : `${AUDIO_REMOTE_BASE}/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+}
+function applyPendingSeek(el) {
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+  if (audioPendingSeek !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingSeek));
+    audioPendingSeek = null;
+    try { el.currentTime = target; } catch {}
+  } else if (audioPendingRatio !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingRatio * el.duration));
+    audioPendingRatio = null;
+    try { el.currentTime = target; } catch {}
+  }
+}
+function getTeacherAudioEl() {
+  let el = document.getElementById("teacherAudio");
+  if (!el) {
+    el = document.createElement("audio");
+    el.id = "teacherAudio";
+    el.preload = "metadata";
+    document.body.appendChild(el);
+    el.addEventListener("timeupdate", updateTeacherAudioUI);
+    el.addEventListener("loadedmetadata", () => { applyPendingSeek(el); updateTeacherAudioUI(); });
+    el.addEventListener("canplay", () => { applyPendingSeek(el); audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("waiting", () => { audioLoading = true; updateTeacherAudioUI(); });
+    el.addEventListener("playing", () => { audioLoading = false; audioErrorMsg = ""; updateTeacherAudioUI(); });
+    el.addEventListener("play", () => { audioErrorMsg = ""; updateTeacherAudioUI(); });
+    el.addEventListener("pause", () => { audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("ended", () => { audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("error", () => {
+      audioLoading = false;
+      if (audioPartLoaded !== null) {
+        audioErrorMsg = "Audio kon niet laden. Controleer je internetverbinding en tik opnieuw op Afspelen.";
+        updateTeacherAudioUI();
+      }
+    });
+  }
+  return el;
+}
+function fmtAudioTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function getActiveAudioSectionLabel(partId) {
+  const el = document.getElementById("teacherAudio");
+  const voice = audioVoiceLoaded || getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || null;
+  if (!el || !offsets || audioPartLoaded !== partId || !isFinite(el.currentTime)) return "";
+  const t = el.currentTime + 0.35;
+  const part = COURSE_PARTS.find(p => p.id === partId);
+  if (!part) return "";
+  const entries = [{ key: "intro", label: "Inleiding & In 30 seconden", t: offsets.intro || 0 }];
+  part.sections.forEach((sec, i) => { const k = "sec_" + i; if (offsets[k] !== undefined) entries.push({ key: k, label: sec.heading, t: offsets[k] }); });
+  if (offsets.traps !== undefined) entries.push({ key: "traps", label: "Examen-valkuilen", t: offsets.traps });
+  let current = entries[0];
+  for (const e of entries) { if (t >= e.t) current = e; }
+  return current ? current.label : "";
+}
+function renderTeacherAudioCard(part) {
+  const el = document.getElementById("teacherAudio");
+  const voice = getAudioVoice();
+  const samePart = audioPartLoaded === part.id && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
+  const speed = getAudioSpeed();
+  const cur = (samePart && el && isFinite(el.currentTime)) ? el.currentTime : 0;
+  const dur = (samePart && el && isFinite(el.duration) && el.duration > 0) ? el.duration : 0;
+  const pct = dur > 0 ? Math.round((cur / dur) * 100) : 0;
+  const script = TEACHER_SCRIPTS[part.id] || "";
+  const activeSec = samePart ? getActiveAudioSectionLabel(part.id) : "";
+  return `
+    <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="audioPlayBtn" onclick="toggleTeacherAudio(${part.id})"
+            class="px-3.5 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90 flex items-center gap-1.5">
+            <span>${audioLoading && samePart ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor")}</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <label for="audioVoiceSelect" class="text-xs text-[var(--muted-foreground)] font-medium">Stem:</label>
+            <select id="audioVoiceSelect" onchange="selectAudioVoice(this.value)"
+              class="text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-[var(--foreground)] px-2 py-1.5 cursor-pointer">
+              ${AUDIO_VOICES.map(v => `<option value="${v.id}" ${v.id === voice ? "selected" : ""}>${v.label}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button onclick="skipTeacherAudio(-15)" title="15 seconden terug" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">-15s</button>
+          <button onclick="skipTeacherAudio(15)" title="15 seconden vooruit" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">+15s</button>
+          <button id="audioSpeedBtn" onclick="cycleAudioSpeed()" title="Afspeelsnelheid" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold tabular-nums">${speed}×</button>
+          <button onclick="toggleTeacherTranscript()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${audioShowTranscript ? "Verberg tekst" : "Tekst"}</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <input id="audioSeekBar" type="range" min="0" max="100" value="${pct}" oninput="seekTeacherAudio(this.value)"
+          class="flex-1 accent-[var(--primary)] cursor-pointer" aria-label="Voortgang audio" />
+        <span id="audioTimeText" class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}</span>
+      </div>
+      <div id="audioNowPlaying" class="text-xs text-[var(--muted-foreground)]">
+        <span>${activeSec ? `Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(activeSec)}</strong>` : "Volledige uitleg inclusief alle tabellen & stappen — of tik bij een onderdeel op <strong>Lees voor</strong>."}</span>
+      </div>
+      <div id="audioErrorNote" class="${audioErrorMsg ? "" : "hidden"} text-xs text-[var(--error)] font-medium">${escapeHtml(audioErrorMsg)}</div>
+      ${audioShowTranscript && script ? `<div class="text-xs sm:text-sm text-[var(--foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-3 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto">${escapeHtml(script)}</div>` : ""}
+    </section>`;
+}
+function updateTeacherAudioUI() {
+  const el = document.getElementById("teacherAudio");
+  const playBtn = document.getElementById("audioPlayBtn");
+  const seek = document.getElementById("audioSeekBar");
+  const timeEl = document.getElementById("audioTimeText");
+  const speedBtn = document.getElementById("audioSpeedBtn");
+  const nowEl = document.getElementById("audioNowPlaying");
+  const errEl = document.getElementById("audioErrorNote");
+  const voice = getAudioVoice();
+  const samePart = state.view === "part" && audioPartLoaded === state.activePartId && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
+  if (playBtn) playBtn.innerHTML = `<span>${(audioLoading && samePart) ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor")}</span>`;
+  if (speedBtn) speedBtn.textContent = getAudioSpeed() + "×";
+  if (errEl) { errEl.textContent = audioErrorMsg || ""; errEl.classList.toggle("hidden", !audioErrorMsg); }
+  if (el && samePart) {
+    const cur = isFinite(el.currentTime) ? el.currentTime : 0;
+    const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 100));
+    if (timeEl) timeEl.textContent = `${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}`;
+    if (nowEl) {
+      const secLbl = getActiveAudioSectionLabel(state.activePartId);
+      if (secLbl) nowEl.innerHTML = `<span>Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(secLbl)}</strong></span>`;
+    }
+  }
+}
+function loadAndPlayTeacherAudio(partId, voiceId, seekSec, ratio) {
+  const el = getTeacherAudioEl();
+  audioErrorMsg = ""; audioLoading = true; audioPartLoaded = partId; audioVoiceLoaded = voiceId;
+  audioPendingSeek = (typeof seekSec === "number") ? seekSec : null;
+  audioPendingRatio = (typeof ratio === "number") ? ratio : null;
+  el.src = getAudioUrl(partId, voiceId);
+  el.load();
+  el.playbackRate = getAudioSpeed();
+  const p = el.play();
+  if (p && p.catch) p.catch(() => { audioLoading = false; updateTeacherAudioUI(); });
+  updateTeacherAudioUI();
+}
+function toggleTeacherAudio(partId) {
+  const el = getTeacherAudioEl();
+  const voice = getAudioVoice();
+  if (audioPartLoaded !== partId || audioVoiceLoaded !== voice || audioErrorMsg) {
+    loadAndPlayTeacherAudio(partId, voice, 0, null);
+    return;
+  }
+  if (el.paused) {
+    audioErrorMsg = ""; el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) p.catch(() => { audioErrorMsg = "Tik nog een keer om af te spelen."; updateTeacherAudioUI(); });
+  } else el.pause();
+  updateTeacherAudioUI();
+}
+function playTeacherSection(partId, secKey) {
+  const el = getTeacherAudioEl();
+  const voice = getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || {};
+  const targetSec = typeof offsets[secKey] === "number" ? offsets[secKey] : 0;
+  if (audioPartLoaded === partId && audioVoiceLoaded === voice && !audioErrorMsg && el.readyState >= 1) {
+    try { el.currentTime = targetSec; } catch { audioPendingSeek = targetSec; }
+    el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) p.catch(() => {});
+    updateTeacherAudioUI();
+    return;
+  }
+  loadAndPlayTeacherAudio(partId, voice, targetSec, null);
+}
+function selectAudioVoice(newVoiceId) {
+  if (!AUDIO_VOICES.some(v => v.id === newVoiceId)) return;
+  try { localStorage.setItem(AUDIO_VOICE_KEY, newVoiceId); } catch {}
+  const el = document.getElementById("teacherAudio");
+  const wasLoaded = (state.view === "part" && audioPartLoaded === state.activePartId);
+  const wasPlaying = Boolean(wasLoaded && el && !el.paused);
+  const ratio = (wasLoaded && el && isFinite(el.duration) && el.duration > 0) ? (el.currentTime / el.duration) : 0;
+  if (wasPlaying) loadAndPlayTeacherAudio(state.activePartId, newVoiceId, null, ratio);
+  else if (wasLoaded && el) {
+    el.pause(); audioVoiceLoaded = newVoiceId; audioPendingRatio = ratio;
+    el.src = getAudioUrl(state.activePartId, newVoiceId); el.load(); updateTeacherAudioUI();
+  } else updateTeacherAudioUI();
+}
+function skipTeacherAudio(deltaSec) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || !isFinite(el.duration)) return;
+  el.currentTime = Math.max(0, Math.min(el.duration, el.currentTime + deltaSec));
+  updateTeacherAudioUI();
+}
+function seekTeacherAudio(pct) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+  el.currentTime = (Number(pct) / 100) * el.duration;
+  updateTeacherAudioUI();
+}
+function cycleAudioSpeed() {
+  const cur = getAudioSpeed();
+  const next = AUDIO_SPEEDS[(AUDIO_SPEEDS.indexOf(cur) + 1) % AUDIO_SPEEDS.length];
+  try { localStorage.setItem(AUDIO_SPEED_KEY, String(next)); } catch {}
+  const el = document.getElementById("teacherAudio");
+  if (el) el.playbackRate = next;
+  updateTeacherAudioUI();
+}
+function toggleTeacherTranscript() { audioShowTranscript = !audioShowTranscript; renderAll(); }
+const _origOpenPartAudio = openPart;
+openPart = function(partId, tab) {
+  if (audioPartLoaded !== null && audioPartLoaded !== partId) {
+    const el = document.getElementById("teacherAudio");
+    if (el && !el.paused) el.pause();
+  }
+  _origOpenPartAudio(partId, tab);
+};
+
+const THEME_KEY = "hogent_study_theme";
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.textContent = t === "dark" ? "Licht" : "Donker";
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+}
+applyTheme(getInitialTheme());
+
+applyFontScale(loadFontScale());
+updateNotesLayout();
+renderAll();
+</script>
+</body>
+</html>
