@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Web Development I (TI) — HOGENT Interactieve Leeromgeving (26/27)</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HOGENT Studie" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html[data-theme="dark"] {
+      --background: #0f172a;
+      --content: #0f172a;
+      --card: #1e293b;
+      --sidebar: #162033;
+      --border: #334155;
+      --card-border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #334155;
+      --secondary-foreground: #f1f5f9;
+      --accent: #1e3a5f;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .code-block {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      tab-size: 4;
+    }
+    .code-editor {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      tab-size: 4;
+      resize: vertical;
+      width: 100%;
+    }
+    .code-editor:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .nav-item {
+      transition: background-color 140ms ease, border-color 140ms ease;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover { background: var(--accent); }
+    .nav-item.active {
+      background: var(--accent);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    .option-card {
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: border-color 140ms ease, background-color 140ms ease;
+      cursor: pointer;
+    }
+    .option-card:hover:not(.locked) { border-color: var(--primary); background: var(--accent); }
+    .option-card.selected { border-color: var(--primary); background: var(--accent); }
+    .option-card.correct {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 14%, var(--card));
+    }
+    .option-card.wrong {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 14%, var(--card));
+    }
+    .badge-mix {
+      background: color-mix(in srgb, var(--warning) 18%, var(--card));
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border));
+    }
+    .badge-lab {
+      background: color-mix(in srgb, var(--primary) 15%, var(--card));
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
+    }
+    .badge-ok {
+      background: color-mix(in srgb, var(--success) 15%, var(--card));
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 40%, var(--border));
+    }
+    .badge-err {
+      background: color-mix(in srgb, var(--error) 15%, var(--card));
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, var(--border));
+    }
+    .callout-trap {
+      border-left: 3px solid var(--error);
+      background: color-mix(in srgb, var(--error) 8%, var(--card));
+    }
+    .callout-tip {
+      border-left: 3px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    }
+    .callout-ok {
+      border-left: 3px solid var(--success);
+      background: color-mix(in srgb, var(--success) 10%, var(--card));
+    }
+    .progress-fill {
+      background: var(--primary);
+      transition: width 280ms ease;
+    }
+    .sidebar-desktop { width: 280px; }
+    .sidebar-desktop.collapsed { display: none; }
+    .sidebar-desktop.drawer-open {
+      display: flex !important;
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(310px, 86vw);
+      z-index: 50;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+    .notes-pane {
+      width: 390px;
+      border-left: 1px solid var(--border);
+      background: var(--card);
+    }
+    .notes-pane.wide { width: 50%; min-width: 0; }
+    .canvas-paper-blank { background-color: transparent; }
+    .canvas-paper-lines {
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, color-mix(in srgb, var(--border) 75%, transparent) 28px);
+    }
+    .canvas-paper-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #notesCanvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    @media (max-width: 900px) {
+      .sidebar-desktop { display: none; }
+      .sidebar-desktop.open,
+      .sidebar-desktop.drawer-open {
+        display: flex;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(310px, 86vw);
+        z-index: 50;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      }
+    }
+    @media (max-width: 767px) {
+      .notes-pane, .notes-pane.wide {
+        position: fixed;
+        inset: 38% 0 0 0;
+        width: 100%;
+        min-width: 0;
+        z-index: 45;
+        border-left: none;
+        border-top: 2px solid var(--primary);
+        box-shadow: 0 -10px 30px rgba(0,0,0,0.28);
+      }
+      .notes-pane.wide { inset: 8% 0 0 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/40 z-40 hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Zijbalk -->
+    <aside id="sidebar" class="sidebar-desktop shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col">
+      <div class="p-4 border-b border-[var(--border)]">
+        <a href="index.html" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] hover:underline mb-2 no-underline">← Alle vakken</a>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">HOGENT · TI 26/27</div>
+            <h1 class="text-base font-bold text-[var(--foreground)] mt-0.5 leading-snug">Web Development I</h1>
+          </div>
+          <button onclick="closeSidebarExplicit()" title="Zijmenu sluiten" class="px-2.5 py-1 text-xs font-semibold rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] shrink-0">✕ Sluit</button>
+        </div>
+
+        <div class="mt-3">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1">
+            <span>Totale beheersing</span>
+            <span id="globalScoreText" class="font-semibold text-[var(--foreground)] tabular-nums">0 / 35</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="globalProgressBar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-2 space-y-1" id="sidebarNav" aria-label="Cursusonderdelen"></nav>
+
+      <div class="p-3 border-t border-[var(--border)] space-y-1.5">
+        <button onclick="openView('exam')" id="nav-exam" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>Eindexamen Mix (10 vragen)</span>
+          <span id="examBestBadge" class="text-xs text-[var(--muted-foreground)] tabular-nums">—</span>
+        </button>
+        <button onclick="openView('cheatsheet')" id="nav-cheatsheet" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>HOGENT Examen-Spiekbrief</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Ref</span>
+        </button>
+        <button onclick="confirmReset()" class="w-full text-left px-3 py-1.5 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition-colors">
+          Voortgang wissen
+        </button>
+      </div>
+    </aside>
+
+    <!-- Hoofdinhoud + Split-Screen Notities -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="sidebarMenuBtn" onclick="toggleSidebarExplicit()" title="Zijmenu openen of sluiten" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] shrink-0">
+            ☰ Menu
+          </button>
+          <div class="min-w-0">
+            <div id="headerEyebrow" class="text-xs text-[var(--muted-foreground)] truncate">4 SP · HTML5, CSS3, Flexbox, Grid, Responsive &amp; Sass (HOGENT TI)</div>
+            <div id="headerTitle" class="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">Web Development I</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs" role="group" aria-label="Tekstgrootte">
+            <button onclick="changeFontScale(-0.15)" title="Tekst kleiner maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A−</button>
+            <button id="fontScaleLabel" onclick="resetFontScale()" title="Tekstgrootte terugzetten naar 100%" class="px-1.5 py-1 rounded hover:bg-[var(--accent)] text-[var(--muted-foreground)] tabular-nums">100%</button>
+            <button onclick="changeFontScale(0.15)" title="Tekst groter maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A+</button>
+          </div>
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]" title="Wissel licht/donker thema">Donker</button>
+          <button id="notesToggleBtn" onclick="toggleNotesPane()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] flex items-center gap-1.5" title="Open split-screen notities &amp; Apple Pencil tekencanvas">
+            <span>Notities</span>
+            <span id="notesHasDataDot" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+          </button>
+          <div class="flex items-center gap-2 shrink-0" id="headerModeTabs"></div>
+        </div>
+      </header>
+
+      <div class="flex-1 flex min-w-0 relative">
+        <main id="mainContent" class="flex-1 min-w-0 px-4 sm:px-6 py-6 w-full mx-auto" style="max-width: 960px;"></main>
+
+        <!-- Split-Screen Notities & Apple Pencil Paneel -->
+        <aside id="notesPane" class="notes-pane hidden shrink-0 flex flex-col sticky top-[57px] h-[calc(100vh-57px)] overflow-hidden" aria-label="Notities en tekenen">
+          <div class="px-3 py-2.5 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[var(--foreground)] truncate" id="notesScopeTitle">Notities · Deel 1</div>
+              <div class="text-xs text-[var(--muted-foreground)]" id="notesSaveStatus">Automatisch opgeslagen</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="toggleNotesWidth()" id="notesWidthBtn" title="Wissel tussen smal paneel en 50/50 split-screen" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] hover:bg-[var(--accent)]">Smal</button>
+              <button onclick="toggleNotesPane(false)" title="Notities sluiten" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+            </div>
+          </div>
+
+          <div class="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-0.5">
+              <button onclick="setNotesMode('text')" id="nMode-text" class="px-2.5 py-1 rounded font-semibold">Tekst</button>
+              <button onclick="setNotesMode('draw')" id="nMode-draw" class="px-2.5 py-1 rounded font-semibold">Tekenen</button>
+              <button onclick="setNotesMode('both')" id="nMode-both" class="px-2.5 py-1 rounded font-semibold">Beide</button>
+            </div>
+            <button onclick="exportSubjectNotes()" class="text-xs text-[var(--link)] hover:underline">Exporteer</button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-3 space-y-3 flex flex-col min-h-0">
+            <div id="notesTextSection" class="flex flex-col flex-1 min-h-[160px]">
+              <textarea id="notesTextarea" oninput="onNotesTextInput(this.value)" placeholder="Typ je eigen samenvatting, berekeningen, ezelsbruggetjes of schrijf met Apple Pencil Scribble..."
+                class="w-full flex-1 min-h-[160px] rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] p-3 text-sm leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"></textarea>
+            </div>
+
+            <div id="notesDrawSection" class="flex flex-col space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button onclick="setDrawTool('pen')" id="dTool-pen" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Pen</button>
+                <button onclick="setDrawTool('marker')" id="dTool-marker" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Markeer</button>
+                <button onclick="setDrawTool('eraser')" id="dTool-eraser" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Gum</button>
+                <span class="w-px h-4 bg-[var(--border)] mx-0.5"></span>
+                <button onclick="setDrawColor('auto')" id="dCol-auto" title="Standaard inkt" class="w-5 h-5 rounded-full border-2 border-[var(--border)] bg-[var(--foreground)]"></button>
+                <button onclick="setDrawColor('#2563eb')" id="dCol-blue" title="Blauw" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#2563eb"></button>
+                <button onclick="setDrawColor('#dc2626')" id="dCol-red" title="Rood" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#dc2626"></button>
+                <button onclick="setDrawColor('#16a34a')" id="dCol-green" title="Groen" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#16a34a"></button>
+                <span class="w-px h-4 bg-[var(--border)] mx-0.5"></span>
+                <button onclick="togglePencilOnly()" id="dPencilOnly" title="Alleen Apple Pencil tekent (handpalm & vingers scrollen)" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Alleen Pencil</button>
+                <button onclick="cyclePaperBg()" id="dPaperBg" title="Wissel papierstijl" class="px-2 py-1 rounded border border-[var(--border)]">Lijntjes</button>
+                <button onclick="undoDraw()" title="Ongedaan maken" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)]">↶</button>
+                <button onclick="clearDrawCanvas()" title="Tekening wissen" class="px-2 py-1 rounded border border-[var(--border)] hover:text-[var(--error)]">Wis</button>
+                <button onclick="downloadDrawPng()" title="Bewaar tekening als PNG" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)]">PNG</button>
+              </div>
+              <div id="canvasWrap" class="rounded-md border border-[var(--border)] bg-[var(--background)] overflow-hidden canvas-paper-lines">
+                <canvas id="notesCanvas" width="900" height="1150"></canvas>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">Tip: tik op <strong>Alleen Pencil</strong> om je hand op je iPad-scherm te laten rusten terwijl je schrijft of rekent.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "webdev1_hogent_2627_v1";
+const FONT_SCALE_KEY = "hogent_study_font_scale";
+const NOTES_SUBJECT = "webdev1";
+const COURSE_META = {"title": "Web Development I (TI)", "shortTitle": "Web Development I", "subtitle": "4 SP · HTML5, CSS3, Flexbox, Grid, Responsive & Sass (HOGENT TI)"};
+const COURSE_PARTS = [{"id": 1, "shortTitle": "Semantische HTML5 Basis", "title": "Deel 1: Semantische HTML5, Lijsten, Links & Afbeeldingen", "examWeight": "100% open-boek PC-examen in Chrome + VS Code (HOGENT)", "summary30s": "HTML5 beschrijft de betekenis (semantiek) en structuur van een webpagina — nooit de opmaak (dat is CSS!). Gebruik altijd semantische tags zoals <header>, <nav>, <main>, <article> en <footer> in plaats van een soep van <div>'s, en vergeet nooit alt-tekst op afbeeldingen!", "sections": [{"heading": "1. Structuur van een HTML5-document & Semantische secties", "body": "<p>Elke geldige HTML5-pagina start met <code>&lt;!DOCTYPE html&gt;</code> en <code>&lt;html lang=\"nl\"&gt;</code>. In <code>&lt;head&gt;</code> staat metadata (<code>&lt;meta charset=\"UTF-8\"&gt;</code>, <code>&lt;meta name=\"viewport\" ...&gt;</code>, <code>&lt;title&gt;</code> en <code>&lt;link rel=\"stylesheet\" href=\"css/main.css\"&gt;</code>). Alles wat de bezoeker ziet staat in <code>&lt;body&gt;</code>.</p>", "table": {"headers": ["HTML5-element", "Betekenis (semantiek)", "Wanneer gebruik je dit?"], "rows": [["<code>&lt;header&gt;</code> / <code>&lt;footer&gt;</code>", "Kop- en voetsectie", "Logo/titel bovenaan, copyright/contact onderaan (mag ook binnen een <code>&lt;article&gt;</code>)."], ["<code>&lt;nav&gt;</code>", "Hoofdnavigatie", "Menu met <code>&lt;ul&gt;&lt;li&gt;&lt;a&gt;</code>-links (niet voor elke losse link!)."], ["<code>&lt;main&gt;</code>", "De unieke hoofdinhoud van de pagina", "Mag maar <strong>één keer</strong> per pagina voorkomen!"], ["<code>&lt;article&gt;</code> vs. <code>&lt;section&gt;</code>", "Op zichzelf staand stuk vs. thematische groep", "<code>&lt;article&gt;</code> = nieuwsbericht/blogpost (kan los gedeeld worden). <code>&lt;section&gt;</code> = hoofdstuk met een eigen kop (<code>&lt;h2&gt;</code>)."], ["<code>&lt;aside&gt;</code>", "Zijdelingse/aanvullende info", "Zijbalk, kader met extra tips of gerelateerde links."], ["<code>&lt;img src='...' alt='...'&gt;</code>", "Afbeelding (leeg/void element)", "<code>alt</code> is <strong>verplicht</strong> voor toegankelijkheid (schermlezers & als afbeelding niet laadt)!"], ["<code>&lt;ul&gt;</code> / <code>&lt;ol&gt;</code> / <code>&lt;dl&gt;</code>", "Ongeordende / genummerde / definitielijst", "Alleen <code>&lt;li&gt;</code> mag rechtstreeks in <code>&lt;ul&gt;</code> of <code>&lt;ol&gt;</code> staan!"]]}, "walkthrough": ["<strong>Block vs. Inline in HTML:</strong> een <em>block-level</em> element (zoals <code>&lt;p&gt;</code>, <code>&lt;h1&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;div&gt;</code>) start altijd op een nieuwe regel en neemt 100% breedte in. Een <em>inline</em> element (zoals <code>&lt;a&gt;</code>, <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code>, <code>&lt;span&gt;</code>) blijft gewoon in de lopende tekst staan!", "<strong>Relatieve paden (HOGENT-examenvoorbeeld!):</strong> als <code>index.html</code> naast de map <code>css/</code> en <code>images/</code> staat, schrijf je <code>href='css/main.css'</code> en <code>src='images/merel.png'</code> — NOOIT een absoluut schijfpad zoals <code>C:\\Users\\...</code>!"]}], "traps": ["<strong><code>&lt;div&gt;</code> gebruiken waar een semantisch element past:</strong> op het HOGENT-examen verlies je punten voor 'div-soep' en W3C-validatiefouten!", "<strong>Verkeerde koppenhiërarchie:</strong> sla geen kopniveaus over (gebruik <code>&lt;h1&gt;</code> → <code>&lt;h2&gt;</code> → <code>&lt;h3&gt;</code>, kies koppen op betekenis en NIET op lettergrootte!).", "<strong><code>&lt;img&gt;</code> zonder <code>alt</code>-attribuut of verkeerd relatief pad:</strong> altijd <code>alt='...'</code> voorzien (zelfs <code>alt=''</code> bij puur decoratieve afbeeldingen)!"], "questions": [{"id": "wd1_q1", "type": "mc", "prompt": "Welk semantisch HTML5-element gebruik je voor een op zichzelf staand nieuwsbericht of productkaartje dat ook buiten deze pagina nog zinvol blijft?", "options": ["<code>&lt;article&gt;</code>", "<code>&lt;div&gt;</code>", "<code>&lt;span&gt;</code>", "<code>&lt;nav&gt;</code>"], "answer": 0, "explanation": "<code>&lt;article&gt;</code> staat voor onafhankelijke, herbruikbare inhoud (zoals een blogpost, nieuwsbericht of kaart)."}, {"id": "wd1_q2", "type": "mc", "prompt": "Welk attribuut is volgens de W3C HTML5-standaard <strong>verplicht</strong> op elk <code>&lt;img&gt;</code>-element?", "options": ["<code>alt</code> (samen met <code>src</code>)", "<code>title</code>", "<code>width</code>", "<code>class</code>"], "answer": 0, "explanation": "Elk <code>&lt;img&gt;</code>-element moet een <code>src</code> en een <code>alt</code>-attribuut hebben voor toegankelijkheid en geldige HTML5."}, {"id": "wd1_q3", "type": "mc", "prompt": "Je bestand <code>vraag1/index.html</code> moet koppelen naar <code>vraag1/css/main.css</code>. Welke tag in de <code>&lt;head&gt;</code> is 100% juist?", "options": ["<code>&lt;link rel=\"stylesheet\" href=\"css/main.css\"&gt;</code>", "<code>&lt;style src=\"css/main.css\"&gt;&lt;/style&gt;</code>", "<code>&lt;link rel=\"css\" src=\"C:/vraag1/css/main.css\"&gt;</code>", "<code>&lt;a href=\"css/main.css\"&gt;CSS&lt;/a&gt;</code>"], "answer": 0, "explanation": "Een extern stylesheet koppel je altijd met <code>&lt;link rel=\"stylesheet\" href=\"...\"&gt;</code> en een relatief pad."}, {"id": "wd1_q4", "type": "code", "labType": "Live HTML5 Lab", "liveHtml": true, "rows": 6, "prompt": "Schrijf een semantische <code>&lt;nav&gt;</code> met daarin een ongeordende lijst (<code>&lt;ul&gt;</code>) van minstens 2 links (<code>&lt;a href=\"...\"&gt;</code>) naar 'Home' en 'Contact'.", "starter": "<nav>\n  \n</nav>", "checks": [{"label": "Gebruikt <nav>...</nav>", "pattern": "<nav>[\\s\\S]*</nav>"}, {"label": "Gebruikt <ul> met <li> items", "pattern": "<ul>[\\s\\S]*<li>[\\s\\S]*</li>[\\s\\S]*</ul>"}, {"label": "Bevat minstens 2 <a href=...> links", "pattern": "<a\\s+[^>]*href=[\\s\\S]*<a\\s+[^>]*href="}], "solution": "<nav>\n  <ul>\n    <li><a href=\"index.html\">Home</a></li>\n    <li><a href=\"contact.html\">Contact</a></li>\n  </ul>\n</nav>", "explanation": "Een correcte semantische navigatiebalk bestaat uit <code>&lt;nav&gt; → &lt;ul&gt; → &lt;li&gt; → &lt;a&gt;</code>."}, {"id": "wd1_q5", "type": "mc", "prompt": "Hoe schrijf je het copyright-teken © en een letterlijk kleiner-dan-teken &lt; als HTML-entities?", "options": ["<code>&amp;copy;</code> en <code>&amp;lt;</code>", "<code>&amp;c;</code> en <code>&amp;smaller;</code>", "<code>\\copy</code> en <code>\\&lt;</code>", "<code>%copy</code> en <code>%lt</code>"], "answer": 0, "explanation": "Speciale karakters schrijf je in HTML met entities: <code>&amp;copy;</code> (©), <code>&amp;lt;</code> (&lt;), <code>&amp;gt;</code> (&gt;) en <code>&amp;amp;</code> (&amp;)."}]}, {"id": 2, "shortTitle": "Tabellen & Formulieren", "title": "Deel 2: HTML5 Tabellen (colspan/rowspan) & Toegankelijke Formulieren", "examWeight": "Vraag 1 op HOGENT EP3-examen (58/100 punten!)", "summary30s": "Tabellen dienen enkel voor echte tabeldata (nooit voor paginalay-out!) met <thead>, <tbody>, <tr>, <th> en <td>. Bij HTML5-formulieren koppel je elk <label for='id'> aan het bijhorende <input id='id' name='...'> en gebruik je ingebouwde HTML5-validatie zoals required, type='email' en min/max!", "sections": [{"heading": "1. HTML5 Tabellen opbouwen (HOGENT EP3 Vraag 1!)", "body": "<p>Splits elke tabel netjes op in <code>&lt;thead&gt;</code> (koprij), <code>&lt;tbody&gt;</code> (gegevensrijen) en optioneel <code>&lt;tfoot&gt;</code> (totaalrij) met een <code>&lt;caption&gt;</code> voor de tabeltitel.</p>", "table": {"headers": ["Tag / Attribuut", "Betekenis"], "rows": [["<code>&lt;tr&gt;</code>", "Table Row — één horizontale rij."], ["<code>&lt;th&gt;</code>", "Table Header — kopcel (standaard vet en gecentreerd; gebruik voor zowel kolom- als rijkoppen!)."], ["<code>&lt;td&gt;</code>", "Table Data — gewone gegevenscel."], ["<code>colspan='2'</code>", "Laat één cel over <strong>2 kolommen horizontaal</strong> samensmelten (haal dan 1 cel weg in diezelfde <code>&lt;tr&gt;</code>!)."], ["<code>rowspan='3'</code>", "Laat één cel over <strong>3 rijen verticaal</strong> doorlopen (haal dan 1 cel weg in de 2 volgende <code>&lt;tr&gt;</code>'s!)."]]}}, {"heading": "2. Toegankelijke HTML5 Formulieren", "body": "<p>Een <code>&lt;form action=\"...\" method=\"post\"&gt;</code> stuurt enkel velden mee die een <strong><code>name</code>-attribuut</strong> hebben! Koppel elk <code>&lt;label for=\"email\"&gt;</code> aan <code>id=\"email\"</code> zodat klikken op het label meteen het invoerveld focust.</p>", "table": {"headers": ["Input-type / Tag", "Waarvoor gebruik je dit?"], "rows": [["<code>type='text' / 'email' / 'password' / 'number' / 'date'</code>", "Specifiek toetsenbord op iPad/mobiel + automatische browser-validatie!"], ["<code>type='radio'</code>", "<strong>Eén keuze</strong> uit meerdere opties — alle radio's in dezelfde groep MOETEN exact <strong>dezelfde <code>name</code></strong> hebben!"], ["<code>type='checkbox'</code>", "<strong>Meerdere keuzes</strong> tegelijk aanvinken (of ja/nee)."], ["<code>&lt;select&gt; + &lt;option&gt;</code>", "Keuzelijst (dropdown)."], ["<code>&lt;fieldset&gt; + &lt;legend&gt;</code>", "Groepeert verwante formuliervelden met een duidelijke rand en groepsnaam."], ["<code>required</code>, <code>placeholder</code>, <code>min/max</code>", "Ingebouwde HTML5-validatie (verplicht veld, hulptekst, getalgrenzen)."]]}}], "traps": ["<strong><code>for</code> en <code>id</code> vergeten te matchen:</strong> <code>&lt;label for=\"naam\"&gt;</code> werkt enkel als het invoerveld <code>id=\"naam\"</code> heeft (niet enkel <code>name=\"naam\"</code>!).", "<strong>Radio buttons met verschillende <code>name</code>:</strong> dan kun je ze allemaal tegelijk aanzetten in plaats van precies één te kiezen!", "<strong>Te veel <code>&lt;td&gt;</code>'s bij <code>colspan</code> / <code>rowspan</code>:</strong> als een cel <code>colspan=\"2\"</code> heeft in een tabel van 3 kolommen, mag die rij in totaal maar 2 cellen bevatten (1 + 2 = 3)!"], "questions": [{"id": "wd2_q1", "type": "mc", "prompt": "Je hebt 3 radio buttons voor 'Betalingsmethode' (Bancontact, Visa, PayPal), maar de gebruiker kan ze alle 3 tegelijk aanvinken. Wat ben je vergeten?", "options": ["Alle 3 de <code>&lt;input type=\"radio\"&gt;</code>-elementen exact hetzelfde <code>name</code>-attribuut geven.", "Alle 3 exact hetzelfde <code>id</code>-attribuut geven.", "<code>type=\"checkbox\"</code> gebruiken.", "<code>required</code> toevoegen op de eerste radio button."], "answer": 0, "explanation": "Radio buttons vormen één exclusieve groep via exact hetzelfde <code>name</code>-attribuut (terwijl elk <code>id</code> uniek MOET blijven!)."}, {"id": "wd2_q2", "type": "mc", "prompt": "In een HTML-tabel met 4 kolommen heeft de eerste cel van rij 2 het attribuut <code>colspan=\"2\"</code>. Hoeveel gewone <code>&lt;td&gt;</code>-cellen moeten er daarna nog in rij 2 staan?", "options": ["2 cellen (samen 2 + 1 + 1 = 4 kolommen)", "3 cellen", "4 cellen", "1 cel"], "answer": 0, "explanation": "De cel met <code>colspan=\"2\"</code> bezet al 2 kolommen, dus er blijven nog 4 − 2 = <strong>2 cellen</strong> over in die rij."}, {"id": "wd2_q3", "type": "code", "labType": "Live HTML5 Formulier Lab", "liveHtml": true, "rows": 7, "prompt": "Bouw een toegankelijk HTML5-formulier (<code>&lt;form&gt;</code>) met een gekoppeld <code>&lt;label&gt;</code> + verplicht (<code>required</code>) e-mailveld (<code>type=\"email\"</code>, <code>id=\"mail\"</code>, <code>name=\"mail\"</code>) en een verzendknop (<code>&lt;button type=\"submit\"&gt;</code>).", "starter": "<form>\n  \n</form>", "checks": [{"label": "Gebruikt <form>...</form>", "pattern": "<form[\\s\\S]*</form>"}, {"label": "<label for=\"mail\"> gekoppeld aan id=\"mail\"", "pattern": "<label[^>]*for=['\"]mail['\"]"}, {"label": "<input type=\"email\" met id=\"mail\", name=\"mail\" en required", "pattern": "<input(?=[^>]*type=['\"]email['\"])(?=[^>]*id=['\"]mail['\"])(?=[^>]*name=['\"]mail['\"])(?=[^>]*\\brequired\\b)[^>]*>"}, {"label": "Bevat verzendknop (submit)", "pattern": "<button[^>]*type=['\"]submit['\"]|<input[^>]*type=['\"]submit['\"]"}], "solution": "<form method=\"post\">\n  <label for=\"mail\">E-mailadres:</label>\n  <input type=\"email\" id=\"mail\" name=\"mail\" required>\n  <button type=\"submit\">Verstuur</button>\n</form>", "explanation": "<code>for=\"mail\"</code> koppelt aan <code>id=\"mail\"</code>, <code>name=\"mail\"</code> verstuurt de data, en <code>type=\"email\" required</code> activeert automatische validatie."}, {"id": "wd2_q4", "type": "mc", "prompt": "Wat is het verschil tussen <code>method=\"get\"</code> en <code>method=\"post\"</code> op een HTML-formulier?", "options": ["<code>GET</code> zet de formulierdata zichtbaar in de URL (bv. zoekbalk); <code>POST</code> stuurt ze in de HTTP-body (verplicht bij wachtwoorden en wijzigingen!).", "<code>GET</code> is versleuteld en <code>POST</code> niet.", "<code>POST</code> werkt enkel met JavaScript.", "Er is geen verschil."], "answer": 0, "explanation": "Gebruik nooit <code>GET</code> voor wachtwoorden of persoonsgegevens, want dan komen ze in de URL en browsergeschiedenis terecht!"}, {"id": "wd2_q5", "type": "mc", "mixLabel": "Mix Deel 1 + 2", "prompt": "Welke sectietag gebruik je rond de koprij van een HTML-tabel om die semantisch te scheiden van de gegevensrijen?", "options": ["<code>&lt;thead&gt;</code> (met <code>&lt;th&gt;</code> cellen)", "<code>&lt;header&gt;</code>", "<code>&lt;head&gt;</code>", "<code>&lt;tbody&gt;</code>"], "answer": 0, "explanation": "In een tabel gebruik je <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code> en <code>&lt;tfoot&gt;</code> (NIET <code>&lt;head&gt;</code> of <code>&lt;header&gt;</code>!)."}]}, {"id": 3, "shortTitle": "CSS Selectors & Specificiteit", "title": "Deel 3: CSS3 Selectors (zonder class/id!), Cascade, Specificiteit & Eenheden", "examWeight": "CRUCIAAL op HOGENT-examen ('zonder class of id opmaken'!)", "summary30s": "Op het HOGENT-examen Web Development I mag je bij tabellen en secties vaak GEEN class- of id-attributen toevoegen in de HTML! Daarom moet je combinators (>, +, ~), pseudo-classes (:nth-child, :first-child, :hover) én specificiteit (ID > class > element) door en door kennen!", "sections": [{"heading": "1. Combinators & Structurele Pseudo-classes (HOGENT Examengoud!)", "body": "<p>Met combinators en pseudo-classes kun je elk element op de pagina haarfijn bereiken <strong>zonder ook maar één <code>class</code> of <code>id</code> aan de HTML toe te voegen</strong>!</p>", "table": {"headers": ["Selector", "Naam", "Wat selecteert dit exact?"], "rows": [["<code>div p</code>", "Descendant (afstammeling)", "Alle <code>&lt;p&gt;</code>'s ergens binnen een <code>&lt;div&gt;</code> (ook diep genest)."], ["<code>nav &gt; ul</code>", "Direct Child (rechtstreeks kind)", "Enkel <code>&lt;ul&gt;</code> die <strong>rechtstreeks</strong> onder <code>&lt;nav&gt;</code> staat."], ["<code>h2 + p</code>", "Adjacent Sibling (directe broer)", "Enkel de <strong>allereerste</strong> <code>&lt;p&gt;</code> direct na een <code>&lt;h2&gt;</code>."], ["<code>h2 ~ p</code>", "General Sibling", "<strong>Alle</strong> <code>&lt;p&gt;</code>'s die op hetzelfde niveau na een <code>&lt;h2&gt;</code> komen."], ["<code>tr:nth-child(even)</code>", "Zebra-striping (even rijen)", "Elke 2e rij in een tabel (<code>odd</code> = oneven; <code>3n+1</code> = 1e, 4e, 7e...)."], ["<code>td:first-child</code> / <code>:last-child</code>", "Eerste / laatste kind", "De allereerste of allerlaatste kolom in elke tabelrij!"], ["<code>input[type='email']</code>", "Attribuutselector", "Enkel <code>&lt;input&gt;</code>-elementen met <code>type='email'</code>."]]}}, {"heading": "2. Cascade, Specificiteit (a, b, c) & CSS-eenheden (rem vs. em vs. px)", "body": "<p>Wanneer twee CSS-regels hetzelfde element opmaken, beslist eerst <strong>specificiteit</strong> <code>(ID's, Classes/Pseudo-classes/Attributen, Elementen)</code> — en enkel bij gelijke specificiteit wint de regel die het <strong>laatst</strong> in het CSS-bestand staat!</p>", "table": {"headers": ["Eenheid / Specificiteit", "Waarde / Betekenis"], "rows": [["<code>#header</code>", "Specificiteit <strong>(1, 0, 0)</strong> — 1 ID wint altijd van eender hoeveel classes!"], ["<code>.kaart:hover</code>", "Specificiteit <strong>(0, 2, 0)</strong> — 1 class + 1 pseudo-class."], ["<code>tbody tr td</code>", "Specificiteit <strong>(0, 0, 3)</strong> — 3 elementen."], ["<code>rem</code> (root em)", "Relatief t.o.v. <code>font-size</code> van <code>&lt;html&gt;</code> (standaard 16px → <code>3rem = 48px</code>). <strong>Voorspelbaar, stapelt niet op!</strong>"], ["<code>em</code>", "Relatief t.o.v. <code>font-size</code> van het <em>ouder-element</em> (pas op: stapelt op bij geneste elementen!)."]]}}], "traps": ["<strong><code>em</code> vs. <code>rem</code> verwarren:</strong> bij <code>em</code> in geneste lijsten wordt <code>1.2em</code> elke keer opnieuw met 1.2 vermenigvuldigd! <code>rem</code> kijkt altijd naar <code>&lt;html&gt;</code>.", "<strong><code>!important</code> misbruiken:</strong> breekt de normale cascade en wordt op het HOGENT-examen als slechte stijl afgestraft.", "<strong>Link-pseudo-classes volgorde (LVHA):</strong> zet link-states altijd in volgorde <code>:link → :visited → :hover → :active</code> (LoVe HAte!), anders overschrijft <code>:visited</code> je <code>:hover</code>!"], "questions": [{"id": "wd3_q1", "type": "mc", "prompt": "Welke CSS-regel wint voor de kleur van <code>&lt;p id=\"intro\" class=\"highlight\"&gt;</code>?", "options": ["<code>#intro { color: blue; }</code> — specificiteit (1,0,0)", "<code>p.highlight.highlight { color: red; }</code> — specificiteit (0,2,1)", "<code>body main section p { color: green; }</code> — specificiteit (0,0,4)", "De regel die bovenaan het CSS-bestand staat"], "answer": 0, "explanation": "Een ID-selector <code>(1,0,0)</code> wint altijd van gelijk welke combinatie van classes en elementen zonder ID!"}, {"id": "wd3_q2", "type": "code", "labType": "Live CSS Selector Lab (Zonder class/id!)", "liveHtml": true, "rows": 8, "prompt": "HOGENT EP3-stijl: maak <strong>zonder class of id</strong> elke <strong>even tabelrij</strong> (<code>tr</code> in <code>tbody</code>) lichtgrijs (<code>#e2e8f0</code>) en maak de <code>h1</code> <code>2rem</code> groot met hoofdletters (<code>text-transform: uppercase</code>).", "starter": "<style>\n  /* Schrijf hier je CSS zonder class of id */\n  table { width: 100%; border-collapse: collapse; }\n  td { padding: 6px; border: 1px solid #cbd5e1; }\n</style>\n<h1>Feedback EP3</h1>\n<table><tbody>\n  <tr><td>Rij 1</td><td>A</td></tr>\n  <tr><td>Rij 2</td><td>B</td></tr>\n  <tr><td>Rij 3</td><td>C</td></tr>\n  <tr><td>Rij 4</td><td>D</td></tr>\n</tbody></table>", "checks": [{"label": "Gebruikt :nth-child(even) of :nth-child(2n)", "pattern": "tr:nth-child\\(\\s*(even|2n)\\s*\\)"}, {"label": "Geeft achtergrondkleur #e2e8f0", "pattern": "background(-color)?\\s*:\\s*#e2e8f0"}, {"label": "h1 met font-size: 2rem", "pattern": "h1[\\s\\S]*font-size\\s*:\\s*2rem"}, {"label": "h1 met text-transform: uppercase", "pattern": "text-transform\\s*:\\s*uppercase"}], "solution": "tbody tr:nth-child(even) {\n  background-color: #e2e8f0;\n}\nh1 {\n  font-size: 2rem;\n  text-transform: uppercase;\n}", "explanation": "Met <code>tbody tr:nth-child(even)</code> style je afwisselende rijen zonder één enkele class toe te voegen aan je HTML!"}, {"id": "wd3_q3", "type": "mc", "prompt": "Wat is het verschil tussen <code>section p</code> en <code>section &gt; p</code>?", "options": ["<code>section p</code> selecteert álle <code>&lt;p&gt;</code>'s binnen een <code>&lt;section&gt;</code> (ook in geneste articles/divs); <code>section &gt; p</code> enkel de rechtstreekse kinderen.", "<code>section &gt; p</code> selecteert de <code>&lt;p&gt;</code> die direct na <code>&lt;/section&gt;</code> komt.", "Er is geen verschil.", "<code>section &gt; p</code> heeft hogere specificiteit dan <code>#id</code>."], "answer": 0, "explanation": "<code>&gt;</code> is de child combinator (enkel 1 niveau diep), terwijl een spatie elke afstammeling op elk niveau selecteert."}, {"id": "wd3_q4", "type": "short", "prompt": "De standaard <code>font-size</code> op <code>&lt;html&gt;</code> is <code>16px</code>. Hoeveel pixels is <code>2.5rem</code>?", "placeholder": "bv. 40px", "accepted": ["40", "40px"], "hint": "2,5 × 16px = ...", "explanation": "2,5 × 16px = <strong>40px</strong> (letterlijk getest op HOGENT EP3 met 3rem = 48px!)."}, {"id": "wd3_q5", "type": "mc", "prompt": "Welke eigenschap wordt door kinderen automatisch <strong>geërfd (inherited)</strong> in CSS?", "options": ["<code>color</code> en <code>font-family</code>", "<code>border</code> en <code>padding</code>", "<code>margin</code> en <code>background-color</code>", "<code>width</code> en <code>height</code>"], "answer": 0, "explanation": "Typografie-eigenschappen (<code>color</code>, <code>font-family</code>, <code>line-height</code>) worden geërfd; box-model eigenschappen (<code>border</code>, <code>margin</code>, <code>padding</code>) NIET."}]}, {"id": 4, "shortTitle": "Box Model & Positionering", "title": "Deel 4: Het CSS Box Model (border-box), Display & Position", "examWeight": "Basis van elke lay-outvraag (box-sizing: border-box verplicht!)", "summary30s": "Elk HTML-element is een rechthoekige doos: Content → Padding → Border → Margin. Met * { box-sizing: border-box; } blijven padding en border netjes binnen de opgegeven width. Leer ook block vs inline vs inline-block, en position: relative, absolute, fixed en sticky!", "sections": [{"heading": "1. Het Box Model & waarom box-sizing: border-box altijd bovenaan staat", "body": "<p>Standaard gebruikt CSS <code>content-box</code>: als je <code>width: 300px; padding: 20px; border: 5px solid;</code> schrijft, wordt de echte doos <code>300 + 40 + 10 = 350px</code> breed (waardoor kolommen van 50% + 50% niet meer naast elkaar passen!). Met <strong><code>box-sizing: border-box;</code></strong> blijft de totale doos exact <strong>300px</strong>!</p>", "table": {"headers": ["Eigenschap", "Wat doet het?"], "rows": [["<code>padding</code>", "Binnenruimte tussen inhoud en rand (krijgt wél de achtergrondkleur!)."], ["<code>border</code>", "De zichtbare rand rondom de padding (bv. <code>2px solid #333</code>)."], ["<code>margin</code>", "Buitenruimte rondom de doos (transparant!). <code>margin: 0 auto;</code> centreert een block-element met vaste <code>width</code>!"], ["<code>display: inline</code>", "Neemt enkel eigen inhoudsbreedte in; <strong><code>width</code>, <code>height</code> en verticale <code>margin</code> werken NIET!</strong>"], ["<code>display: inline-block</code>", "Blijft naast elkaar op één regel staan, maar <code>width</code>, <code>height</code> en <code>margin</code> werken WEL!"]]}}, {"heading": "2. CSS Positionering (static, relative, absolute, fixed, sticky)", "body": "<p>Met <code>position</code> haal je elementen desgewenst uit de normale documentstroom (bv. een badge rechtsboven op een productkaartje of een vaste navigatiebalk).</p>", "table": {"headers": ["Position-waarde", "Ten opzichte van wat wordt top/left berekend?"], "rows": [["<code>static</code> (standaard)", "Normale flow; <code>top/left/z-index</code> doen niets."], ["<code>relative</code>", "T.o.v. zijn <strong>eigen normale positie</strong> (oude plek blijft gereserveerd!). Wordt ook gebruikt als <em>anker</em> voor een <code>absolute</code> kind!"], ["<code>absolute</code>", "Uit de normale flow gehaald; gepositioneerd t.o.v. de <strong>dichtstbijzijnde voorouder met <code>position ≠ static</code></strong> (meestal een <code>relative</code> ouder!)."], ["<code>fixed</code>", "Vastgepind t.o.v. het <strong>browservenster (viewport)</strong> — blijft staan bij scrollen!"], ["<code>sticky</code>", "Scrolt normaal mee tot bv. <code>top: 0</code> en blijft dan plakken binnen zijn container."]]}}], "traps": ["<strong><code>position: absolute</code> zonder <code>position: relative</code> op de ouder:</strong> dan vliegt je badge helemaal naar de hoek van de volledige webpagina in plaats van naar de hoek van je kaartje!", "<strong><code>width</code> zetten op een <code>&lt;span&gt;</code> of <code>&lt;a&gt;</code> (inline):</strong> doet niets tot je er <code>display: inline-block</code> of <code>block</code> van maakt!", "<strong>Shorthand-klokwijzer vergeten:</strong> <code>margin: 10px 20px 30px 40px</code> loopt altijd met de klok mee: <strong>Top → Right → Bottom → Left</strong> (TRouBLe!)."], "questions": [{"id": "wd4_q1", "type": "short", "prompt": "Een doos heeft <code>box-sizing: content-box</code> (standaard), <code>width: 200px</code>, <code>padding: 15px</code> (rondom) en <code>border: 5px solid black</code> (rondom). Hoe breed is de zichtbare doos in totaal (in px)?", "placeholder": "bv. 240px", "accepted": ["240", "240px"], "hint": "Tel links én rechts padding + links én rechts border bij 200px op!", "explanation": "200 + 15 + 15 (padding L+R) + 5 + 5 (border L+R) = <strong>240px</strong>. Met <code>box-sizing: border-box</code> was ze exact 200px gebleven!"}, {"id": "wd4_q2", "type": "mc", "prompt": "Je wilt een 'NIEUW'-badge met <code>position: absolute; top: 8px; right: 8px;</code> exact in de rechterbovenhoek van een productkaartje <code>&lt;article class=\"kaart\"&gt;</code> plaatsen. Wat MOET je op <code>.kaart</code> zetten?", "options": ["<code>position: relative;</code>", "<code>position: static;</code>", "<code>display: inline;</code>", "<code>float: right;</code>"], "answer": 0, "explanation": "Een <code>absolute</code> element ankert zich aan de dichtstbijzijnde gepositioneerde voorouder — zet dus <code>position: relative;</code> op <code>.kaart</code>!"}, {"id": "wd4_q3", "type": "mc", "prompt": "Wat betekent de CSS-shorthand <code>padding: 10px 20px 30px;</code> (3 waarden)?", "options": ["Boven 10px, links én rechts 20px, onder 30px", "Boven 10px, rechts 20px, onder 30px, links 0px", "Links 10px, boven/onder 20px, rechts 30px", "Ongeldige CSS"], "answer": 0, "explanation": "Bij 3 waarden: Top | Left & Right | Bottom (10px boven, 20px links/rechts, 30px onder)."}, {"id": "wd4_q4", "type": "code", "labType": "Live Box Model Lab", "liveHtml": true, "rows": 7, "prompt": "Stel voor alle elementen (<code>*</code>) <code>box-sizing: border-box</code> in, en maak van <code>.kaart</code> een gecentreerde box van <code>260px</code> breed (<code>margin: 0 auto</code>) met <code>16px</code> padding en afgeronde hoeken (<code>border-radius: 12px</code>).", "starter": "<style>\n  \n</style>\n<div class=\"kaart\" style=\"background:#dbeafe;border:2px solid #2563eb;\">HOGENT Box Model</div>", "checks": [{"label": "* { box-sizing: border-box; }", "pattern": "\\*[\\s\\S]*box-sizing\\s*:\\s*border-box"}, {"label": ".kaart met width: 260px en margin: 0 auto", "pattern": "\\.kaart[\\s\\S]*width\\s*:\\s*260px"}, {"label": "Centrering met margin: 0 auto (of margin-inline: auto)", "pattern": "margin(-inline)?\\s*:\\s*(0\\s+)?auto"}, {"label": "padding: 16px en border-radius: 12px", "pattern": "padding\\s*:\\s*16px[\\s\\S]*border-radius\\s*:\\s*12px|border-radius\\s*:\\s*12px[\\s\\S]*padding\\s*:\\s*16px"}], "solution": "* { box-sizing: border-box; }\n.kaart {\n  width: 260px;\n  margin: 0 auto;\n  padding: 16px;\n  border-radius: 12px;\n}", "explanation": "<code>* { box-sizing: border-box; }</code> staat letterlijk als eerste vereiste op het HOGENT Web Development I examen!"}, {"id": "wd4_q5", "type": "mc", "prompt": "Je geeft een <code>&lt;a&gt;</code>-link <code>width: 200px; height: 50px;</code>, maar de browser negeert die maten volledig. Waarom?", "options": ["Omdat <code>&lt;a&gt;</code> standaard <code>display: inline</code> is — verander naar <code>display: inline-block</code> of <code>block</code>!", "Omdat links nooit een breedte mogen hebben in CSS3.", "Omdat je <code>box-sizing: border-box</code> vergat.", "Omdat je <code>position: fixed</code> moest gebruiken."], "answer": 0, "explanation": "Inline-elementen negeren <code>width</code> en <code>height</code>; met <code>display: inline-block</code> werken ze meteen wel!"}]}, {"id": 5, "shortTitle": "CSS Flexbox (1D Lay-out)", "title": "Deel 5: CSS Flexbox — 1D Uitlijning, Hoofdas & Dwarsas", "examWeight": "Zekere praktijktoepassing op het PC-examen!", "summary30s": "Flexbox is gemaakt voor 1-dimensionale lay-outs (één rij of één kolom, zoals navigatiebalken en knoppenrijen). Alles draait rond twee assen: justify-content lijnt uit op de hoofdas (main axis), en align-items lijnt uit op de dwarsas (cross axis)!", "sections": [{"heading": "1. Flex Container vs. Flex Items — alle eigenschappen op één rij", "body": "<p>Zodra je <code>display: flex;</code> op een ouder-element (de <strong>flex container</strong>) zet, worden alle rechtstreekse kinderen automatisch <strong>flex items</strong> naast elkaar op één rij (<code>flex-direction: row</code>).</p>", "table": {"headers": ["Eigenschap (op Container / Item)", "Wat doet het?", "Belangrijkste waarden"], "rows": [["<code>flex-direction</code> (container)", "Bepaalt de richting van de <strong>hoofdas</strong>", "<code>row</code> (horizontaal, standaard), <code>column</code> (verticaal), <code>row-reverse</code>"], ["<code>justify-content</code> (container)", "Uitlijning langs de <strong>hoofdas</strong>", "<code>flex-start</code>, <code>center</code>, <code>space-between</code>, <code>space-around</code>, <code>space-evenly</code>"], ["<code>align-items</code> (container)", "Uitlijning langs de <strong>dwarsas</strong>", "<code>stretch</code> (standaard!), <code>center</code>, <code>flex-start</code>, <code>flex-end</code>"], ["<code>flex-wrap</code> & <code>gap</code> (container)", "Mogen items naar een nieuwe regel zakken? + tussenruimte", "<code>flex-wrap: wrap;</code> en <code>gap: 1rem;</code>"], ["<code>flex: 1</code> (item)", "Shorthand voor <code>flex-grow / shrink / basis</code>", "Laat items beschikbare ruimte gelijk verdelen!"], ["<code>order</code> / <code>align-self</code> (item)", "Visuele volgorde / eigen dwarsas-uitlijning voor 1 item", "<code>order: -1</code> zet een item visueel vooraan."]]}, "walkthrough": ["<strong>Let op bij <code>flex-direction: column</code>!</strong> Zodra je de hoofdas verticaal draait (<code>column</code>), draaien <code>justify-content</code> en <code>align-items</code> mee: <code>justify-content</code> wordt dan <em>verticaal</em> en <code>align-items</code> wordt <em>horizontaal</em>!", "<strong>Perfect centreren in 3 regels CSS:</strong> <code>display: flex; justify-content: center; align-items: center;</code> centreert elk kind zowel horizontaal als verticaal!"]}], "traps": ["<strong><code>justify-content</code> en <code>align-items</code> omwisselen bij <code>flex-direction: column</code>:</strong> onthoud: <code>justify</code> = ALTIJD hoofdas, <code>align</code> = ALTIJD dwarsas!", "<strong>Vergeten <code>flex-wrap: wrap</code> aan te zetten:</strong> standaard (<code>nowrap</code>) propt Flexbox alle items op één enkele rij waardoor ze op smalle schermen uit het scherm lopen!", "<strong><code>justify-content</code> op het kind zetten i.p.v. op de container:</strong> <code>justify-content</code>, <code>align-items</code> en <code>gap</code> horen ALTIJD op de <strong>flex container</strong>!"], "questions": [{"id": "wd5_q1", "type": "mc", "prompt": "Een container heeft <code>display: flex; flex-direction: column; height: 300px;</code>. Welke eigenschap centreert de items <strong>horizontaal</strong>?", "options": ["<code>align-items: center;</code>", "<code>justify-content: center;</code>", "<code>text-align: middle;</code>", "<code>flex-wrap: center;</code>"], "answer": 0, "explanation": "Bij <code>flex-direction: column</code> is de hoofdas verticaal en de <strong>dwarsas horizontaal</strong> — horizontaal centreren gebeurt dus met <code>align-items: center</code>!"}, {"id": "wd5_q2", "type": "code", "labType": "Live Flexbox Lab", "liveHtml": true, "rows": 8, "prompt": "Maak van <code>.navbar</code> een Flexbox-balk waarin logo en menu helemaal <strong>links en rechts uit elkaar</strong> staan (<code>space-between</code>), <strong>verticaal gecentreerd</strong> (<code>align-items: center</code>) met <code>gap: 1rem</code>.", "starter": "<style>\n  .navbar {\n    background: #1e293b; color: white; padding: 12px 16px; border-radius: 8px;\n    /* Voeg Flexbox-eigenschappen toe */\n  }\n</style>\n<header class=\"navbar\">\n  <strong>HOGENT</strong>\n  <div>Home · Vakken · Contact</div>\n</header>", "checks": [{"label": "display: flex", "pattern": "display\\s*:\\s*flex"}, {"label": "justify-content: space-between", "pattern": "justify-content\\s*:\\s*space-between"}, {"label": "align-items: center", "pattern": "align-items\\s*:\\s*center"}, {"label": "gap: 1rem", "pattern": "gap\\s*:\\s*1rem"}], "solution": ".navbar {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 1rem;\n}", "explanation": "<code>space-between</code> duwt het eerste en laatste item naar de uiterste randen; <code>align-items: center</code> lijnt ze verticaal mooi uit."}, {"id": "wd5_q3", "type": "mc", "prompt": "Wat is het verschil tussen <code>justify-content: space-between</code> en <code>space-evenly</code>?", "options": ["<code>space-between</code> plakt het eerste en laatste item tegen de rand (geen buitenruimte); <code>space-evenly</code> maakt alle ruimtes (ook aan de buitenranden) exact even groot.", "<code>space-evenly</code> werkt alleen bij CSS Grid.", "<code>space-between</code> zet items onder elkaar.", "Er is geen verschil."], "answer": 0, "explanation": "Bij <code>space-between</code> is er 0 ruimte aan de buitenkanten; bij <code>space-evenly</code> is elke tussen- én buitenruimte identiek."}, {"id": "wd5_q4", "type": "mc", "prompt": "Je hebt 6 productkaartjes van elk 250px breed in een flex container van 600px breed, maar ze zakken niet naar een nieuwe regel. Welke eigenschap ontbreekt op de container?", "options": ["<code>flex-wrap: wrap;</code>", "<code>flex-direction: wrap;</code>", "<code>overflow: wrap;</code>", "<code>align-items: wrap;</code>"], "answer": 0, "explanation": "Standaard staat <code>flex-wrap</code> op <code>nowrap</code>. Met <code>flex-wrap: wrap;</code> schuiven items netjes door naar de volgende regel."}, {"id": "wd5_q5", "type": "mc", "mixLabel": "Mix Deel 4 + 5", "prompt": "Op welk element zet je <code>flex: 1;</code> en op welk element zet je <code>gap: 16px;</code>?", "options": ["<code>gap: 16px;</code> op de <strong>flex container</strong> en <code>flex: 1;</code> op het <strong>flex item</strong>.", "Beide op de flex container.", "Beide op het flex item.", "<code>flex: 1;</code> op de container en <code>gap</code> op het item."], "answer": 0, "explanation": "<code>gap</code> regelt de tussenruimte in de container; <code>flex: 1</code> bepaalt hoeveel ruimte dat specifieke item inneemt."}]}, {"id": 6, "shortTitle": "CSS Grid (2D Lay-out)", "title": "Deel 6: CSS Grid — 2D Rasters, fr-eenheid & grid-template-areas", "examWeight": "Zekere grote examenvraag op HOGENT PC-examen!", "summary30s": "Waar Flexbox in 1 dimensie werkt, is CSS Grid dé koning van 2-dimensionale lay-outs (rijen én kolommen tegelijk!). Leer grid-template-columns met repeat() en de fr-eenheid, elementen laten overspannen (span 2), én hele paginalay-outs tekenen met grid-template-areas!", "sections": [{"heading": "1. Grid Tracks, fr-eenheid & grid-template-areas", "body": "<p>De eenheid <strong><code>1fr</code></strong> (fraction) staat voor 1 gelijk deel van de <em>overblijvende</em> beschikbare ruimte (na vaste kolommen en <code>gap</code>!). Zo verdeelt <code>grid-template-columns: 200px 1fr 2fr;</code> de restruimte in verhouding 1 : 2!</p>", "table": {"headers": ["CSS Grid-eigenschap", "Wat doet het?", "Voorbeeld"], "rows": [["<code>display: grid;</code>", "Maakt van de ouder een 2D Grid container", "Altijd op de ouder-container"], ["<code>grid-template-columns</code>", "Bepaalt aantal en breedte van de kolommen", "<code>repeat(3, 1fr)</code> of <code>220px 1fr</code>"], ["<code>gap</code>", "Ruimte tussen rijen en kolommen", "<code>gap: 1rem;</code> (of <code>row-gap / column-gap</code>)"], ["<code>grid-column</code> / <code>grid-row</code> (item)", "Laat één item over meerdere kolommen/rijen lopen", "<code>grid-column: 1 / 3;</code> of <code>grid-column: span 2;</code>"], ["<code>grid-template-areas</code>", "Teken je volledige paginalay-out visueel met namen!", "Koppel elk kind met <code>grid-area: header;</code> (zonder aanhalingstekens!)"]]}, "code": ".pagina {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  grid-template-areas:\n    \"kop   kop\"\n    \"menu  inhoud\"\n    \"voet  voet\";\n  gap: 1rem;\n}\nheader { grid-area: kop; }\nnav    { grid-area: menu; }\nmain   { grid-area: inhoud; }\nfooter { grid-area: voet; }"}], "traps": ["<strong>Aanhalingstekens bij <code>grid-area</code> op het kind:</strong> FOUT! In <code>grid-template-areas</code> staan rijen WEL tussen aanhalingstekens, maar op het kind schrijf je <code>grid-area: kop;</code> <strong>ZONDER</strong> aanhalingstekens!", "<strong>Niet-rechthoekige areas (L-vorm):</strong> in <code>grid-template-areas</code> MOET elk benoemd gebied een perfecte <strong>rechthoek</strong> zijn — een L-vorm maakt het hele grid ongeldig!", "<strong>Lijnnummers vs. kolomnummers:</strong> bij 3 kolommen zijn er <strong>4 verticale gridlijnen</strong> (1, 2, 3, 4)! Een item over alle 3 kolommen schrijf je dus als <code>grid-column: 1 / 4;</code> (of <code>1 / -1</code> of <code>span 3</code>)!"], "questions": [{"id": "wd6_q1", "type": "mc", "prompt": "Een grid heeft <strong>3 kolommen</strong>. Welke declaratie laat de <code>&lt;header&gt;</code> over de volledige breedte (alle 3 kolommen) lopen?", "options": ["<code>grid-column: 1 / 4;</code> (of <code>grid-column: 1 / -1;</code> of <code>span 3</code>)", "<code>grid-column: 1 / 3;</code>", "<code>grid-row: 1 / 4;</code>", "<code>colspan: 3;</code>"], "answer": 0, "explanation": "3 kolommen hebben 4 gridlijnen (1 → 2 → 3 → 4). <code>1 / 3</code> beslaat slechts 2 kolommen; voor alle 3 schrijf je <code>1 / 4</code>, <code>1 / -1</code> of <code>span 3</code>!"}, {"id": "wd6_q2", "type": "code", "labType": "Live CSS Grid Lab", "liveHtml": true, "rows": 8, "prompt": "Maak van <code>.galerij</code> een CSS Grid met <strong>3 gelijke kolommen</strong> (<code>repeat(3, 1fr)</code>) en <code>gap: 12px</code>, en laat het eerste item (<code>.galerij div:first-child</code>) over <strong>2 kolommen</strong> lopen (<code>span 2</code>).", "starter": "<style>\n  .galerij div { background:#bfdbfe; padding:14px; border-radius:6px; font-family:sans-serif; font-weight:bold; }\n  /* Schrijf hier je CSS Grid */\n</style>\n<div class=\"galerij\">\n  <div>1 (Breed)</div><div>2</div><div>3</div><div>4</div><div>5</div>\n</div>", "checks": [{"label": "display: grid op .galerij", "pattern": "\\.galerij[\\s\\S]*display\\s*:\\s*grid"}, {"label": "grid-template-columns: repeat(3, 1fr)", "pattern": "grid-template-columns\\s*:\\s*(repeat\\(\\s*3\\s*,\\s*1fr\\s*\\)|1fr\\s+1fr\\s+1fr)"}, {"label": "gap: 12px", "pattern": "gap\\s*:\\s*12px"}, {"label": "Eerste kind overspant 2 kolommen", "pattern": "grid-column\\s*:\\s*(span\\s+2|1\\s*/\\s*3)"}], "solution": ".galerij {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 12px;\n}\n.galerij div:first-child {\n  grid-column: span 2;\n}", "explanation": "<code>repeat(3, 1fr)</code> maakt 3 gelijke kolommen en <code>grid-column: span 2</code> laat het eerste vakje 2 kolommen innemen."}, {"id": "wd6_q3", "type": "mc", "prompt": "Waarom werkt <code>main { grid-area: \"inhoud\"; }</code> NIET?", "options": ["Omdat de naam bij <code>grid-area</code> op het kind-element ZONDER aanhalingstekens moet staan (<code>grid-area: inhoud;</code>).", "Omdat <code>&lt;main&gt;</code> niet in een CSS Grid mag staan.", "Omdat je <code>grid-template-area</code> (enkelvoud) moet schrijven.", "Omdat <code>inhoud</code> een gereserveerd CSS-woord is."], "answer": 0, "explanation": "Aanhalingstekens gebruik je enkel bij <code>grid-template-areas</code> op de container, NOOIT bij <code>grid-area</code> op het item!"}, {"id": "wd6_q4", "type": "short", "prompt": "Een gridcontainer is <code>500px</code> breed met <code>grid-template-columns: 100px 1fr 3fr;</code> en <code>gap: 0</code>. Hoe breed wordt de <strong>derde kolom</strong> (<code>3fr</code>) in pixels?", "placeholder": "bv. 300px", "accepted": ["300", "300px"], "hint": "Overblijvende ruimte = 500 − 100 = 400px, verdeeld over 1 + 3 = 4 delen.", "explanation": "500 − 100 = 400px voor 4fr → 1fr = 100px → 3fr = <strong>300px</strong>."}, {"id": "wd6_q5", "type": "mc", "mixLabel": "Mix Deel 5 + 6", "prompt": "Wanneer kies je het best voor <strong>Flexbox</strong> en wanneer voor <strong>CSS Grid</strong>?", "options": ["Flexbox voor 1D-uitlijning (één rij of één kolom zoals een navigatiebalk); CSS Grid voor 2D-lay-outs (rijen én kolommen tegelijk zoals een volledige pagina of kaartengalerij).", "Flexbox enkel voor mobiel, CSS Grid enkel voor desktop.", "CSS Grid vervangt Flexbox volledig; Flexbox is verouderd.", "Flexbox werkt niet binnen een Grid-item."], "answer": 0, "explanation": "Flexbox (1D) en CSS Grid (2D) vullen elkaar perfect aan — je kunt zelfs een Flexbox-navbar binnen een Grid-header plaatsen!"}]}, {"id": 7, "shortTitle": "Responsive, Animaties & Sass", "title": "Deel 7: Responsive Design (Mobile First), Transitions, Sass/SCSS & Frameworks", "examWeight": "Vaste eisen op HOGENT examen (Mobile First + Live Sass Compiler!)", "summary30s": "Moderne websites worden Mobile First ontworpen: basis-CSS voor kleine schermen, en daarna uitbreiden naar tablet/desktop via @media (min-width: ...). Daarnaast leer je CSS transitions & transforms, CSS-variabelen, én Sass/SCSS ($variabelen, nesting, & en mixins)!", "sections": [{"heading": "1. Mobile First Responsive Design & Media Queries", "body": "<p>Stap 0 voor élke responsive website is de viewport-tag in <code>&lt;head&gt;</code>: <code>&lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"&gt;</code>. Zonder die tag krimpt een smartphone/iPad je hele desktopsite tot minuscuul formaat!</p>", "table": {"headers": ["Techniek", "Hoe werkt het?"], "rows": [["<strong>Mobile First</strong> (<code>min-width</code>)", "Schrijf eerst je basis-CSS voor 1 kolom op smartphone. Voeg daarna <code>@media (min-width: 768px) { ... }</code> en <code>@media (min-width: 1024px) { ... }</code> toe voor meer kolommen!"], ["Responsive afbeeldingen", "<code>img { max-width: 100%; height: auto; }</code> zodat foto's nooit breder zijn dan hun container, en <code>&lt;picture&gt;</code> + <code>&lt;source media='...'&gt;</code> voor art direction."], ["<code>transition</code> & <code>transform</code>", "<code>transition: transform 0.3s ease;</code> maakt vloeiende overgangen (bv. bij <code>:hover { transform: scale(1.05); }</code>)."], ["CSS variabelen & <code>calc()</code>", "<code>:root { --accent: #2563eb; }</code> + <code>color: var(--accent);</code> en <code>width: calc(100% - 2rem);</code> (vergeet spaties rond <code>-</code> en <code>+</code> niet!)."]]}}, {"heading": "2. Sass / SCSS Preprocessor & HTML/CSS Frameworks (Bootstrap)", "body": "<p>Browsers begrijpen geen <code>.scss</code> rechtstreeks — een compiler (zoals <em>Live Sass Compiler</em> in VS Code op het HOGENT-examen!) vertaalt je <code>.scss</code> naar gewone <code>.css</code>!</p>", "code": "// SCSS voorbeeld (compileert naar gewone CSS)\n$primair: #2563eb;\n\n@mixin flex-center {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n\n.knop {\n  background: $primair;\n  @include flex-center;\n  &:hover {\n    background: darken($primair, 10%);\n  }\n}", "walkthrough": ["<strong>Wat betekent <code>&amp;</code> in SCSS?</strong> Het verwijst naar de bovenliggende selector! <code>&amp;:hover</code> binnen <code>.knop</code> compileert exact naar <code>.knop:hover</code>.", "<strong>Bootstrap (HTML/CSS Framework):</strong> werkt met een <strong>12-koloms responsive grid</strong> (<code>.container → .row → .col-12 col-md-6 col-lg-4</code>): op mobiel 12/12 (1 kolom), vanaf medium 6/12 (2 kolommen), vanaf large 4/12 (3 kolommen)!"]}], "traps": ["<strong><code>max-width</code> gebruiken terwijl Mobile First gevraagd wordt:</strong> Mobile First gebruikt altijd <strong><code>min-width</code></strong> (van klein naar groot uitbreiden)!", "<strong><code>.scss</code> linken in je HTML:</strong> FOUT! Link in <code>&lt;link rel=\"stylesheet\"&gt;</code> ALTIJD naar het gecompileerde <strong><code>.css</code></strong>-bestand!", "<strong>Spaties vergeten in <code>calc()</code>:</strong> <code>calc(100%-20px)</code> is ONGELDIG! Rond <code>+</code> en <code>-</code> in <code>calc()</code> MOETEN altijd spaties staan: <code>calc(100% - 20px)</code>!"], "questions": [{"id": "wd7_q1", "type": "mc", "prompt": "Je werkt volgens het <strong>Mobile First</strong>-principe: 1 kolom op smartphone, en vanaf <code>768px</code> schakel je naar 2 kolommen. Welke media query gebruik je?", "options": ["<code>@media (min-width: 768px) { ... }</code>", "<code>@media (max-width: 768px) { ... }</code>", "<code>@media (width: 768px) { ... }</code>", "<code>@viewport (min-width: 768px) { ... }</code>"], "answer": 0, "explanation": "Mobile First schrijft mobiel als standaardbasis en breidt uit naar grotere schermen met <strong><code>min-width</code></strong>!"}, {"id": "wd7_q2", "type": "mc", "prompt": "Waarheen compileert de SCSS-code <code>.kaart { &amp;:hover { opacity: 0.9; } }</code>?", "options": ["<code>.kaart:hover { opacity: 0.9; }</code>", "<code>.kaart :hover { opacity: 0.9; }</code> (met spatie!)", "<code>&amp;.kaart:hover { opacity: 0.9; }</code>", "Browsers voeren SCSS rechtstreeks zonder compiler uit"], "answer": 0, "explanation": "<code>&amp;</code> vervangt de ouder-selector zonder spatie ertussen → <code>.kaart:hover</code>!"}, {"id": "wd7_q3", "type": "mc", "prompt": "In een Bootstrap 12-koloms grid heeft een kaart de classes <code>col-12 col-md-6 col-lg-4</code>. Hoeveel kaarten passen er naast elkaar op één rij op een <strong>groot desktopscherm (lg)</strong>?", "options": ["3 kaarten (12 / 4 = 3)", "4 kaarten", "2 kaarten", "12 kaarten"], "answer": 0, "explanation": "Bootstrap heeft 12 kolommen per rij. <code>col-lg-4</code> betekent 4 van de 12 kolommen per kaart → 12 / 4 = <strong>3 kaarten</strong> per rij!"}, {"id": "wd7_q4", "type": "code", "labType": "Live Responsive CSS Lab", "liveHtml": true, "rows": 7, "prompt": "Schrijf Mobile-First CSS voor <code>.kaarten</code>: standaard een 1-koloms grid (<code>1fr</code>) met <code>gap: 10px</code>, en vanaf <code>min-width: 500px</code> een 2-koloms grid (<code>repeat(2, 1fr)</code>).", "starter": "<style>\n  .kaarten div { background:#bbf7d0; padding:10px; border-radius:6px; font-family:sans-serif; }\n  \n</style>\n<div class=\"kaarten\"><div>Kaart A</div><div>Kaart B</div></div>", "checks": [{"label": "display: grid + 1 kolom standaard", "pattern": "\\.kaarten[\\s\\S]*display\\s*:\\s*grid"}, {"label": "gap: 10px", "pattern": "gap\\s*:\\s*10px"}, {"label": "@media (min-width: 500px)", "pattern": "@media[^{]*min-width\\s*:\\s*500px"}, {"label": "2 kolommen binnen media query", "pattern": "grid-template-columns\\s*:\\s*(repeat\\(\\s*2\\s*,\\s*1fr\\s*\\)|1fr\\s+1fr)"}], "solution": ".kaarten {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 10px;\n}\n@media (min-width: 500px) {\n  .kaarten {\n    grid-template-columns: repeat(2, 1fr);\n  }\n}", "explanation": "Mobile First: basis is 1 kolom, en via <code>@media (min-width: 500px)</code> breid je uit naar 2 kolommen."}, {"id": "wd7_q5", "type": "mc", "mixLabel": "Mix Deel 1 + 4 + 7", "prompt": "Welk bestand link je in <code>index.html</code> wanneer je in VS Code werkt met Sass (<code>main.scss</code>)?", "options": ["Het gecompileerde <code>css/main.css</code> — browsers lezen geen <code>.scss</code>!", "Rechtstreeks <code>scss/main.scss</code>", "Beide bestanden tegelijk", "Enkel <code>bootstrap.scss</code>"], "answer": 0, "explanation": "Een browser kan enkel gewone CSS parsen; Sass compileert <code>main.scss</code> naar <code>main.css</code> en dat bestand link je in je HTML!"}]}];
+const CHEATSHEET_ITEMS = [{"term": "Semantische HTML5-tags", "cat": "HTML5", "desc": "<header>, <nav>, <main> (1× per pagina!), <section>, <article>, <aside>, <footer>."}, {"term": "Tabellen (colspan/rowspan)", "cat": "HTML5", "desc": "<thead>, <tbody>, <tfoot>, <tr>, <th>, <td>. colspan = horizontaal samenvoegen, rowspan = verticaal."}, {"term": "Formulieren (<label> & radio)", "cat": "HTML5", "desc": "<label for='x'> matcht id='x'. Radio-groep deelt dezelfde name='...'. name is nodig om data te versturen!"}, {"term": "Combinators (zonder class/id)", "cat": "CSS Selectors", "desc": "A B (afstammeling) · A > B (direct kind) · A + B (directe broer) · A ~ B (alle volgende broers)."}, {"term": "Pseudo-classes", "cat": "CSS Selectors", "desc": ":nth-child(even/odd/2n+1), :first-child, :last-child. Link-volgorde: LVHA (:link, :visited, :hover, :active)."}, {"term": "Specificiteit (ID, Class, Tag)", "cat": "CSS Cascade", "desc": "ID (1,0,0) > Class/Pseudo/Attr (0,1,0) > Element (0,0,1). Gelijke score? Laatste regel wint!"}, {"term": "rem vs. em", "cat": "Eenheden", "desc": "rem = relatief t.o.v. <html> (16px, stapelt niet op). em = relatief t.o.v. ouder (stapelt op!)."}, {"term": "box-sizing: border-box", "cat": "Box Model", "desc": "Altijd op * zetten! Padding en border blijven binnen de opgegeven width/height."}, {"term": "Positionering", "cat": "Lay-out", "desc": "absolute ankert aan dichtstbijzijnde voorouder met position: relative. fixed ankert aan viewport."}, {"term": "Flexbox (1D)", "cat": "Flexbox", "desc": "justify-content = hoofdas · align-items = dwarsas · flex-wrap: wrap · gap. Bij column draaien de assen om!"}, {"term": "CSS Grid (2D)", "cat": "Grid", "desc": "repeat(3, 1fr), gap, grid-column: span 2 (of 1 / -1), grid-template-areas + grid-area (zonder quotes!)."}, {"term": "Mobile First (@media)", "cat": "Responsive", "desc": "<meta name='viewport'> + basis mobiel + uitbreiden met @media (min-width: ...)."}, {"term": "Sass / SCSS", "cat": "Preprocessor", "desc": "$var, nesting, &:hover, @mixin / @include. Compileert naar .css (link altijd de .css in HTML!)."}, {"term": "Bootstrap 12-koloms grid", "cat": "Framework", "desc": ".container > .row > .col-12 col-md-6 col-lg-4 (12/4 = 3 kolommen op desktop)."}];
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function loadFontScale() {
+  try {
+    const v = parseFloat(localStorage.getItem(FONT_SCALE_KEY));
+    return (!isNaN(v) && v >= 0.85 && v <= 1.75) ? v : 1.0;
+  } catch { return 1.0; }
+}
+function applyFontScale(scale) {
+  const c = Math.round(Math.min(1.75, Math.max(0.85, scale)) * 100) / 100;
+  document.documentElement.style.fontSize = (16 * c) + "px";
+  const lbl = document.getElementById("fontScaleLabel");
+  if (lbl) lbl.textContent = Math.round(c * 100) + "%";
+  try { localStorage.setItem(FONT_SCALE_KEY, String(c)); } catch {}
+}
+function changeFontScale(delta) { applyFontScale(loadFontScale() + delta); }
+function resetFontScale() { applyFontScale(1.0); }
+
+const DEFAULT_STATE = {
+  view: "part",
+  activePartId: 1,
+  activeTab: "learn",
+  answers: {},
+  exam: null,
+  examBest: null,
+  cheatFilter: ""
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+  } catch { return structuredClone(DEFAULT_STATE); }
+}
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function getPart(id) { return COURSE_PARTS.find(p => p.id === id) || COURSE_PARTS[0]; }
+function getPartScore(partId) {
+  const p = getPart(partId);
+  let correct = 0, answered = 0;
+  for (const q of p.questions) {
+    const a = state.answers[q.id];
+    if (a && a.submitted) {
+      answered++;
+      if (a.correct) correct++;
+    }
+  }
+  return { correct, answered, total: p.questions.length };
+}
+function getGlobalScore() {
+  let correct = 0, total = 0;
+  for (const p of COURSE_PARTS) {
+    const s = getPartScore(p.id);
+    correct += s.correct;
+    total += s.total;
+  }
+  return { correct, total };
+}
+
+function normalizeShort(s) {
+  return String(s || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/,\s*/g, ",").replace(/;+$/g, "");
+}
+
+function evaluateQuestion(q, userInput) {
+  if (q.type === "mc") {
+    const ok = Number(userInput) === Number(q.answer);
+    return { correct: ok, checks: [] };
+  }
+  if (q.type === "short") {
+    const norm = normalizeShort(userInput);
+    const normNoSpace = norm.replace(/\s+/g, "");
+    const accepted = (q.accepted || []).map(a => normalizeShort(a));
+    const ok = accepted.some(a => norm === a || normNoSpace === a.replace(/\s+/g, ""));
+    return { correct: ok, checks: [] };
+  }
+  if (q.type === "match") {
+    const picks = userInput || {};
+    let allOk = true;
+    const checks = (q.pairs || []).map((pair, idx) => {
+      const chosen = picks[idx] || "";
+      const pass = chosen === pair.right;
+      if (!pass) allOk = false;
+      return { label: `${pair.left} → ${pair.right}`, pass };
+    });
+    return { correct: allOk, checks };
+  }
+  if (q.type === "code") {
+    const code = String(userInput || "");
+    const checks = (q.checks || []).map(c => {
+      let pass = false;
+      try {
+        const re = new RegExp(c.pattern, c.flags || "i");
+        pass = c.negate ? !re.test(code) : re.test(code);
+      } catch { pass = false; }
+      return { label: c.label, pass };
+    });
+    const allOk = checks.length > 0 && checks.every(c => c.pass);
+    return { correct: allOk, checks };
+  }
+  return { correct: false, checks: [] };
+}
+
+
+
+function toggleSidebar(open) {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("mobileOverlay");
+  if (open) {
+    sb.classList.add("open");
+    ov.classList.remove("hidden");
+  } else {
+    sb.classList.remove("open");
+    ov.classList.add("hidden");
+  }
+}
+
+function openPart(partId, tab = "learn") {
+  state.view = "part";
+  state.activePartId = partId;
+  state.activeTab = tab;
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function openView(view) {
+  state.view = view;
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function switchPartTab(tab) {
+  state.activeTab = tab;
+  saveState();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderSidebar() {
+  const nav = document.getElementById("sidebarNav");
+  const g = getGlobalScore();
+  document.getElementById("globalScoreText").textContent = `${g.correct} / ${g.total}`;
+  document.getElementById("globalProgressBar").style.width = `${Math.round((g.correct / Math.max(1, g.total)) * 100)}%`;
+  document.getElementById("examBestBadge").textContent = state.examBest !== null ? `${state.examBest}/20` : "—";
+
+  nav.innerHTML = COURSE_PARTS.map(p => {
+    const s = getPartScore(p.id);
+    const active = state.view === "part" && state.activePartId === p.id;
+    const done = s.correct === s.total && s.total > 0;
+    const badgeCls = done ? "text-[var(--success)] font-bold" : (s.answered > 0 ? "text-[var(--primary)] font-semibold" : "text-[var(--muted-foreground)]");
+    const hasNote = scopeHasNotes("part_" + p.id);
+    return `
+      <button onclick="openPart(${p.id}, 'learn')" class="nav-item ${active ? "active" : ""} w-full text-left px-3 py-2 rounded-md text-xs flex items-center justify-between gap-2 text-[var(--foreground)]">
+        <span class="truncate"><span class="text-[var(--muted-foreground)] mr-1">${p.id}.</span>${escapeHtml(p.shortTitle)}</span>
+        <span class="flex items-center gap-1.5 shrink-0">
+          ${hasNote ? '<span title="Heeft notities" class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>' : ''}
+          <span class="${badgeCls} tabular-nums">${s.correct}/${s.total}</span>
+        </span>
+      </button>`;
+  }).join("");
+
+  document.getElementById("nav-exam").classList.toggle("active", state.view === "exam");
+  document.getElementById("nav-cheatsheet").classList.toggle("active", state.view === "cheatsheet");
+}
+
+function renderHeader() {
+  const eyebrow = document.getElementById("headerEyebrow");
+  const title = document.getElementById("headerTitle");
+  const tabs = document.getElementById("headerModeTabs");
+
+  if (state.view === "part") {
+    const p = getPart(state.activePartId);
+    const s = getPartScore(p.id);
+    eyebrow.textContent = `Deel ${p.id} van ${COURSE_PARTS.length} · ${p.examWeight || COURSE_META.subtitle}`;
+    title.textContent = p.shortTitle;
+    tabs.innerHTML = `
+      <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-0.5 text-xs">
+        <button onclick="switchPartTab('learn')" class="px-3 py-1 rounded font-semibold ${state.activeTab === 'learn' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">Uitleg</button>
+        <button onclick="switchPartTab('quiz')" class="px-3 py-1 rounded font-semibold ${state.activeTab === 'quiz' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">Quiz (${s.correct}/${s.total})</button>
+      </div>`;
+  } else if (state.view === "exam") {
+    eyebrow.textContent = `${COURSE_META.shortTitle} · Cumulatieve simulatie`;
+    title.textContent = "Eindexamen Mix (10 vragen op 20)";
+    tabs.innerHTML = "";
+  } else {
+    eyebrow.textContent = `${COURSE_META.shortTitle} · Snel overzicht`;
+    title.textContent = "HOGENT Examen-Spiekbrief";
+    tabs.innerHTML = "";
+  }
+}
+
+function renderLearnView(part) {
+  const s = getPartScore(part.id);
+  const prevBtn = part.id > 1
+    ? `<button onclick="openPart(${part.id - 1}, 'learn')" class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">← Deel ${part.id - 1}</button>`
+    : `<span></span>`;
+
+  return `
+    <div class="space-y-5">
+      ${renderTeacherAudioCard(part)}
+      <section class="callout-tip rounded-lg p-4">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">In 30 seconden</div>
+          <button onclick="playTeacherSection(${part.id}, 'intro')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees voor</button>
+        </div>
+        <p class="text-sm text-[var(--foreground)] m-0">${part.summary30s}</p>
+      </section>
+
+      ${part.sections.map((sec, sIdx) => `
+        <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
+            <button onclick="playTeacherSection(${part.id}, 'sec_${sIdx}')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees dit stuk voor</button>
+          </div>
+          <div class="text-sm text-[var(--foreground)] space-y-2 leading-relaxed">${sec.body}</div>
+          ${sec.table ? `
+            <div class="overflow-x-auto rounded-md border border-[var(--border)]">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead class="bg-[var(--sidebar)] text-[var(--foreground)]">
+                  <tr>${sec.table.headers.map(h => `<th class="p-2.5 border-b border-[var(--border)] font-semibold">${h}</th>`).join("")}</tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)] text-[var(--foreground)]">
+                  ${sec.table.rows.map(row => `<tr>${row.map((cell, ci) => `<td class="p-2.5 align-top ${ci === 0 ? "font-mono font-semibold text-[var(--primary)]" : ""}">${cell}</td>`).join("")}</tr>`).join("")}
+                </tbody>
+              </table>
+            </div>` : ""}
+          ${sec.code ? `<pre class="code-block rounded-md p-3.5 overflow-x-auto m-0"><code>${escapeHtml(sec.code)}</code></pre>` : ""}
+          ${sec.walkthrough ? `
+            <div class="rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-3.5 space-y-1.5 text-xs sm:text-sm text-[var(--foreground)]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Zo lees je dit stap voor stap</div>
+              <ul class="list-disc list-inside space-y-1 m-0">${sec.walkthrough.map(w => `<li>${w}</li>`).join("")}</ul>
+            </div>` : ""}
+        </section>
+      `).join("")}
+
+      <section class="callout-trap rounded-lg p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Examen-valkuilen (HOGENT tips)</div>
+          <button onclick="playTeacherSection(${part.id}, 'traps')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees valkuilen voor</button>
+        </div>
+        <ul class="space-y-1.5 text-sm text-[var(--foreground)] list-disc list-inside m-0">
+          ${part.traps.map(t => `<li>${t}</li>`).join("")}
+        </ul>
+      </section>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        ${prevBtn}
+        <button onclick="switchPartTab('quiz')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">
+          ${s.answered > 0 ? `Verder met Quiz (${s.correct}/${s.total})` : `Start Quiz van Deel ${part.id} (5 vragen)`} →
+        </button>
+      </div>
+    </div>`;
+}
+
+function renderQuestionCard(q, context) {
+  const ans = context.ansObj || {};
+  const submitted = Boolean(ans.submitted);
+  const typeLabel = q.type === "code" ? (q.labType || "Praktijk-Lab") : q.type === "match" ? "Verbind-opdracht" : q.type === "short" ? "Kort antwoord / Rekenen" : "Meerkeuze";
+
+  let badges = `<span class="text-xs font-semibold px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${typeLabel}</span>`;
+  if (q.mixLabel) badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-mix">${q.mixLabel}</span>`;
+  if (q.type === "code" || q.type === "match") badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-lab">Interactief Lab</span>`;
+  if (submitted) {
+    badges += ans.correct
+      ? `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-ok">Juist</span>`
+      : `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-err">Nog niet juist</span>`;
+  }
+
+  const qKey = context.mode === "exam" ? `exam_${context.idx}` : q.id;
+  let bodyHtml = "";
+
+  if (q.type === "mc") {
+    bodyHtml = `<div class="space-y-2">` + q.options.map((opt, oi) => {
+      let cls = "option-card rounded-md p-3 text-sm flex items-start gap-2.5";
+      if (submitted) {
+        cls += " locked";
+        if (oi === q.answer) cls += " correct";
+        else if (ans.value === oi && oi !== q.answer) cls += " wrong";
+      } else if (ans.value === oi) {
+        cls += " selected";
+      }
+      const letter = String.fromCharCode(65 + oi);
+      return `
+        <div onclick="${submitted ? '' : `selectMc('${context.mode}', '${qKey}', ${oi})`}" class="${cls}">
+          <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--border)] shrink-0">${letter}</span>
+          <span class="text-[var(--foreground)]">${opt}</span>
+        </div>`;
+    }).join("") + `</div>`;
+  } else if (q.type === "short") {
+    const val = ans.value || "";
+    bodyHtml = `
+      <div class="space-y-2">
+        <input id="inp-${qKey}" type="text" value="${escapeHtml(val)}" ${submitted ? "disabled" : ""}
+          oninput="setDraftValue('${context.mode}', '${qKey}', this.value)"
+          onkeydown="if(event.key==='Enter') submitQuestion('${context.mode}', '${qKey}')"
+          placeholder="${escapeHtml(q.placeholder || 'Typ je antwoord...')}"
+          class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+      </div>`;
+  } else if (q.type === "match") {
+    const picks = (ans.value && typeof ans.value === "object") ? ans.value : {};
+    const rightChoices = q.choices || q.pairs.map(p => p.right);
+    bodyHtml = `<div class="space-y-2">` + q.pairs.map((pair, pi) => `
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)]">
+        <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">${pair.left}</span>
+        <select ${submitted ? "disabled" : ""} onchange="setMatchPick('${context.mode}', '${qKey}', ${pi}, this.value)"
+          class="rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs sm:text-sm">
+          <option value="">— Kies juiste match —</option>
+          ${rightChoices.map(rc => `<option value="${escapeHtml(rc)}" ${picks[pi] === rc ? "selected" : ""}>${escapeHtml(rc)}</option>`).join("")}
+        </select>
+      </div>`).join("") + `</div>`;
+  } else if (q.type === "code") {
+    const val = (ans.value !== undefined && ans.value !== null) ? ans.value : (q.starter || "");
+    const livePreview = q.liveHtml ? `
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Live browser-preview</span>
+          <button type="button" onclick="refreshLivePreview('${qKey}')" class="text-xs text-[var(--link)] hover:underline">Vernieuw preview</button>
+        </div>
+        <iframe id="prev-${qKey}" sandbox="allow-same-origin" class="w-full h-44 rounded-md border border-[var(--border)] bg-white" srcdoc="${escapeHtml(val)}"></iframe>
+      </div>` : "";
+    const liveSqlBtn = q.sqlDemo ? `
+      <button type="button" onclick="runSqlPreview('${qKey}')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">▶ Test query op voorbeeldtabel</button>` : "";
+    bodyHtml = `
+      <div class="space-y-2.5">
+        <textarea id="inp-${qKey}" rows="${q.rows || 6}" ${submitted ? "readonly" : ""}
+          oninput="setDraftValue('${context.mode}', '${qKey}', this.value)${q.liveHtml ? `; refreshLivePreview('${qKey}')` : ''}"
+          class="code-editor rounded-md p-3">${escapeHtml(val)}</textarea>
+        ${livePreview}
+        ${liveSqlBtn}
+        <div id="sqlOut-${qKey}" class="hidden text-xs rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-2.5 overflow-x-auto"></div>
+      </div>`;
+  }
+
+  let feedbackHtml = "";
+  if (submitted) {
+    const checksHtml = (ans.checks && ans.checks.length)
+      ? `<ul class="space-y-1 text-xs mt-2 mb-2 list-none pl-0">${ans.checks.map(c => `<li class="${c.pass ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${c.pass ? '✓' : '✗'} ${escapeHtml(c.label)}</li>`).join("")}</ul>`
+      : "";
+    const solHtml = q.solution
+      ? `<details class="mt-2"><summary class="text-xs font-semibold text-[var(--link)] cursor-pointer">Toon modeloplossing</summary><pre class="code-block rounded-md p-3 mt-1.5 overflow-x-auto"><code>${escapeHtml(q.solution)}</code></pre></details>`
+      : "";
+    feedbackHtml = `
+      <div class="${ans.correct ? 'callout-ok' : 'callout-trap'} rounded-md p-3.5 text-sm space-y-1">
+        <div class="font-bold text-xs uppercase tracking-wider ${ans.correct ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${ans.correct ? 'Juist!' : 'Nog niet juist — bekijk de uitleg'}</div>
+        ${checksHtml}
+        <div class="text-[var(--foreground)] text-xs sm:text-sm leading-relaxed">${q.explanation}</div>
+        ${solHtml}
+      </div>`;
+  }
+
+  const actionBar = !submitted
+    ? `<div class="flex flex-wrap items-center gap-2 pt-1">
+         <button onclick="submitQuestion('${context.mode}', '${qKey}')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90">Controleer antwoord</button>
+         ${q.hint ? `<button onclick="toggleHint('${qKey}')" class="px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Hint</button>` : ''}
+       </div>
+       ${q.hint ? `<div id="hint-${qKey}" class="hidden text-xs text-[var(--muted-foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-2.5">${q.hint}</div>` : ''}`
+    : `<div class="pt-1">
+         <button onclick="retryQuestion('${context.mode}', '${qKey}')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">Opnieuw proberen</button>
+       </div>`;
+
+  return `
+    <article class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-[var(--muted-foreground)]">Vraag ${context.idx + 1} van ${context.total}</div>
+        <div class="flex flex-wrap items-center gap-1.5">${badges}</div>
+      </div>
+      <div class="text-sm sm:text-base font-semibold text-[var(--foreground)] leading-snug">${q.prompt}</div>
+      ${q.snippet ? `<pre class="code-block rounded-md p-3 overflow-x-auto m-0"><code>${escapeHtml(q.snippet)}</code></pre>` : ""}
+      ${bodyHtml}
+      ${actionBar}
+      ${feedbackHtml}
+    </article>`;
+}
+
+function renderQuizView(part) {
+  const s = getPartScore(part.id);
+  const nextBtn = part.id < COURSE_PARTS.length
+    ? `<button onclick="openPart(${part.id + 1}, 'learn')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Volgende: Deel ${part.id + 1} →</button>`
+    : `<button onclick="openView('exam')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Start Eindexamen Mix →</button>`;
+
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)] font-semibold">Deel ${part.id} Quiz (examenniveau${part.id > 1 ? ' + cumulatieve Mix-vragen' : ''})</div>
+          <div class="text-base font-bold text-[var(--foreground)]">Score: ${s.correct} / ${s.total} juist</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchPartTab('learn')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-xs font-semibold text-[var(--foreground)]">← Terug naar uitleg</button>
+          <button onclick="resetPartQuiz(${part.id})" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--error)]">Reset quiz</button>
+        </div>
+      </div>
+
+      ${part.questions.map((q, idx) => renderQuestionCard(q, { mode: "part", idx, total: part.questions.length, ansObj: state.answers[q.id] })).join("")}
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button onclick="switchPartTab('learn')" class="px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--foreground)]">← Uitleg herbekijken</button>
+        ${nextBtn}
+      </div>
+    </div>`;
+}
+
+function startExamMix() {
+  const allQs = COURSE_PARTS.flatMap(p => p.questions.map(q => Object.assign({}, q, { _partId: p.id })));
+  const pool = [...allQs].sort(() => Math.random() - 0.5).slice(0, 10);
+  state.exam = { qIds: pool.map(q => q.id), answers: {} };
+  saveState();
+  renderAll();
+}
+
+function getQuestionById(qid) {
+  for (const p of COURSE_PARTS) {
+    const f = p.questions.find(q => q.id === qid);
+    if (f) return f;
+  }
+  return null;
+}
+
+function renderExamView() {
+  if (!state.exam || !state.exam.qIds || !state.exam.qIds.length) {
+    return `
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-6 space-y-4">
+        <h2 class="text-lg font-bold text-[var(--foreground)] m-0">Eindexamen Mix — 10 willekeurige vragen op 20</h2>
+        <p class="text-sm text-[var(--foreground)] m-0">Test jezelf over álle hoofdstukken door elkaar (2 punten per vraag). Ideaal als laatste check vóór het echte HOGENT-examen!</p>
+        ${state.examBest !== null ? `<div class="text-sm font-semibold text-[var(--success)]">Beste score tot nu toe: ${state.examBest} / 20</div>` : ""}
+        <button onclick="startExamMix()" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Start nieuwe Eindexamen Mix</button>
+      </div>`;
+  }
+
+  const qs = state.exam.qIds.map(getQuestionById).filter(Boolean);
+  let correct = 0, submittedCount = 0;
+  qs.forEach((_, idx) => {
+    const a = state.exam.answers[`exam_${idx}`];
+    if (a && a.submitted) {
+      submittedCount++;
+      if (a.correct) correct++;
+    }
+  });
+  const score20 = correct * 2;
+  if (submittedCount === qs.length && (state.examBest === null || score20 > state.examBest)) {
+    state.examBest = score20;
+    saveState();
+  }
+
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)] font-semibold">Beantwoord: ${submittedCount} / ${qs.length} · Beste: ${state.examBest !== null ? state.examBest + '/20' : '—'}</div>
+          <div class="text-base font-bold text-[var(--foreground)]">Huidige score: ${score20} / 20 (${correct}/${qs.length} juist)</div>
+        </div>
+        <button onclick="startExamMix()" class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">Nieuwe mix trekken</button>
+      </div>
+      ${qs.map((q, idx) => renderQuestionCard(q, { mode: "exam", idx, total: qs.length, ansObj: state.exam.answers[`exam_${idx}`] })).join("")}
+    </div>`;
+}
+
+function renderCheatsheetView() {
+  const f = (state.cheatFilter || "").trim().toLowerCase();
+  const filtered = CHEATSHEET_ITEMS.filter(item =>
+    !f || item.term.toLowerCase().includes(f) || item.desc.toLowerCase().includes(f) || (item.cat || "").toLowerCase().includes(f)
+  );
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-[var(--foreground)] m-0">HOGENT Examen-Spiekbrief (${filtered.length} items)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] m-0">Alle formules, commando's, regels en examenvalkuilen doorzoekbaar op één plek.</p>
+        </div>
+        <input type="search" value="${escapeHtml(state.cheatFilter || '')}" oninput="state.cheatFilter=this.value; renderMain();"
+          placeholder="Zoek begrip, formule of commando..."
+          class="w-full sm:w-64 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${filtered.map(it => `
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs sm:text-sm font-bold text-[var(--primary)]">${escapeHtml(it.term)}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--border)] text-[var(--muted-foreground)]">${escapeHtml(it.cat || 'Ref')}</span>
+            </div>
+            <div class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${it.desc}</div>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function renderMain() {
+  const main = document.getElementById("mainContent");
+  if (state.view === "part") {
+    const part = getPart(state.activePartId);
+    main.innerHTML = state.activeTab === "quiz" ? renderQuizView(part) : renderLearnView(part);
+  } else if (state.view === "exam") {
+    main.innerHTML = renderExamView();
+  } else {
+    main.innerHTML = renderCheatsheetView();
+  }
+}
+
+function renderAll() {
+  renderSidebar();
+  renderHeader();
+  renderMain();
+  syncNotesScope(false);
+  updateTeacherAudioUI();
+}
+
+function getAnsStore(mode) { return mode === "exam" ? state.exam.answers : state.answers; }
+function getQuestionForKey(mode, qKey) {
+  if (mode === "exam") {
+    const idx = parseInt(qKey.replace("exam_", ""), 10);
+    return getQuestionById(state.exam.qIds[idx]);
+  }
+  return getQuestionById(qKey);
+}
+
+function selectMc(mode, qKey, optIdx) {
+  const store = getAnsStore(mode);
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: optIdx });
+  saveState();
+  renderMain();
+}
+function setDraftValue(mode, qKey, val) {
+  const store = getAnsStore(mode);
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: val });
+  saveState();
+}
+function setMatchPick(mode, qKey, pairIdx, val) {
+  const store = getAnsStore(mode);
+  const cur = (store[qKey] && typeof store[qKey].value === "object") ? Object.assign({}, store[qKey].value) : {};
+  cur[pairIdx] = val;
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: cur });
+  saveState();
+}
+function refreshLivePreview(qKey) {
+  const ta = document.getElementById("inp-" + qKey);
+  const iframe = document.getElementById("prev-" + qKey);
+  if (ta && iframe) iframe.srcdoc = ta.value;
+}
+function submitQuestion(mode, qKey) {
+  const q = getQuestionForKey(mode, qKey);
+  if (!q) return;
+  const store = getAnsStore(mode);
+  const cur = store[qKey] || {};
+  let val = cur.value;
+  if ((q.type === "short" || q.type === "code") && val === undefined) {
+    const el = document.getElementById("inp-" + qKey);
+    val = el ? el.value : (q.starter || "");
+  }
+  const res = evaluateQuestion(q, val);
+  store[qKey] = { value: val, submitted: true, correct: res.correct, checks: res.checks };
+  saveState();
+  renderAll();
+}
+function retryQuestion(mode, qKey) {
+  const store = getAnsStore(mode);
+  if (store[qKey]) {
+    store[qKey].submitted = false;
+    saveState();
+    renderAll();
+  }
+}
+function toggleHint(qKey) {
+  const el = document.getElementById("hint-" + qKey);
+  if (el) el.classList.toggle("hidden");
+}
+function resetPartQuiz(partId) {
+  const p = getPart(partId);
+  for (const q of p.questions) delete state.answers[q.id];
+  saveState();
+  renderAll();
+}
+function confirmReset() {
+  if (confirm("Alle voortgang en quizscores voor dit vak wissen? (Je notities blijven bewaard.)")) {
+    state = structuredClone(DEFAULT_STATE);
+    saveState();
+    renderAll();
+  }
+}
+
+/* ============================================================================
+   SPLIT-SCREEN NOTITIES & APPLE PENCIL PAPIER (50/50 + per hoofdstuk)
+   ============================================================================ */
+const NOTES_PREFS_KEY = "hogent_notes_prefs_v1";
+function loadNotesPrefs() {
+  try {
+    return Object.assign({ open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 },
+      JSON.parse(localStorage.getItem(NOTES_PREFS_KEY) || "{}"));
+  } catch {
+    return { open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 };
+  }
+}
+let notesPrefs = loadNotesPrefs();
+function saveNotesPrefs() { try { localStorage.setItem(NOTES_PREFS_KEY, JSON.stringify(notesPrefs)); } catch {} }
+
+function getCurrentNotesScope() {
+  if (state.view === "part") {
+    const p = getPart(state.activePartId);
+    return { key: "part_" + p.id, label: `Notities · Deel ${p.id}` };
+  }
+  if (state.view === "exam") return { key: "exam", label: "Notities · Eindexamen" };
+  return { key: "cheatsheet", label: "Notities · Spiekbrief" };
+}
+function notesTextKey(scopeKey) { return `hogent_nt_${NOTES_SUBJECT}_${scopeKey}`; }
+function notesDrawKey(scopeKey) { return `hogent_nd_${NOTES_SUBJECT}_${scopeKey}`; }
+function scopeHasNotes(scopeKey) {
+  try {
+    return ((localStorage.getItem(notesTextKey(scopeKey)) || "").trim().length > 0) || Boolean(localStorage.getItem(notesDrawKey(scopeKey)));
+  } catch { return false; }
+}
+
+let currentNotesScope = null;
+let notesCanvasReady = false;
+let isDrawing = false;
+let drawUndoStack = [];
+let notesSaveTimer = null;
+
+function updateNotesLayout() {
+  const pane = document.getElementById("notesPane");
+  const toggleBtn = document.getElementById("notesToggleBtn");
+  const widthBtn = document.getElementById("notesWidthBtn");
+  if (!pane) return;
+
+  pane.classList.toggle("hidden", !notesPrefs.open);
+  pane.classList.toggle("wide", notesPrefs.wide);
+  if (toggleBtn) {
+    toggleBtn.classList.toggle("bg-[var(--primary)]", notesPrefs.open);
+    toggleBtn.classList.toggle("text-[var(--primary-foreground)]", notesPrefs.open);
+  }
+  if (widthBtn) widthBtn.textContent = notesPrefs.wide ? "Smal" : "50/50";
+  if (typeof applySidebarLayout === "function") applySidebarLayout();
+
+  const txtSec = document.getElementById("notesTextSection");
+  const drwSec = document.getElementById("notesDrawSection");
+  if (txtSec) txtSec.classList.toggle("hidden", notesPrefs.mode === "draw");
+  if (drwSec) drwSec.classList.toggle("hidden", notesPrefs.mode === "text");
+  for (const m of ["text", "draw", "both"]) {
+    const b = document.getElementById("nMode-" + m);
+    if (!b) continue;
+    const active = notesPrefs.mode === m;
+    b.style.background = active ? "var(--primary)" : "transparent";
+    b.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+  }
+  updateDrawToolbarUI();
+}
+
+function toggleNotesPane(force) {
+  notesPrefs.open = typeof force === "boolean" ? force : !notesPrefs.open;
+  saveNotesPrefs();
+  updateNotesLayout();
+  if (notesPrefs.open) {
+    initNotesCanvasOnce();
+    syncNotesScope(true);
+  }
+}
+function toggleNotesWidth() { notesPrefs.wide = !notesPrefs.wide; saveNotesPrefs(); updateNotesLayout(); }
+function setNotesMode(m) { notesPrefs.mode = m; saveNotesPrefs(); updateNotesLayout(); if (m !== "text") initNotesCanvasOnce(); }
+
+function syncNotesScope(forceReload) {
+  const sc = getCurrentNotesScope();
+  const dot = document.getElementById("notesHasDataDot");
+  if (dot) dot.classList.toggle("hidden", !scopeHasNotes(sc.key));
+  const titleEl = document.getElementById("notesScopeTitle");
+  if (titleEl) titleEl.textContent = sc.label;
+  if (!forceReload && currentNotesScope === sc.key) return;
+  currentNotesScope = sc.key;
+
+  const ta = document.getElementById("notesTextarea");
+  if (ta) { try { ta.value = localStorage.getItem(notesTextKey(sc.key)) || ""; } catch { ta.value = ""; } }
+  if (notesCanvasReady) loadDrawFromStorage(sc.key);
+}
+
+function onNotesTextInput(val) {
+  if (!currentNotesScope) currentNotesScope = getCurrentNotesScope().key;
+  const st = document.getElementById("notesSaveStatus");
+  if (st) st.textContent = "Opslaan...";
+  clearTimeout(notesSaveTimer);
+  notesSaveTimer = setTimeout(() => {
+    try { localStorage.setItem(notesTextKey(currentNotesScope), val); } catch {}
+    if (st) st.textContent = "Opgeslagen";
+    renderSidebar();
+    syncNotesScope(false);
+  }, 220);
+}
+
+function updateDrawToolbarUI() {
+  for (const t of ["pen", "marker", "eraser"]) {
+    const b = document.getElementById("dTool-" + t);
+    if (!b) continue;
+    const act = notesPrefs.tool === t;
+    b.style.background = act ? "var(--primary)" : "var(--card)";
+    b.style.color = act ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const colMap = { auto: "dCol-auto", "#2563eb": "dCol-blue", "#dc2626": "dCol-red", "#16a34a": "dCol-green" };
+  for (const [val, id] of Object.entries(colMap)) {
+    const b = document.getElementById(id);
+    if (!b) continue;
+    b.style.outline = notesPrefs.color === val ? "2px solid var(--primary)" : "none";
+    b.style.outlineOffset = "2px";
+  }
+  const po = document.getElementById("dPencilOnly");
+  if (po) {
+    po.style.background = notesPrefs.pencilOnly ? "var(--primary)" : "var(--card)";
+    po.style.color = notesPrefs.pencilOnly ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const wrap = document.getElementById("canvasWrap");
+  const pBtn = document.getElementById("dPaperBg");
+  if (wrap) {
+    wrap.classList.remove("canvas-paper-lines", "canvas-paper-grid", "canvas-paper-blank");
+    wrap.classList.add("canvas-paper-" + (notesPrefs.paper || "lines"));
+  }
+  if (pBtn) pBtn.textContent = notesPrefs.paper === "grid" ? "Ruitjes" : notesPrefs.paper === "blank" ? "Blanco" : "Lijntjes";
+}
+function setDrawTool(t) { notesPrefs.tool = t; saveNotesPrefs(); updateDrawToolbarUI(); }
+function setDrawColor(c) { notesPrefs.color = c; if (notesPrefs.tool === "eraser") notesPrefs.tool = "pen"; saveNotesPrefs(); updateDrawToolbarUI(); }
+function togglePencilOnly() { notesPrefs.pencilOnly = !notesPrefs.pencilOnly; saveNotesPrefs(); updateDrawToolbarUI(); }
+function cyclePaperBg() {
+  const order = ["lines", "grid", "blank"];
+  notesPrefs.paper = order[(order.indexOf(notesPrefs.paper) + 1) % order.length];
+  saveNotesPrefs();
+  updateDrawToolbarUI();
+}
+
+function resolveInkColor() {
+  if (notesPrefs.color === "auto") return getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim() || "#0f172a";
+  return notesPrefs.color;
+}
+
+function initNotesCanvasOnce() {
+  if (notesCanvasReady) return;
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  notesCanvasReady = true;
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+  }
+  canvas.addEventListener("pointerdown", e => {
+    if (notesPrefs.pencilOnly && e.pointerType !== "pen") return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    drawUndoStack.push(canvas.toDataURL("image/png"));
+    if (drawUndoStack.length > 15) drawUndoStack.shift();
+    isDrawing = true;
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (notesPrefs.tool === "eraser") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 24;
+      ctx.globalAlpha = 1;
+    } else if (notesPrefs.tool === "marker") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = resolveInkColor();
+      ctx.lineWidth = 18;
+      ctx.globalAlpha = 0.25;
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = resolveInkColor();
+      const pressure = (e.pointerType === "pen" && e.pressure > 0) ? (0.65 + e.pressure * 1.1) : 1;
+      ctx.lineWidth = 3.2 * pressure;
+      ctx.globalAlpha = 1;
+    }
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!isDrawing) return;
+    if (notesPrefs.pencilOnly && e.pointerType !== "pen") return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  });
+  function endStroke() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    saveDrawToStorage();
+  }
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+  loadDrawFromStorage(currentNotesScope || getCurrentNotesScope().key);
+}
+
+function saveDrawToStorage() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !currentNotesScope) return;
+  try {
+    localStorage.setItem(notesDrawKey(currentNotesScope), canvas.toDataURL("image/png"));
+    const st = document.getElementById("notesSaveStatus");
+    if (st) st.textContent = "Tekening opgeslagen";
+    renderSidebar();
+    syncNotesScope(false);
+  } catch {}
+}
+function loadDrawFromStorage(scopeKey) {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawUndoStack = [];
+  try {
+    const data = localStorage.getItem(notesDrawKey(scopeKey));
+    if (data) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0);
+      img.src = data;
+    }
+  } catch {}
+}
+function undoDraw() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !drawUndoStack.length) return;
+  const prev = drawUndoStack.pop();
+  const ctx = canvas.getContext("2d");
+  const img = new Image();
+  img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); saveDrawToStorage(); };
+  img.src = prev;
+}
+function clearDrawCanvas() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  if (!confirm("Tekening voor dit onderdeel wissen?")) return;
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  try { localStorage.removeItem(notesDrawKey(currentNotesScope)); } catch {}
+  renderSidebar();
+  syncNotesScope(false);
+}
+function downloadDrawPng() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const tmp = document.createElement("canvas");
+  tmp.width = canvas.width; tmp.height = canvas.height;
+  const tctx = tmp.getContext("2d");
+  tctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#ffffff";
+  tctx.fillRect(0, 0, tmp.width, tmp.height);
+  tctx.drawImage(canvas, 0, 0);
+  const a = document.createElement("a");
+  a.download = `${NOTES_SUBJECT}_${currentNotesScope || "notitie"}.png`;
+  a.href = tmp.toDataURL("image/png");
+  a.click();
+}
+function exportSubjectNotes() {
+  let out = `=== Notities ${COURSE_META.shortTitle} (HOGENT 26/27) ===\n\n`;
+  for (const p of COURSE_PARTS) {
+    const txt = (localStorage.getItem(notesTextKey("part_" + p.id)) || "").trim();
+    if (txt) out += `--- Deel ${p.id}: ${p.shortTitle} ---\n${txt}\n\n`;
+  }
+  const ex = (localStorage.getItem(notesTextKey("exam")) || "").trim();
+  if (ex) out += `--- Eindexamen Mix ---\n${ex}\n\n`;
+  const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${NOTES_SUBJECT}_notities.txt`;
+  a.click();
+}
+
+// Zijmenu altijd sluitbaar op iPad (ook in split-screen & landscape)
+const SIDEBAR_COLLAPSED_KEY = "hogent_sidebar_collapsed_v1";
+let sidebarCollapsed = (() => {
+  try { return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1"; } catch { return false; }
+})();
+let sidebarDrawerOpen = false;
+
+function isSidebarDrawerMode() {
+  return (typeof window !== "undefined" && window.innerWidth <= 900) || (notesPrefs.open && notesPrefs.wide);
+}
+function applySidebarLayout() {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("mobileOverlay");
+  const menuBtn = document.getElementById("sidebarMenuBtn");
+  if (!sb) return;
+  const drawerMode = isSidebarDrawerMode();
+  if (drawerMode) {
+    sb.style.display = "";
+    sb.classList.toggle("collapsed", !sidebarDrawerOpen);
+    sb.classList.toggle("drawer-open", sidebarDrawerOpen);
+    sb.classList.toggle("open", sidebarDrawerOpen);
+    if (ov) ov.classList.toggle("hidden", !sidebarDrawerOpen);
+  } else {
+    sidebarDrawerOpen = false;
+    sb.classList.remove("drawer-open", "open");
+    sb.style.display = "";
+    sb.classList.toggle("collapsed", sidebarCollapsed);
+    if (ov) ov.classList.add("hidden");
+  }
+  if (menuBtn) {
+    const isVisible = drawerMode ? sidebarDrawerOpen : !sidebarCollapsed;
+    menuBtn.textContent = isVisible ? "✕ Menu" : "☰ Menu";
+    menuBtn.setAttribute("aria-expanded", String(isVisible));
+  }
+}
+function closeSidebarExplicit() {
+  if (isSidebarDrawerMode()) sidebarDrawerOpen = false;
+  else { sidebarCollapsed = true; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "1"); } catch {} }
+  applySidebarLayout();
+}
+function toggleSidebarExplicit() {
+  if (isSidebarDrawerMode()) sidebarDrawerOpen = !sidebarDrawerOpen;
+  else { sidebarCollapsed = !sidebarCollapsed; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, sidebarCollapsed ? "1" : "0"); } catch {} }
+  applySidebarLayout();
+}
+const _origToggleSidebar = toggleSidebar;
+toggleSidebar = function(open) {
+  if (typeof open === "undefined") { toggleSidebarExplicit(); return; }
+  if (open) {
+    if (isSidebarDrawerMode()) sidebarDrawerOpen = true;
+    else { sidebarCollapsed = false; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "0"); } catch {} }
+  } else {
+    sidebarDrawerOpen = false;
+  }
+  applySidebarLayout();
+};
+window.addEventListener("resize", () => applySidebarLayout());
+
+/* ============================================================================
+   DOCENT-AUDIO SPELER (4 natuurlijke stemmen + volledige tekst & tabellen)
+   ============================================================================ */
+const AUDIO_VOICES = [
+  { id: "fenna", label: "Fenna · Nederlands (natuurlijk)" },
+  { id: "emma",  label: "Emma · Warm & zacht" },
+  { id: "brian", label: "Brian · Rustige mannenstem" },
+  { id: "dena",  label: "Dena · Vlaams (HOGENT)" }
+];
+const AUDIO_VOICE_KEY = "hogent_audio_voice_v2";
+const AUDIO_SPEED_KEY = "hogent_audio_speed_v1";
+const AUDIO_SPEEDS = [0.85, 1, 1.15, 1.25, 1.5];
+const AUDIO_REMOTE_BASE = "https://seppex05-afk.github.io/hogent-studieomgeving/audio";
+const AUDIO_CACHE_V = "v2";
+
+const AUDIO_TIMESTAMPS = {"fenna":{"1":{"intro":0.0,"sec_0":28.2,"traps":242.9},"2":{"intro":0.0,"sec_0":31.4,"sec_1":109.4,"traps":211.2},"3":{"intro":0.0,"sec_0":35.9,"sec_1":158.4,"traps":262.3},"4":{"intro":0.0,"sec_0":37.5,"sec_1":137.3,"traps":232.7},"5":{"intro":0.0,"sec_0":31.0,"traps":198.8},"6":{"intro":0.0,"sec_0":31.6,"traps":136.8},"7":{"intro":0.0,"sec_0":37.6,"sec_1":148.5,"traps":210.6}},"emma":{"1":{"intro":0.0,"sec_0":26.6,"traps":221.5},"2":{"intro":0.0,"sec_0":29.1,"sec_1":101.4,"traps":198.4},"3":{"intro":0.0,"sec_0":33.6,"sec_1":145.8,"traps":244.8},"4":{"intro":0.0,"sec_0":34.7,"sec_1":124.6,"traps":213.6},"5":{"intro":0.0,"sec_0":29.4,"traps":183.1},"6":{"intro":0.0,"sec_0":30.6,"traps":127.5},"7":{"intro":0.0,"sec_0":34.3,"sec_1":138.9,"traps":194.5}},"brian":{"1":{"intro":0.0,"sec_0":27.2,"traps":240.8},"2":{"intro":0.0,"sec_0":29.8,"sec_1":106.0,"traps":212.3},"3":{"intro":0.0,"sec_0":34.8,"sec_1":154.3,"traps":260.3},"4":{"intro":0.0,"sec_0":37.5,"sec_1":130.2,"traps":223.7},"5":{"intro":0.0,"sec_0":30.0,"traps":195.2},"6":{"intro":0.0,"sec_0":30.8,"traps":134.8},"7":{"intro":0.0,"sec_0":34.6,"sec_1":145.8,"traps":202.0}},"dena":{"1":{"intro":0.0,"sec_0":26.3,"traps":230.3},"2":{"intro":0.0,"sec_0":28.0,"sec_1":102.0,"traps":196.7},"3":{"intro":0.0,"sec_0":33.4,"sec_1":147.7,"traps":241.8},"4":{"intro":0.0,"sec_0":34.0,"sec_1":126.9,"traps":213.9},"5":{"intro":0.0,"sec_0":28.2,"traps":184.8},"6":{"intro":0.0,"sec_0":29.1,"traps":128.0},"7":{"intro":0.0,"sec_0":33.9,"sec_1":139.4,"traps":195.2}}};
+const TEACHER_SCRIPTS = {"1": "Welkom bij Deel 1: Semantische HTML vijf, Lijsten, Links en Afbeeldingen.\n\nEerst even het grote plaatje. HTML vijf beschrijft de betekenis (semantiek) en structuur van een webpagina — nooit de opmaak (dat is CSS!). Gebruik altijd semantische tags zoals,,, en in plaats van een soep van 's, en vergeet nooit alt-tekst op afbeeldingen!\n\n1. Structuur van een HTML vijf-document en Semantische secties.\n\nElke geldige HTML vijf-pagina start met <!DOCTYPE html> en <html lang=\"nl\">. In <head> staat metadata (<meta charset=\"UTF-8\">, <meta name=\"viewport\".>, <title> en <link rel=\"stylesheet\" href=\"css/main.css\">). Alles wat de bezoeker ziet staat in <body>.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nHTML vijf-element: <header> / <footer>. Betekenis (semantiek): Kop- en voetsectie. Wanneer gebruik je dit?: Logo/titel bovenaan, copyright/contact onderaan (mag ook binnen een <article>).\n\nHTML vijf-element: <nav>. Betekenis (semantiek): Hoofdnavigatie. Wanneer gebruik je dit?: Menu met <ul><li><a>-links (niet voor elke losse link!).\n\nHTML vijf-element: <main>. Betekenis (semantiek): De unieke hoofdinhoud van de pagina. Wanneer gebruik je dit?: Mag maar één keer per pagina voorkomen!\n\nHTML vijf-element: <article> versus <section>. Betekenis (semantiek): Op zichzelf staand stuk versus thematische groep. Wanneer gebruik je dit?: <article> = nieuwsbericht/blogpost (kan los gedeeld worden). <section> = hoofdstuk met een eigen kop (<h2>).\n\nHTML vijf-element: <aside>. Betekenis (semantiek): Zijdelingse/aanvullende info. Wanneer gebruik je dit?: Zijbalk, kader met extra tips of gerelateerde links.\n\nHTML vijf-element: <img src='.' alt='.'>. Betekenis (semantiek): Afbeelding (leeg/void element). Wanneer gebruik je dit?: alt is verplicht voor toegankelijkheid (schermlezers en als afbeelding niet laadt)!\n\nHTML vijf-element: <ul> / <ol> / <dl>. Betekenis (semantiek): Ongeordende / genummerde / definitielijst. Wanneer gebruik je dit?: Alleen <li> mag rechtstreeks in <ul> of <ol> staan!\n\nLaten we dit rustig stap voor stap overlopen.\n\nBlock versus Inline in HTML: een block-level element (zoals <p>, <h1>, <section>, <div>) start altijd op een nieuwe regel en neemt 100% breedte in. Een inline element (zoals <a>, <strong>, <em>, <span>) blijft gewoon in de lopende tekst staan!\n\nRelatieve paden (HOGENT-examenvoorbeeld!): als index.html naast de map css/ en images/ staat, schrijf je href='css/main.css' en src='images/merel.png' — NOOIT een absoluut schijfpad zoals C:\\Users\\.!\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\n<div> gebruiken waar een semantisch element past: op het HOGENT-examen verlies je punten voor 'div-soep' en W3C-validatiefouten!\n\nVerkeerde koppenhiërarchie: sla geen kopniveaus over (gebruik <h1>, wat geeft: <h2>, wat geeft: <h3>, kies koppen op betekenis en NIET op lettergrootte!).\n\n<img> zonder alt-attribuut of verkeerd relatief pad: altijd alt='.' voorzien (zelfs alt=lege tekst bij puur decoratieve afbeeldingen)!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "2": "Welkom bij Deel 2: HTML vijf Tabellen (colspan/rowspan) en Toegankelijke Formulieren.\n\nEerst even het grote plaatje. Tabellen dienen enkel voor echte tabeldata (nooit voor paginalay-out!) met,,, en. Bij HTML vijf-formulieren koppel je elk aan het bijhorende en gebruik je ingebouwde HTML vijf-validatie zoals required, type='email' en min/max!\n\n1. HTML vijf Tabellen opbouwen (HOGENT EP3 Vraag 1!).\n\nSplits elke tabel netjes op in <thead> (koprij), <tbody> (gegevensrijen) en optioneel <tfoot> (totaalrij) met een <caption> voor de tabeltitel.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nTag / Attribuut: <tr>. Betekenis: Table Row — één horizontale rij.\n\nTag / Attribuut: <th>. Betekenis: Table Header — kopcel (standaard vet en gecentreerd. gebruik voor zowel kolom- als rijkoppen!).\n\nTag / Attribuut: <td>. Betekenis: Table Data — gewone gegevenscel.\n\nTag / Attribuut: colspan='2'. Betekenis: Laat één cel over 2 kolommen horizontaal samensmelten (haal dan 1 cel weg in diezelfde <tr>!).\n\nTag / Attribuut: rowspan='3'. Betekenis: Laat één cel over 3 rijen verticaal doorlopen (haal dan 1 cel weg in de 2 volgende <tr>'s!).\n\n2. Toegankelijke HTML vijf Formulieren.\n\nEen <form action=\".\" method=\"post\"> stuurt enkel velden mee die een name-attribuut hebben! Koppel elk <label for=\"email\"> aan id=\"email\" zodat klikken op het label meteen het invoerveld focust.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nInput-type / Tag: type='text' / 'email' / 'password' / 'number' / 'date'. Waarvoor gebruik je dit?: Specifiek toetsenbord op iPad/mobiel + automatische browser-validatie!\n\nInput-type / Tag: type='radio'. Waarvoor gebruik je dit?: Eén keuze uit meerdere opties — alle radio's in dezelfde groep MOETEN exact dezelfde name hebben!\n\nInput-type / Tag: type='checkbox'. Waarvoor gebruik je dit?: Meerdere keuzes tegelijk aanvinken (of ja/nee).\n\nInput-type / Tag: <select> + <option>. Waarvoor gebruik je dit?: Keuzelijst (dropdown).\n\nInput-type / Tag: <fieldset> + <legend>. Waarvoor gebruik je dit?: Groepeert verwante formuliervelden met een duidelijke rand en groepsnaam.\n\nInput-type / Tag: required, placeholder, min/max. Waarvoor gebruik je dit?: Ingebouwde HTML vijf-validatie (verplicht veld, hulptekst, getalgrenzen).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nfor en id vergeten te matchen: <label for=\"naam\"> werkt enkel als het invoerveld id=\"naam\" heeft (niet enkel name=\"naam\"!).\n\nRadio buttons met verschillende name: dan kun je ze allemaal tegelijk aanzetten in plaats van precies één te kiezen!\n\nTe veel <td>'s bij colspan / rowspan: als een cel colspan=\"2\" heeft in een tabel van 3 kolommen, mag die rij in totaal maar 2 cellen bevatten (1 + 2 = 3)!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "3": "Welkom bij Deel 3: CSS drie Selectors (zonder class/id!), Cascade, Specificiteit en Eenheden.\n\nEerst even het grote plaatje. Op het HOGENT-examen Web Development I mag je bij tabellen en secties vaak GEEN class- of id-attributen toevoegen in de HTML! Daarom moet je combinators (>, +, ~), pseudo-classes (:nth-child,:first-child,:hover) én specificiteit (ID > class > element) door en door kennen!\n\n1. Combinators en Structurele Pseudo-classes (HOGENT Examengoud!).\n\nMet combinators en pseudo-classes kun je elk element op de pagina haarfijn bereiken zonder ook maar één class of id aan de HTML toe te voegen!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nSelector: div p. Naam: Descendant (afstammeling). Wat selecteert dit exact?: Alle <p>'s ergens binnen een <div> (ook diep genest).\n\nSelector: nav > ul. Naam: Direct Child (rechtstreeks kind). Wat selecteert dit exact?: Enkel <ul> die rechtstreeks onder <nav> staat.\n\nSelector: h2 + p. Naam: Adjacent Sibling (directe broer). Wat selecteert dit exact?: Enkel de allereerste <p> direct na een <h2>.\n\nSelector: h2 ~ p. Naam: General Sibling. Wat selecteert dit exact?: Alle <p>'s die op hetzelfde niveau na een <h2> komen.\n\nSelector: tr:nth-child(even). Naam: Zebra-striping (even rijen). Wat selecteert dit exact?: Elke 2e rij in een tabel (odd = oneven. 3n+1 = 1e, 4e, 7e.).\n\nSelector: td:first-child /:last-child. Naam: Eerste / laatste kind. Wat selecteert dit exact?: De allereerste of allerlaatste kolom in elke tabelrij!\n\nSelector: input[type='email']. Naam: Attribuutselector. Wat selecteert dit exact?: Enkel <input>-elementen met type='email'.\n\n2. Cascade, Specificiteit (a, b, c) en CSS-eenheden (rem versus em versus px).\n\nWanneer twee CSS-regels hetzelfde element opmaken, beslist eerst specificiteit (ID's, Classes/Pseudo-classes/Attributen, Elementen) — en enkel bij gelijke specificiteit wint de regel die het laatst in het CSS-bestand staat!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nEenheid / Specificiteit: #header. Waarde / Betekenis: Specificiteit (1, 0, 0) — 1 ID wint altijd van eender hoeveel classes!\n\nEenheid / Specificiteit: .kaart:hover. Waarde / Betekenis: Specificiteit (0, 2, 0) — 1 class + 1 pseudo-class.\n\nEenheid / Specificiteit: tbody tr td. Waarde / Betekenis: Specificiteit (0, 0, 3) — 3 elementen.\n\nEenheid / Specificiteit: rem (root em). Waarde / Betekenis: Relatief t.o.v. font-size van <html> (standaard 16px, wat geeft: 3rem = 48px). Voorspelbaar, stapelt niet op!\n\nEenheid / Specificiteit: em. Waarde / Betekenis: Relatief t.o.v. font-size van het ouder-element (pas op: stapelt op bij geneste elementen!).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nem versus rem verwarren: bij em in geneste lijsten wordt 1.2em elke keer opnieuw met 1.2 vermenigvuldigd! rem kijkt altijd naar <html>.\n\n!important misbruiken: breekt de normale cascade en wordt op het HOGENT-examen als slechte stijl afgestraft.\n\nLink-pseudo-classes volgorde (LVHA): zet link-states altijd in volgorde:link, wat geeft::visited, wat geeft::hover, wat geeft::active (LoVe HAte!), anders overschrijft:visited je:hover!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "4": "Welkom bij Deel 4: Het CSS Box Model (border-box), Display en Position.\n\nEerst even het grote plaatje. Elk HTML-element is een rechthoekige doos: Content, wat geeft: Padding, wat geeft: Border, wat geeft: Margin. Met * { box-sizing: border-box. } blijven padding en border netjes binnen de opgegeven width. Leer ook block vs inline vs inline-block, en position: relative, absolute, fixed en sticky!\n\n1. Het Box Model en waarom box-sizing: border-box altijd bovenaan staat.\n\nStandaard gebruikt CSS content-box: als je width: 300px. padding: 20px. border: 5px solid. schrijft, wordt de echte doos 300 + 40 + 10 = 350px breed (waardoor kolommen van 50% + 50% niet meer naast elkaar passen!). Met box-sizing: border-box. blijft de totale doos exact 300px!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nEigenschap: padding. Wat doet het?: Binnenruimte tussen inhoud en rand (krijgt wél de achtergrondkleur!).\n\nEigenschap: border. Wat doet het?: De zichtbare rand rondom de padding (bijvoorbeeld 2px solid #333).\n\nEigenschap: margin. Wat doet het?: Buitenruimte rondom de doos (transparant!). margin: 0 auto. centreert een block-element met vaste width!\n\nEigenschap: display: inline. Wat doet het?: Neemt enkel eigen inhoudsbreedte in. width, height en verticale margin werken NIET!\n\nEigenschap: display: inline-block. Wat doet het?: Blijft naast elkaar op één regel staan, maar width, height en margin werken WEL!\n\n2. CSS Positionering (static, relative, absolute, fixed, sticky).\n\nMet position haal je elementen desgewenst uit de normale documentstroom (bijvoorbeeld een badge rechtsboven op een productkaartje of een vaste navigatiebalk).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nPosition-waarde: static (standaard). Ten opzichte van wat wordt top/left berekend?: Normale flow. top/left/z-index doen niets.\n\nPosition-waarde: relative. Ten opzichte van wat wordt top/left berekend?: T.o.v. zijn eigen normale positie (oude plek blijft gereserveerd!). Wordt ook gebruikt als anker voor een absolute kind!\n\nPosition-waarde: absolute. Ten opzichte van wat wordt top/left berekend?: Uit de normale flow gehaald. gepositioneerd t.o.v. de dichtstbijzijnde voorouder met position niet gelijk aan static (meestal een relative ouder!).\n\nPosition-waarde: fixed. Ten opzichte van wat wordt top/left berekend?: Vastgepind t.o.v. het browservenster (viewport) — blijft staan bij scrollen!\n\nPosition-waarde: sticky. Ten opzichte van wat wordt top/left berekend?: Scrolt normaal mee tot bijvoorbeeld top: 0 en blijft dan plakken binnen zijn container.\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nposition: absolute zonder position: relative op de ouder: dan vliegt je badge helemaal naar de hoek van de volledige webpagina in plaats van naar de hoek van je kaartje!\n\nwidth zetten op een <span> of <a> (inline): doet niets tot je er display: inline-block of block van maakt!\n\nShorthand-klokwijzer vergeten: margin: 10px 20px 30px 40px loopt altijd met de klok mee: Top, wat geeft: Right, wat geeft: Bottom, wat geeft: Left (TRouBLe!).\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "5": "Welkom bij Deel 5: CSS Flexbox — 1D Uitlijning, Hoofdas en Dwarsas.\n\nEerst even het grote plaatje. Flexbox is gemaakt voor 1-dimensionale lay-outs (één rij of één kolom, zoals navigatiebalken en knoppenrijen). Alles draait rond twee assen: justify-content lijnt uit op de hoofdas (main axis), en align-items lijnt uit op de dwarsas (cross axis)!\n\n1. Flex Container versus Flex Items — alle eigenschappen op één rij.\n\nZodra je display: flex. op een ouder-element (de flex container) zet, worden alle rechtstreekse kinderen automatisch flex items naast elkaar op één rij (flex-direction: row).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nEigenschap (op Container / Item): flex-direction (container). Wat doet het?: Bepaalt de richting van de hoofdas. Belangrijkste waarden: row (horizontaal, standaard), column (verticaal), row-reverse.\n\nEigenschap (op Container / Item): justify-content (container). Wat doet het?: Uitlijning langs de hoofdas. Belangrijkste waarden: flex-start, center, space-between, space-around, space-evenly.\n\nEigenschap (op Container / Item): align-items (container). Wat doet het?: Uitlijning langs de dwarsas. Belangrijkste waarden: stretch (standaard!), center, flex-start, flex-end.\n\nEigenschap (op Container / Item): flex-wrap en gap (container). Wat doet het?: Mogen items naar een nieuwe regel zakken? + tussenruimte. Belangrijkste waarden: flex-wrap: wrap. en gap: 1rem.\n\nEigenschap (op Container / Item): flex: 1 (item). Wat doet het?: Shorthand voor flex-grow / shrink / basis. Belangrijkste waarden: Laat items beschikbare ruimte gelijk verdelen!\n\nEigenschap (op Container / Item): order / align-self (item). Wat doet het?: Visuele volgorde / eigen dwarsas-uitlijning voor 1 item. Belangrijkste waarden: order: -1 zet een item visueel vooraan.\n\nLaten we dit rustig stap voor stap overlopen.\n\nLet op bij flex-direction: column! Zodra je de hoofdas verticaal draait (column), draaien justify-content en align-items mee: justify-content wordt dan verticaal en align-items wordt horizontaal!\n\nPerfect centreren in 3 regels CSS: display: flex. justify-content: center. align-items: center. centreert elk kind zowel horizontaal als verticaal!\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\njustify-content en align-items omwisselen bij flex-direction: column: onthoud: justify = ALTIJD hoofdas, align = ALTIJD dwarsas!\n\nVergeten flex-wrap: wrap aan te zetten: standaard (nowrap) propt Flexbox alle items op één enkele rij waardoor ze op smalle schermen uit het scherm lopen!\n\njustify-content op het kind zetten in plaats van op de container: justify-content, align-items en gap horen ALTIJD op de flex container!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "6": "Welkom bij Deel 6: CSS Grid — 2D Rasters, fr-eenheid en grid-template-areas.\n\nEerst even het grote plaatje. Waar Flexbox in 1 dimensie werkt, is CSS Grid dé koning van 2-dimensionale lay-outs (rijen én kolommen tegelijk!). Leer grid-template-columns met repeat en de fr-eenheid, elementen laten overspannen (span 2), én hele paginalay-outs tekenen met grid-template-areas!\n\n1. Grid Tracks, fr-eenheid en grid-template-areas.\n\nDe eenheid 1fr (fraction) staat voor 1 gelijk deel van de overblijvende beschikbare ruimte (na vaste kolommen en gap!). Zo verdeelt grid-template-columns: 200px 1fr 2fr. de restruimte in verhouding 1: 2!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nCSS Grid-eigenschap: display: grid. Wat doet het?: Maakt van de ouder een 2D Grid container. Voorbeeld: Altijd op de ouder-container.\n\nCSS Grid-eigenschap: grid-template-columns. Wat doet het?: Bepaalt aantal en breedte van de kolommen. Voorbeeld: repeat(3, 1fr) of 220px 1fr.\n\nCSS Grid-eigenschap: gap. Wat doet het?: Ruimte tussen rijen en kolommen. Voorbeeld: gap: 1rem. (of row-gap / column-gap).\n\nCSS Grid-eigenschap: grid-column / grid-row (item). Wat doet het?: Laat één item over meerdere kolommen/rijen lopen. Voorbeeld: grid-column: 1 / 3. of grid-column: span 2.\n\nCSS Grid-eigenschap: grid-template-areas. Wat doet het?: Teken je volledige paginalay-out visueel met namen! Voorbeeld: Koppel elk kind met grid-area: header. (zonder aanhalingstekens!).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nAanhalingstekens bij grid-area op het kind: FOUT! In grid-template-areas staan rijen WEL tussen aanhalingstekens, maar op het kind schrijf je grid-area: kop. ZONDER aanhalingstekens!\n\nNiet-rechthoekige areas (L-vorm): in grid-template-areas MOET elk benoemd gebied een perfecte rechthoek zijn — een L-vorm maakt het hele grid ongeldig!\n\nLijnnummers versus kolomnummers: bij 3 kolommen zijn er 4 verticale gridlijnen (1, 2, 3, 4)! Een item over alle 3 kolommen schrijf je dus als grid-column: 1 / 4. (of 1 / -1 of span 3)!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "7": "Welkom bij Deel 7: Responsive Design (Mobile First), Transitions, Sass/S-CSS en Frameworks.\n\nEerst even het grote plaatje. Moderne websites worden Mobile First ontworpen: basis-CSS voor kleine schermen, en daarna uitbreiden naar tablet/desktop via @media (min-width:). Daarnaast leer je CSS transitions en transforms, CSS-variabelen, én Sass/S-CSS ($variabelen, nesting, en en mixins)!\n\n1. Mobile First Responsive Design en Media Queries.\n\nStap 0 voor élke responsive website is de viewport-tag in <head>: <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">. Zonder die tag krimpt een smartphone/iPad je hele desktopsite tot minuscuul formaat!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nTechniek: Mobile First (min-width). Hoe werkt het?: Schrijf eerst je basis-CSS voor 1 kolom op smartphone. Voeg daarna @media (min-width: 768px) {. } en @media (min-width: 1024px) {. } toe voor meer kolommen!\n\nTechniek: Responsive afbeeldingen. Hoe werkt het?: img { max-width: 100%. height: auto. } zodat foto's nooit breder zijn dan hun container, en <picture> + <source media='.'> voor art direction.\n\nTechniek: transition en transform. Hoe werkt het?: transition: transform 0.3s ease. maakt vloeiende overgangen (bijvoorbeeld bij:hover { transform: scale(1.05). }).\n\nTechniek: CSS variabelen en calc. Hoe werkt het?: :root { --accent: #2563eb. } + color: var(--accent). en width: calc(100% - 2rem). (vergeet spaties rond - en + niet!).\n\n2. Sass / S-CSS Preprocessor en HTML/CSS Frameworks (Bootstrap).\n\nBrowsers begrijpen geen.scss rechtstreeks — een compiler (zoals Live Sass Compiler in VS Code op het HOGENT-examen!) vertaalt je.scss naar gewone.css!\n\nLaten we dit rustig stap voor stap overlopen.\n\nWat betekent en in S-CSS? Het verwijst naar de bovenliggende selector! &:hover binnen.knop compileert exact naar.knop:hover.\n\nBootstrap (HTML/CSS Framework): werkt met een 12-koloms responsive grid (.container, wat geeft:row, wat geeft:col-12 col-md-6 col-lg-4): op mobiel 12/12 (1 kolom), vanaf medium 6/12 (2 kolommen), vanaf large 4/12 (3 kolommen)!\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nmax-width gebruiken terwijl Mobile First gevraagd wordt: Mobile First gebruikt altijd min-width (van klein naar groot uitbreiden)!\n\n.scss linken in je HTML: FOUT! Link in <link rel=\"stylesheet\"> ALTIJD naar het gecompileerde.css-bestand!\n\nSpaties vergeten in calc: calc(100%-20px) is ONGELDIG! Rond + en - in calc MOETEN altijd spaties staan: calc(100% - 20px)!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!"};
+
+let audioPartLoaded = null;
+let audioVoiceLoaded = null;
+let audioShowTranscript = false;
+let audioLoading = false;
+let audioErrorMsg = "";
+let audioPendingSeek = null;
+let audioPendingRatio = null;
+
+function getAudioVoice() {
+  try {
+    const v = localStorage.getItem(AUDIO_VOICE_KEY);
+    if (AUDIO_VOICES.some(x => x.id === v)) return v;
+  } catch {}
+  return "fenna";
+}
+function getAudioSpeed() {
+  try {
+    const v = parseFloat(localStorage.getItem(AUDIO_SPEED_KEY));
+    return AUDIO_SPEEDS.includes(v) ? v : 1;
+  } catch { return 1; }
+}
+function getAudioUrl(partId, voiceId) {
+  const rel = `audio/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+  const onPages = (typeof location !== "undefined") && (location.hostname === "seppex05-afk.github.io");
+  return onPages ? rel : `${AUDIO_REMOTE_BASE}/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+}
+function applyPendingSeek(el) {
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+  if (audioPendingSeek !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingSeek));
+    audioPendingSeek = null;
+    try { el.currentTime = target; } catch {}
+  } else if (audioPendingRatio !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingRatio * el.duration));
+    audioPendingRatio = null;
+    try { el.currentTime = target; } catch {}
+  }
+}
+function getTeacherAudioEl() {
+  let el = document.getElementById("teacherAudio");
+  if (!el) {
+    el = document.createElement("audio");
+    el.id = "teacherAudio";
+    el.preload = "metadata";
+    document.body.appendChild(el);
+    el.addEventListener("timeupdate", updateTeacherAudioUI);
+    el.addEventListener("loadedmetadata", () => { applyPendingSeek(el); updateTeacherAudioUI(); });
+    el.addEventListener("canplay", () => { applyPendingSeek(el); audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("waiting", () => { audioLoading = true; updateTeacherAudioUI(); });
+    el.addEventListener("playing", () => { audioLoading = false; audioErrorMsg = ""; updateTeacherAudioUI(); });
+    el.addEventListener("play", () => { audioErrorMsg = ""; updateTeacherAudioUI(); });
+    el.addEventListener("pause", () => { audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("ended", () => { audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("error", () => {
+      audioLoading = false;
+      if (audioPartLoaded !== null) {
+        audioErrorMsg = "Audio kon niet laden. Controleer je internetverbinding en tik opnieuw op Afspelen.";
+        updateTeacherAudioUI();
+      }
+    });
+  }
+  return el;
+}
+function fmtAudioTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function getActiveAudioSectionLabel(partId) {
+  const el = document.getElementById("teacherAudio");
+  const voice = audioVoiceLoaded || getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || null;
+  if (!el || !offsets || audioPartLoaded !== partId || !isFinite(el.currentTime)) return "";
+  const t = el.currentTime + 0.35;
+  const part = COURSE_PARTS.find(p => p.id === partId);
+  if (!part) return "";
+  const entries = [{ key: "intro", label: "Inleiding & In 30 seconden", t: offsets.intro || 0 }];
+  part.sections.forEach((sec, i) => { const k = "sec_" + i; if (offsets[k] !== undefined) entries.push({ key: k, label: sec.heading, t: offsets[k] }); });
+  if (offsets.traps !== undefined) entries.push({ key: "traps", label: "Examen-valkuilen", t: offsets.traps });
+  let current = entries[0];
+  for (const e of entries) { if (t >= e.t) current = e; }
+  return current ? current.label : "";
+}
+function renderTeacherAudioCard(part) {
+  const el = document.getElementById("teacherAudio");
+  const voice = getAudioVoice();
+  const samePart = audioPartLoaded === part.id && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
+  const speed = getAudioSpeed();
+  const cur = (samePart && el && isFinite(el.currentTime)) ? el.currentTime : 0;
+  const dur = (samePart && el && isFinite(el.duration) && el.duration > 0) ? el.duration : 0;
+  const pct = dur > 0 ? Math.round((cur / dur) * 100) : 0;
+  const script = TEACHER_SCRIPTS[part.id] || "";
+  const activeSec = samePart ? getActiveAudioSectionLabel(part.id) : "";
+  return `
+    <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="audioPlayBtn" onclick="toggleTeacherAudio(${part.id})"
+            class="px-3.5 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90 flex items-center gap-1.5">
+            <span>${audioLoading && samePart ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor")}</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <label for="audioVoiceSelect" class="text-xs text-[var(--muted-foreground)] font-medium">Stem:</label>
+            <select id="audioVoiceSelect" onchange="selectAudioVoice(this.value)"
+              class="text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-[var(--foreground)] px-2 py-1.5 cursor-pointer">
+              ${AUDIO_VOICES.map(v => `<option value="${v.id}" ${v.id === voice ? "selected" : ""}>${v.label}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button onclick="skipTeacherAudio(-15)" title="15 seconden terug" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">-15s</button>
+          <button onclick="skipTeacherAudio(15)" title="15 seconden vooruit" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">+15s</button>
+          <button id="audioSpeedBtn" onclick="cycleAudioSpeed()" title="Afspeelsnelheid" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold tabular-nums">${speed}×</button>
+          <button onclick="toggleTeacherTranscript()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${audioShowTranscript ? "Verberg tekst" : "Tekst"}</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <input id="audioSeekBar" type="range" min="0" max="100" value="${pct}" oninput="seekTeacherAudio(this.value)"
+          class="flex-1 accent-[var(--primary)] cursor-pointer" aria-label="Voortgang audio" />
+        <span id="audioTimeText" class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}</span>
+      </div>
+      <div id="audioNowPlaying" class="text-xs text-[var(--muted-foreground)]">
+        <span>${activeSec ? `Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(activeSec)}</strong>` : "Volledige uitleg inclusief alle tabellen & stappen — of tik bij een onderdeel op <strong>Lees voor</strong>."}</span>
+      </div>
+      <div id="audioErrorNote" class="${audioErrorMsg ? "" : "hidden"} text-xs text-[var(--error)] font-medium">${escapeHtml(audioErrorMsg)}</div>
+      ${audioShowTranscript && script ? `<div class="text-xs sm:text-sm text-[var(--foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-3 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto">${escapeHtml(script)}</div>` : ""}
+    </section>`;
+}
+function updateTeacherAudioUI() {
+  const el = document.getElementById("teacherAudio");
+  const playBtn = document.getElementById("audioPlayBtn");
+  const seek = document.getElementById("audioSeekBar");
+  const timeEl = document.getElementById("audioTimeText");
+  const speedBtn = document.getElementById("audioSpeedBtn");
+  const nowEl = document.getElementById("audioNowPlaying");
+  const errEl = document.getElementById("audioErrorNote");
+  const voice = getAudioVoice();
+  const samePart = state.view === "part" && audioPartLoaded === state.activePartId && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
+  if (playBtn) playBtn.innerHTML = `<span>${(audioLoading && samePart) ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor")}</span>`;
+  if (speedBtn) speedBtn.textContent = getAudioSpeed() + "×";
+  if (errEl) { errEl.textContent = audioErrorMsg || ""; errEl.classList.toggle("hidden", !audioErrorMsg); }
+  if (el && samePart) {
+    const cur = isFinite(el.currentTime) ? el.currentTime : 0;
+    const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 100));
+    if (timeEl) timeEl.textContent = `${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}`;
+    if (nowEl) {
+      const secLbl = getActiveAudioSectionLabel(state.activePartId);
+      if (secLbl) nowEl.innerHTML = `<span>Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(secLbl)}</strong></span>`;
+    }
+  }
+}
+function loadAndPlayTeacherAudio(partId, voiceId, seekSec, ratio) {
+  const el = getTeacherAudioEl();
+  audioErrorMsg = ""; audioLoading = true; audioPartLoaded = partId; audioVoiceLoaded = voiceId;
+  audioPendingSeek = (typeof seekSec === "number") ? seekSec : null;
+  audioPendingRatio = (typeof ratio === "number") ? ratio : null;
+  el.src = getAudioUrl(partId, voiceId);
+  el.load();
+  el.playbackRate = getAudioSpeed();
+  const p = el.play();
+  if (p && p.catch) p.catch(() => { audioLoading = false; updateTeacherAudioUI(); });
+  updateTeacherAudioUI();
+}
+function toggleTeacherAudio(partId) {
+  const el = getTeacherAudioEl();
+  const voice = getAudioVoice();
+  if (audioPartLoaded !== partId || audioVoiceLoaded !== voice || audioErrorMsg) {
+    loadAndPlayTeacherAudio(partId, voice, 0, null);
+    return;
+  }
+  if (el.paused) {
+    audioErrorMsg = ""; el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) p.catch(() => { audioErrorMsg = "Tik nog een keer om af te spelen."; updateTeacherAudioUI(); });
+  } else el.pause();
+  updateTeacherAudioUI();
+}
+function playTeacherSection(partId, secKey) {
+  const el = getTeacherAudioEl();
+  const voice = getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || {};
+  const targetSec = typeof offsets[secKey] === "number" ? offsets[secKey] : 0;
+  if (audioPartLoaded === partId && audioVoiceLoaded === voice && !audioErrorMsg && el.readyState >= 1) {
+    try { el.currentTime = targetSec; } catch { audioPendingSeek = targetSec; }
+    el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) p.catch(() => {});
+    updateTeacherAudioUI();
+    return;
+  }
+  loadAndPlayTeacherAudio(partId, voice, targetSec, null);
+}
+function selectAudioVoice(newVoiceId) {
+  if (!AUDIO_VOICES.some(v => v.id === newVoiceId)) return;
+  try { localStorage.setItem(AUDIO_VOICE_KEY, newVoiceId); } catch {}
+  const el = document.getElementById("teacherAudio");
+  const wasLoaded = (state.view === "part" && audioPartLoaded === state.activePartId);
+  const wasPlaying = Boolean(wasLoaded && el && !el.paused);
+  const ratio = (wasLoaded && el && isFinite(el.duration) && el.duration > 0) ? (el.currentTime / el.duration) : 0;
+  if (wasPlaying) loadAndPlayTeacherAudio(state.activePartId, newVoiceId, null, ratio);
+  else if (wasLoaded && el) {
+    el.pause(); audioVoiceLoaded = newVoiceId; audioPendingRatio = ratio;
+    el.src = getAudioUrl(state.activePartId, newVoiceId); el.load(); updateTeacherAudioUI();
+  } else updateTeacherAudioUI();
+}
+function skipTeacherAudio(deltaSec) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || !isFinite(el.duration)) return;
+  el.currentTime = Math.max(0, Math.min(el.duration, el.currentTime + deltaSec));
+  updateTeacherAudioUI();
+}
+function seekTeacherAudio(pct) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+  el.currentTime = (Number(pct) / 100) * el.duration;
+  updateTeacherAudioUI();
+}
+function cycleAudioSpeed() {
+  const cur = getAudioSpeed();
+  const next = AUDIO_SPEEDS[(AUDIO_SPEEDS.indexOf(cur) + 1) % AUDIO_SPEEDS.length];
+  try { localStorage.setItem(AUDIO_SPEED_KEY, String(next)); } catch {}
+  const el = document.getElementById("teacherAudio");
+  if (el) el.playbackRate = next;
+  updateTeacherAudioUI();
+}
+function toggleTeacherTranscript() { audioShowTranscript = !audioShowTranscript; renderAll(); }
+const _origOpenPartAudio = openPart;
+openPart = function(partId, tab) {
+  if (audioPartLoaded !== null && audioPartLoaded !== partId) {
+    const el = document.getElementById("teacherAudio");
+    if (el && !el.paused) el.pause();
+  }
+  _origOpenPartAudio(partId, tab);
+};
+
+const THEME_KEY = "hogent_study_theme";
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.textContent = t === "dark" ? "Licht" : "Donker";
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+}
+applyTheme(getInitialTheme());
+
+applyFontScale(loadFontScale());
+updateNotesLayout();
+renderAll();
+</script>
+</body>
+</html>
