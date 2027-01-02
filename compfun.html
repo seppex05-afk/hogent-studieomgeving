@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Computer Fundamentals (TI + TIAO) — HOGENT Interactieve Leeromgeving (26/27)</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HOGENT Studie" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html[data-theme="dark"] {
+      --background: #0f172a;
+      --content: #0f172a;
+      --card: #1e293b;
+      --sidebar: #162033;
+      --border: #334155;
+      --card-border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #334155;
+      --secondary-foreground: #f1f5f9;
+      --accent: #1e3a5f;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .code-block {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      tab-size: 4;
+    }
+    .code-editor {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      tab-size: 4;
+      resize: vertical;
+      width: 100%;
+    }
+    .code-editor:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .nav-item {
+      transition: background-color 140ms ease, border-color 140ms ease;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover { background: var(--accent); }
+    .nav-item.active {
+      background: var(--accent);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    .option-card {
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: border-color 140ms ease, background-color 140ms ease;
+      cursor: pointer;
+    }
+    .option-card:hover:not(.locked) { border-color: var(--primary); background: var(--accent); }
+    .option-card.selected { border-color: var(--primary); background: var(--accent); }
+    .option-card.correct {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 14%, var(--card));
+    }
+    .option-card.wrong {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 14%, var(--card));
+    }
+    .badge-mix {
+      background: color-mix(in srgb, var(--warning) 18%, var(--card));
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border));
+    }
+    .badge-lab {
+      background: color-mix(in srgb, var(--primary) 15%, var(--card));
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
+    }
+    .badge-ok {
+      background: color-mix(in srgb, var(--success) 15%, var(--card));
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 40%, var(--border));
+    }
+    .badge-err {
+      background: color-mix(in srgb, var(--error) 15%, var(--card));
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, var(--border));
+    }
+    .callout-trap {
+      border-left: 3px solid var(--error);
+      background: color-mix(in srgb, var(--error) 8%, var(--card));
+    }
+    .callout-tip {
+      border-left: 3px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    }
+    .callout-ok {
+      border-left: 3px solid var(--success);
+      background: color-mix(in srgb, var(--success) 10%, var(--card));
+    }
+    .progress-fill {
+      background: var(--primary);
+      transition: width 280ms ease;
+    }
+    .sidebar-desktop { width: 280px; }
+    .sidebar-desktop.collapsed { display: none; }
+    .sidebar-desktop.drawer-open {
+      display: flex !important;
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(310px, 86vw);
+      z-index: 50;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+    .notes-pane {
+      width: 390px;
+      border-left: 1px solid var(--border);
+      background: var(--card);
+    }
+    .notes-pane.wide { width: 50%; min-width: 0; }
+    .canvas-paper-blank { background-color: transparent; }
+    .canvas-paper-lines {
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, color-mix(in srgb, var(--border) 75%, transparent) 28px);
+    }
+    .canvas-paper-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #notesCanvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    @media (max-width: 900px) {
+      .sidebar-desktop { display: none; }
+      .sidebar-desktop.open,
+      .sidebar-desktop.drawer-open {
+        display: flex;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(310px, 86vw);
+        z-index: 50;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      }
+    }
+    @media (max-width: 767px) {
+      .notes-pane, .notes-pane.wide {
+        position: fixed;
+        inset: 38% 0 0 0;
+        width: 100%;
+        min-width: 0;
+        z-index: 45;
+        border-left: none;
+        border-top: 2px solid var(--primary);
+        box-shadow: 0 -10px 30px rgba(0,0,0,0.28);
+      }
+      .notes-pane.wide { inset: 8% 0 0 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/40 z-40 hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Zijbalk -->
+    <aside id="sidebar" class="sidebar-desktop shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col">
+      <div class="p-4 border-b border-[var(--border)]">
+        <a href="index.html" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] hover:underline mb-2 no-underline">← Alle vakken</a>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">HOGENT · TI 26/27</div>
+            <h1 class="text-base font-bold text-[var(--foreground)] mt-0.5 leading-snug">Computer Fundamentals</h1>
+          </div>
+          <button onclick="closeSidebarExplicit()" title="Zijmenu sluiten" class="px-2.5 py-1 text-xs font-semibold rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] shrink-0">✕ Sluit</button>
+        </div>
+
+        <div class="mt-3">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1">
+            <span>Totale beheersing</span>
+            <span id="globalScoreText" class="font-semibold text-[var(--foreground)] tabular-nums">0 / 35</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="globalProgressBar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-2 space-y-1" id="sidebarNav" aria-label="Cursusonderdelen"></nav>
+
+      <div class="p-3 border-t border-[var(--border)] space-y-1.5">
+        <button onclick="openView('exam')" id="nav-exam" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>Eindexamen Mix (10 vragen)</span>
+          <span id="examBestBadge" class="text-xs text-[var(--muted-foreground)] tabular-nums">—</span>
+        </button>
+        <button onclick="openView('cheatsheet')" id="nav-cheatsheet" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>HOGENT Examen-Spiekbrief</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Ref</span>
+        </button>
+        <button onclick="confirmReset()" class="w-full text-left px-3 py-1.5 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition-colors">
+          Voortgang wissen
+        </button>
+      </div>
+    </aside>
+
+    <!-- Hoofdinhoud + Split-Screen Notities -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="sidebarMenuBtn" onclick="toggleSidebarExplicit()" title="Zijmenu openen of sluiten" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] shrink-0">
+            ☰ Menu
+          </button>
+          <div class="min-w-0">
+            <div id="headerEyebrow" class="text-xs text-[var(--muted-foreground)] truncate">4 SP · Hardware, Cache, Linux Bash, OS &amp; Virtualisatie (HOGENT 26/27)</div>
+            <div id="headerTitle" class="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">Computer Fundamentals</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs" role="group" aria-label="Tekstgrootte">
+            <button onclick="changeFontScale(-0.15)" title="Tekst kleiner maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A−</button>
+            <button id="fontScaleLabel" onclick="resetFontScale()" title="Tekstgrootte terugzetten naar 100%" class="px-1.5 py-1 rounded hover:bg-[var(--accent)] text-[var(--muted-foreground)] tabular-nums">100%</button>
+            <button onclick="changeFontScale(0.15)" title="Tekst groter maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A+</button>
+          </div>
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]" title="Wissel licht/donker thema">Donker</button>
+          <button id="notesToggleBtn" onclick="toggleNotesPane()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] flex items-center gap-1.5" title="Open split-screen notities &amp; Apple Pencil tekencanvas">
+            <span>Notities</span>
+            <span id="notesHasDataDot" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+          </button>
+          <div class="flex items-center gap-2 shrink-0" id="headerModeTabs"></div>
+        </div>
+      </header>
+
+      <div class="flex-1 flex min-w-0 relative">
+        <main id="mainContent" class="flex-1 min-w-0 px-4 sm:px-6 py-6 w-full mx-auto" style="max-width: 960px;"></main>
+
+        <!-- Split-Screen Notities & Apple Pencil Paneel -->
+        <aside id="notesPane" class="notes-pane hidden shrink-0 flex flex-col sticky top-[57px] h-[calc(100vh-57px)] overflow-hidden" aria-label="Notities en tekenen">
+          <div class="px-3 py-2.5 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[var(--foreground)] truncate" id="notesScopeTitle">Notities · Deel 1</div>
+              <div class="text-xs text-[var(--muted-foreground)]" id="notesSaveStatus">Automatisch opgeslagen</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="toggleNotesWidth()" id="notesWidthBtn" title="Wissel tussen smal paneel en 50/50 split-screen" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] hover:bg-[var(--accent)]">Smal</button>
+              <button onclick="toggleNotesPane(false)" title="Notities sluiten" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+            </div>
+          </div>
+
+          <div class="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-0.5">
+              <button onclick="setNotesMode('text')" id="nMode-text" class="px-2.5 py-1 rounded font-semibold">Tekst</button>
+              <button onclick="setNotesMode('draw')" id="nMode-draw" class="px-2.5 py-1 rounded font-semibold">Tekenen</button>
+              <button onclick="setNotesMode('both')" id="nMode-both" class="px-2.5 py-1 rounded font-semibold">Beide</button>
+            </div>
+            <button onclick="exportSubjectNotes()" class="text-xs text-[var(--link)] hover:underline">Exporteer</button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-3 space-y-3 flex flex-col min-h-0">
+            <div id="notesTextSection" class="flex flex-col flex-1 min-h-[160px]">
+              <textarea id="notesTextarea" oninput="onNotesTextInput(this.value)" placeholder="Typ je eigen samenvatting, berekeningen, ezelsbruggetjes of schrijf met Apple Pencil Scribble..."
+                class="w-full flex-1 min-h-[160px] rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] p-3 text-sm leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"></textarea>
+            </div>
+
+            <div id="notesDrawSection" class="flex flex-col space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button onclick="setDrawTool('pen')" id="dTool-pen" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Pen</button>
+                <button onclick="setDrawTool('marker')" id="dTool-marker" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Markeer</button>
+                <button onclick="setDrawTool('eraser')" id="dTool-eraser" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Gum</button>
+                <span class="w-px h-4 bg-[var(--border)] mx-0.5"></span>
+                <button onclick="setDrawColor('auto')" id="dCol-auto" title="Standaard inkt" class="w-5 h-5 rounded-full border-2 border-[var(--border)] bg-[var(--foreground)]"></button>
+                <button onclick="setDrawColor('#2563eb')" id="dCol-blue" title="Blauw" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#2563eb"></button>
+                <button onclick="setDrawColor('#dc2626')" id="dCol-red" title="Rood" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#dc2626"></button>
+                <button onclick="setDrawColor('#16a34a')" id="dCol-green" title="Groen" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#16a34a"></button>
+                <span class="w-px h-4 bg-[var(--border)] mx-0.5"></span>
+                <button onclick="togglePencilOnly()" id="dPencilOnly" title="Alleen Apple Pencil tekent (handpalm & vingers scrollen)" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Alleen Pencil</button>
+                <button onclick="cyclePaperBg()" id="dPaperBg" title="Wissel papierstijl" class="px-2 py-1 rounded border border-[var(--border)]">Lijntjes</button>
+                <button onclick="undoDraw()" title="Ongedaan maken" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)]">↶</button>
+                <button onclick="clearDrawCanvas()" title="Tekening wissen" class="px-2 py-1 rounded border border-[var(--border)] hover:text-[var(--error)]">Wis</button>
+                <button onclick="downloadDrawPng()" title="Bewaar tekening als PNG" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)]">PNG</button>
+              </div>
+              <div id="canvasWrap" class="rounded-md border border-[var(--border)] bg-[var(--background)] overflow-hidden canvas-paper-lines">
+                <canvas id="notesCanvas" width="900" height="1150"></canvas>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">Tip: tik op <strong>Alleen Pencil</strong> om je hand op je iPad-scherm te laten rusten terwijl je schrijft of rekent.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "compfun_hogent_2627_v1";
+const FONT_SCALE_KEY = "hogent_study_font_scale";
+const NOTES_SUBJECT = "compfun";
+const COURSE_META = {"title": "Computer Fundamentals (TI + TIAO)", "shortTitle": "Computer Fundamentals", "subtitle": "4 SP · Hardware, Cache, Linux Bash, OS & Virtualisatie (HOGENT 26/27)"};
+const COURSE_PARTS = [{"id": 1, "shortTitle": "CPU, Von Neumann & Stack", "title": "Deel 1: Digitaal vs. Analoog, CPU-architectuur & de Stack", "examWeight": "4 SP · Computer Systems & OS (HOGENT 26/27)", "summary30s": "Een computer is een programmeerbaar digitaal toestel opgebouwd volgens de Von Neumann-architectuur (CPU, geheugen en I/O verbonden via bussen). Leer de taken van ALU, CU, registers, de Fetch-Decode-Execute cyclus én de Stack (LIFO met Stack Pointer SP)!", "sections": [{"heading": "1. Analoog vs. Digitaal & Embedded Systems", "body": "<p>Een <strong>computer</strong> is een multifunctioneel, programmeerbaar digitaal elektronisch toestel. Een <strong>embedded system</strong> is een gespecialiseerde computer ingebouwd in een groter apparaat (bv. ruitenwissersensor in een auto, slimme tv of wasmachine).</p>\n<p><strong>Analoog</strong> betekent continu (elke spanningswaarde tussen twee grenzen heeft betekenis, zoals een klassieke volumeknop). <strong>Digitaal</strong> werkt met discrete waarden (<code>0</code> en <code>1</code>): veel minder gevoelig voor ruis, foutloos te kopiëren en makkelijk te verwerken!</p>"}, {"heading": "2. Interne CPU-onderdelen, Bussen & de Stack (LIFO)", "body": "<p>De <strong>CPU (Central Processing Unit)</strong> voert programma's uit via de voortdurende <strong>Fetch – Decode – Execute</strong> cyclus: eerst instructie ophalen uit RAM (Fetch), dan ontcijferen wat ze betekent (Decode), en ten slotte uitvoeren (Execute).</p>", "table": {"headers": ["Onderdeel / Term", "Volledige naam", "Wat doet dit exact?"], "rows": [["ALU", "Arithmetic & Logic Unit", "Voert alle rekenkundige (+, −) en logische (AND, OR, NOT, vergelijkingen) bewerkingen uit."], ["CU", "Control Unit (besturingseenheid)", "Stuurt de hele CPU aan: haalt instructies op, decodeert ze en geeft stuursignalen."], ["Registers", "Supersnel CPU-geheugen", "Bewaren tijdelijke data dicht bij de ALU (o.a. Program Counter <code>PC</code> = adres volgende instructie, Instruction Register <code>IR</code>)."], ["SP (Stack Pointer)", "Stack Pointer register", "Wijst altijd naar de <strong>bovenkant (top)</strong> van de <strong>Stack</strong> in het geheugen."], ["Stack (LIFO)", "Last In, First Out", "Geheugenstructuur voor functieoproepen en lokale variabelen: <code>PUSH</code> legt bovenop, <code>POP</code> haalt de bovenste weg!"], ["Systeembus", "Adres-, Data- en Controlebus", "<strong>Adresbus</strong> (1-richting, bepaalt max. geheugen), <strong>Databus</strong> (2-richtingen, data heen/weer), <strong>Controlebus</strong> (read/write/clock)."]]}, "walkthrough": ["<strong>Typische HOGENT-examenvraag over de Stack:</strong> bij <code>PUSH R1</code> wordt de Stack Pointer (SP) aangepast en de waarde van <code>R1</code> op de top gezet. Bij <code>POP R2</code> komt de <em>laatst toegevoegde</em> waarde (LIFO!) terug in <code>R2</code>.", "<strong>CISC vs. RISC:</strong> CISC (bv. Intel/AMD x86) heeft veel complexe instructies van variabele lengte; RISC (bv. ARM in iPad/Apple Silicon) heeft kleine, uniforme, supersnelle instructies met lager energieverbruik!"]}], "traps": ["<strong>LIFO vs. FIFO verwarren:</strong> een <strong>Stack</strong> is altijd <strong>LIFO</strong> (Last In, First Out — denk aan een stapel borden!). Een wachtrij (Queue) is FIFO.", "<strong>Adresbus vs. Databus:</strong> de breedte van de <em>adresbus</em> (bv. 32 of 64 lijnen) bepaalt hoeveel geheugenadressen de CPU kan aanspreken (2ⁿ); de <em>databus</em> bepaalt hoeveel bits tegelijk worden verplaatst.", "<strong>Afkortingen voluit kennen:</strong> op het HOGENT-voorbeeldexamen staan letterlijk afkortingen als <code>SP</code> (Stack Pointer), <code>ALU</code> (Arithmetic & Logic Unit), <code>LIFO</code> (Last In First Out), <code>RAM</code> en <code>LRU</code>!"], "questions": [{"id": "cf1_q1", "type": "match", "prompt": "Letterlijke HOGENT-examenvraag: verbind elke afkorting met de juiste betekenis:", "pairs": [{"left": "ALU", "right": "Arithmetic & Logic Unit"}, {"left": "SP", "right": "Stack Pointer"}, {"left": "LIFO", "right": "Last In First Out"}, {"left": "PC (in CPU)", "right": "Program Counter (adres volgende instructie)"}], "choices": ["Arithmetic & Logic Unit", "Stack Pointer", "Last In First Out", "Program Counter (adres volgende instructie)"], "explanation": "Deze vier begrippen vormen de kern van het CPU-hoofdstuk op het HOGENT-examen Computer Systems."}, {"id": "cf1_q2", "type": "mc", "prompt": "Je voert op een lege stack achter elkaar uit: <code>PUSH 10</code>, <code>PUSH 25</code>, <code>PUSH 40</code>, en daarna <code>POP R1</code>. Welke waarde komt in <code>R1</code> terecht?", "options": ["40", "10", "25", "75"], "answer": 0, "explanation": "Een stack werkt volgens <strong>LIFO (Last In, First Out)</strong>: 40 werd als laatste toegevoegd en komt er bij de eerste POP als eerste weer uit."}, {"id": "cf1_q3", "type": "mc", "prompt": "Wat is de juiste volgorde van de instructiecyclus in een CPU?", "options": ["Fetch → Decode → Execute", "Decode → Fetch → Execute", "Execute → Fetch → Decode", "Fetch → Execute → Decode"], "answer": 0, "explanation": "De CPU haalt eerst de instructie op uit het geheugen (Fetch), ontcijfert ze in de CU (Decode), en voert ze uit in de ALU (Execute)."}, {"id": "cf1_q4", "type": "mc", "prompt": "Waarom gebruiken moderne computers digitale signalen (0 en 1) in plaats van analoge signalen?", "options": ["Digitale signalen zijn veel beter bestand tegen ruis en kunnen zonder kwaliteitsverlies gekopieerd en opgeslagen worden.", "Digitale signalen zijn altijd oneindig nauwkeuriger dan analoge signalen zonder extra opslag.", "Analoog werkt alleen op gelijkstroom en niet op printplaten.", "Digitale signalen hebben geen klok nodig."], "answer": 0, "explanation": "Digitaal is stabiel, ongevoelig voor kleine spanningsruis en kopieerbaar zonder kwaliteitsverlies (al vereist hogere nauwkeurigheid wel meer bits)."}, {"id": "cf1_q5", "type": "short", "prompt": "Hoe noem je een gespecialiseerde computer die ingebouwd zit in een ander toestel (zoals een auto, wasmachine of slimme thermostaat)?", "placeholder": "bv. embedded system", "accepted": ["embedded system", "embedded systeem", "ingebed systeem"], "hint": "Engelse term uit Hoofdstuk 1: 'e... system'.", "explanation": "Een <strong>embedded system</strong> is een toegewijde computer die deel uitmaakt van een groter toestel."}]}, {"id": 2, "shortTitle": "Geheugen, Adreslijnen & Chips", "title": "Deel 2: Geheugenhiërarchie, Adreslijnen & RAM-chips berekenen", "examWeight": "Vaste rekenvraag (aantal adreslijnen & geheugenchips!)", "summary30s": "Geheugen staat in een piramide: bovenaan klein, duur en razendsnel (registers & cache), onderaan groot en trager (RAM en SSD/HDD). Op het HOGENT-examen moet je kunnen uitrekenen hoeveel adreslijnen en hoeveel geheugenchips je nodig hebt om een bepaald geheugen te bouwen!", "sections": [{"heading": "1. De Geheugenhiërarchie (van snelst naar traagst)", "body": "<p>Hoe dichter bij de CPU, hoe sneller en duurder per byte — maar ook hoe kleiner de capaciteit. Let ook op <strong>vluchtig (volatile)</strong> geheugen (verliest data zonder stroom, zoals registers, cache en RAM) versus <strong>niet-vluchtig (non-volatile)</strong> geheugen (blijft bewaard, zoals ROM/UEFI en SSD/HDD).</p>", "table": {"headers": ["Geheugentype", "Vluchtig?", "Snelheid & doel"], "rows": [["CPU Registers", "Ja (vluchtig)", "Allersnelst (enkele bytes), direct in de CPU."], ["L1 / L2 / L3 Cache (SRAM)", "Ja (vluchtig)", "Supersnel statisch RAM (SRAM, geen refresh nodig); bewaart vaak gebruikte data."], ["Werkgeheugen (DRAM / RAM)", "Ja (vluchtig)", "Dynamisch RAM (condensatoren, moet constant ververst worden); draaiende programma's."], ["ROM / BIOS / UEFI (Flash)", "Nee", "Niet-vluchtig; bevat de opstartfirmware (POST + bootloader starten)."], ["SSD (NVMe) / HDD", "Nee", "Massaopslag (GB–TB); SSD gebruikt flashgeheugen (geen bewegende delen), HDD magnetische schijven."]]}}, {"heading": "2. Adreslijnen & Geheugenchips berekenen (HOGENT-examengoud!)", "body": "<p>Elke adreslijn kan <code>0</code> of <code>1</code> zijn. Met <em>n</em> adreslijnen kun je dus exact <strong><code>2ⁿ</code> unieke geheugenadressen</strong> aanspreken!</p>", "table": {"headers": ["Aantal adressen (woorden/bytes)", "Macht van 2", "Aantal adreslijnen nodig"], "rows": [["64 adressen", "2⁶", "<strong>6 adreslijnen</strong>"], ["128 adressen", "2⁷", "<strong>7 adreslijnen</strong>"], ["1 KB (1024 B)", "2¹⁰", "<strong>10 adreslijnen</strong>"], ["64 KB (64 × 1024 B)", "2⁶ × 2¹⁰ = 2¹⁶", "<strong>16 adreslijnen</strong>"], ["4 GB (4 × 2³⁰ B)", "2² × 2³⁰ = 2³²", "<strong>32 adreslijnen</strong>"]]}, "walkthrough": ["<strong>Hoeveel chips heb je nodig? (HOGENT-voorbeeldexamen!)</strong> Stel je wilt een geheugen van <strong>128 bytes</strong> bouwen met chips van elk <strong>32 bytes</strong> (of 64×4 bit chips): deel de gevraagde capaciteit door de capaciteit van één chip! <code>128 / 32 = 4 chips</code>!", "<strong>Hoeveel adreslijnen gaan naar elke chip, en hoeveel naar de chip-decoder?</strong> 128 bytes = 2⁷ → <strong>7 adreslijnen totaal</strong>. Elke chip van 32 bytes (= 2⁵) krijgt de onderste <strong>5 adreslijnen</strong>; de bovenste <code>7 − 5 = 2</code> adreslijnen kiezen welke van de <code>2² = 4 chips</code> actief is (Chip Select)!"]}], "traps": ["<strong>SRAM vs. DRAM door elkaar halen:</strong> <strong>SRAM</strong> (Static, snel, duur, geen refresh) zit in <strong>Cache</strong>. <strong>DRAM</strong> (Dynamic, goedkoper, vereist constante refresh) is je gewone <strong>RAM-latje</strong>!", "<strong>Bits vs. Bytes verwarren:</strong> 1 Byte (B) = 8 bits (b). Als een chip <code>64 × 4 bits</code> is en je wilt <code>64 bytes (= 64 × 8 bits)</code>, heb je <strong>2 chips parallel</strong> nodig om de woordbreedte van 4 naar 8 bits te verdubbelen!", "<strong>KiB/KB machten van 2:</strong> in geheugenberekeningen is 1 K = 2¹⁰ (1024), 1 M = 2²⁰, 1 G = 2³⁰."], "questions": [{"id": "cf2_q1", "type": "short", "prompt": "Hoeveel adreslijnen heeft een geheugenchip met <strong>128</strong> unieke adressen (bytes) nodig?", "placeholder": "bv. 7", "accepted": ["7", "7 adreslijnen"], "hint": "Zoek n zodat 2ⁿ = 128.", "explanation": "2⁷ = 128, dus er zijn exact <strong>7 adreslijnen</strong> nodig (letterlijk uit het HOGENT-voorbeeldexamen!)."}, {"id": "cf2_q2", "type": "short", "prompt": "Je wilt een geheugen van <strong>512 bytes</strong> bouwen met chips van elk <strong>64 bytes</strong>. Hoeveel chips heb je in totaal nodig?", "placeholder": "bv. 8", "accepted": ["8", "8 chips"], "hint": "Deel 512 door 64.", "explanation": "512 / 64 = <strong>8 chips</strong>. Totaal zijn er 9 adreslijnen (2⁹ = 512): 6 gaan naar elke chip (2⁶ = 64) en 3 naar de decoder om 1 van de 8 chips (2³ = 8) te selecteren."}, {"id": "cf2_q3", "type": "mc", "prompt": "Welk type geheugen wordt gebruikt voor <strong>L1/L2/L3 CPU-cache</strong>, en waarom?", "options": ["SRAM — razendsnel en hoeft niet telkens ververst te worden (maar duurder per byte).", "DRAM — gebruikt condensatoren en is sneller dan SRAM.", "ROM — omdat cache niet-vluchtig moet zijn.", "NVMe Flash — omdat het op het moederbord zit."], "answer": 0, "explanation": "CPU-cache gebruikt <strong>SRAM (Static RAM)</strong>: extreem snel zonder refresh-cycli, terwijl het hoofdgeheugen <strong>DRAM</strong> gebruikt."}, {"id": "cf2_q4", "type": "short", "mixLabel": "Mix Deel 1 + 2", "prompt": "Een CPU heeft een adresbus van <strong>16 bits</strong> breed en elk adres wijst naar 1 byte. Hoeveel <strong>KB</strong> (kilobyte, 1 KB = 1024 B) geheugen kan deze CPU maximaal adresseren?", "placeholder": "bv. 64", "accepted": ["64", "64 kb", "64kb"], "hint": "2¹⁶ = 2⁶ × 2¹⁰ = ? × 1 KB.", "explanation": "2¹⁶ bytes = 64 × 1024 bytes = <strong>64 KB</strong>."}, {"id": "cf2_q5", "type": "mc", "prompt": "Je hebt chips van <code>64 × 4 bits</code> en je wilt een geheugen van <code>128 × 8 bits</code> (128 bytes) bouwen. Hoeveel chips heb je nodig?", "options": ["4 chips (2 rijen voor diepte × 2 kolommen voor 8-bit breedte)", "2 chips", "8 chips", "1 chip"], "answer": 0, "explanation": "Voor de breedte van 4 naar 8 bits heb je 2 chips naast elkaar nodig; voor de diepte van 64 naar 128 adressen heb je 2 rijen nodig → 2 × 2 = <strong>4 chips</strong>!"}]}, {"id": 3, "shortTitle": "Cache: TAG, LINE, BYTE & LRU", "title": "Deel 3: Cachegeheugen (Direct Mapped, TAG/LINE/BYTE & Vervangingsbeleid)", "examWeight": "Grote examenvraag uit HOGENT voorbeeldexamen!", "summary30s": "Cache overbrugt het enorme snelheidsverschil tussen CPU en RAM door vaak gebruikte blokken dicht bij de CPU te bewaren. Op het HOGENT-examen moet je een geheugenadres kunnen opsplitsen in TAG, LINE en BYTE, controleren op Hit/Miss (met de Valid-bit V!), en vervangingsstrategieën zoals LRU kennen!", "sections": [{"heading": "1. Adres opsplitsen in TAG | LINE | BYTE (Direct Mapped Cache)", "body": "<p>Bij <strong>Direct Mapped Cache</strong> krijgt elk blok uit het hoofdgeheugen (RAM) één vaste lijn (slot) in de cache. De CPU splitst het binaire geheugenadres van <strong>rechts naar links</strong> op in drie stukken:</p>", "table": {"headers": ["Adresdeel (links → rechts)", "Hoe bepaal je het aantal bits?", "Wat betekent het?"], "rows": [["<strong>BYTE</strong> (offset, helemaal rechts)", "<code>log₂(bytes per cachelijn)</code>. Bv. 4 bytes per lijn → <strong>2 bits</strong>.", "Welke exacte byte binnen de cachelijn wil de CPU lezen?"], ["<strong>LINE</strong> (index, midden)", "<code>log₂(aantal cachelijnen)</code>. Bv. 8 cachelijnen → <strong>3 bits</strong>.", "Op welke rij (lijn <code>000</code> t.e.m. <code>111</code>) in de cache moet de CPU kijken?"], ["<strong>TAG</strong> (label, helemaal links)", "De overgebleven bits links! Bv. 8-bit adres − 3 − 2 = <strong>3 bits</strong>.", "Uniek etiket om te checken of de lijn écht het juiste RAM-blok bevat!"]]}, "code": "Echt HOGENT-examen voorbeeld (8-bit adres = 0xB5 = 1011 0101):\nGegeven: 8 cachelijnen (3 bits LINE), 4 bytes per lijn (2 bits BYTE) -> 3 bits TAG.\n\nSplits 1011 0101 van RECHTS naar LINKS:\n  TAG  = 101  (3 bits)\n  LINE = 101  (3 bits -> kijk op cachelijn 101!)\n  BYTE = 01   (2 bits -> lees byte 1 uit die lijn!)\n\nCache Hit of Miss?\n  1. Kijk op lijn 101: is Valid bit (V) == 1?\n  2. Komt de opgeslagen TAG in lijn 101 overeen met TAG = 101?\n  -> Beide JA  = CACHE HIT!  (data supersnel uit cache!)\n  -> Eén NEE   = CACHE MISS! (blok ophalen uit RAM, wegschrijven in lijn 101, V=1)", "walkthrough": ["<strong>Vergeet de Valid-bit (V) niet!</strong> Bij opstarten staat elke cachelijn op <code>V = 0</code> (ongeldige rommeldata). Zelfs als de TAG toevallig overeenkomt maar <code>V = 0</code>, is het altijd een <strong>CACHE MISS</strong>!", "<strong>Principe van lokaliteit:</strong> <em>Temporele lokaliteit</em> = wat je net gebruikte, gebruik je straks weer (bv. lusvariabele). <em>Spatiële lokaliteit</em> = data vlak ernaast (bv. volgende element van een array) heb je ook snel nodig — daarom laadt cache een hele lijn van meerdere bytes tegelijk!"]}, {"heading": "2. Vervangingsbeleid (LRU/FIFO) & Schrijfbeleid", "body": "<p>Bij een <strong>volledig associatieve</strong> of <strong>set-associatieve cache</strong> kan een blok op meerdere plekken staan. Als de cache vol zit, kiest een vervangingsalgoritme welk oud blok weg moet:</p>", "table": {"headers": ["Beleid / Term", "Betekenis"], "rows": [["<strong>LRU</strong> (Least Recently Used)", "Gooit het blok weg dat het <strong>langst niet meer gebruikt</strong> is (meest gebruikt in de praktijk!)."], ["<strong>FIFO</strong> (First In, First Out)", "Gooit het oudst binnengekomen blok weg, ongeacht of het recent nog gebruikt werd."], ["<strong>Write-Through</strong>", "Elke wijziging wordt meteen naar zowel cache als RAM geschreven (altijd consistent, iets trager)."], ["<strong>Write-Back</strong>", "Wijziging eerst enkel in cache (met <em>Dirty bit = 1</em>); pas naar RAM wanneer het blok uit cache verdwijnt (sneller!)."]]}}], "traps": ["<strong>Van links naar rechts splitsen i.p.v. rechts naar links:</strong> bepaal ALTIJD eerst het aantal bits voor <strong>BYTE</strong> (rechts) en <strong>LINE</strong> (midden); de rest helemaal links is <strong>TAG</strong>!", "<strong>Valid-bit (V = 0) over het hoofd zien:</strong> als V = 0 is het NOOIT een Cache Hit, ook al klopt de TAG!", "<strong>LRU voluit schrijven op het examen:</strong> <strong>Least Recently Used</strong> (niet 'Last' of 'Least Regularly')."], "questions": [{"id": "cf3_q1", "type": "mc", "prompt": "Een systeem heeft 8-bit geheugenadressen, <strong>8 cachelijnen</strong> en <strong>4 bytes per cachelijn</strong>. Hoeveel bits zijn respectievelijk TAG, LINE en BYTE?", "options": ["TAG = 3 bits, LINE = 3 bits, BYTE = 2 bits", "TAG = 2 bits, LINE = 3 bits, BYTE = 3 bits", "TAG = 4 bits, LINE = 2 bits, BYTE = 2 bits", "TAG = 3 bits, LINE = 2 bits, BYTE = 3 bits"], "answer": 0, "explanation": "4 bytes/lijn = 2² → BYTE = 2 bits. 8 lijnen = 2³ → LINE = 3 bits. Over voor TAG: 8 − 3 − 2 = <strong>3 bits</strong>."}, {"id": "cf3_q2", "type": "short", "mixLabel": "Mix Deel 2 + 3", "prompt": "In datzelfde systeem (TAG=3, LINE=3, BYTE=2) vraagt de CPU het hexadecimale adres <code>(B5)₁₆</code> op. Welke 3 binaire bits vormen het <strong>LINE</strong>-nummer?", "placeholder": "bv. 101", "accepted": ["101"], "hint": "Zet (B5)₁₆ eerst om naar 8 bits: B = 1011, 5 = 0101. Splits in 3 | 3 | 2!", "explanation": "(B5)₁₆ = 1011 0101₂. Gesplitst in 3 | 3 | 2: TAG = 101, LINE = <strong>101</strong>, BYTE = 01 (letterlijk uit het HOGENT-voorbeeldexamen!)."}, {"id": "cf3_q3", "type": "mc", "prompt": "Op cachelijn <code>010</code> staat <code>V = 0</code> en <code>TAG = 110</code>. De CPU zoekt een adres met <code>TAG = 110</code> en <code>LINE = 010</code>. Wat gebeurt er?", "options": ["Cache MISS, omdat de Valid-bit (V) gelijk is aan 0 (de lijn bevat geen geldige data).", "Cache HIT, want zowel LINE als TAG komen exact overeen.", "Cache HIT, maar enkel bij Write-Through.", "Page Fault in het besturingssysteem."], "answer": 0, "explanation": "Een Cache Hit vereist TWEE dingen: <strong>V = 1</strong> ÉN <strong>TAG komt overeen</strong>. Bij V = 0 is het altijd een Miss!"}, {"id": "cf3_q4", "type": "short", "prompt": "Waarvoor staat de afkorting <strong>LRU</strong> bij cachevervanging (voluit in het Engels)?", "placeholder": "bv. Least Recently Used", "accepted": ["least recently used"], "hint": "Het blok dat het langst niet meer gebruikt werd...", "explanation": "LRU = <strong>Least Recently Used</strong>."}, {"id": "cf3_q5", "type": "mc", "prompt": "Wat is het verschil tussen <strong>Write-Through</strong> en <strong>Write-Back</strong>?", "options": ["Write-Through schrijft meteen naar cache én RAM; Write-Back schrijft eerst enkel in cache en pas naar RAM bij vervanging (via Dirty bit).", "Write-Back schrijft sneller naar RAM dan naar cache.", "Write-Through werkt alleen bij Direct Mapped Cache.", "Write-Back vereist geen Valid-bit."], "answer": 0, "explanation": "Write-Back minimaliseert trage RAM-schrijfacties door enkel te schrijven naar RAM als een aangepaste ('dirty') lijn uit de cache moet verdwijnen."}]}, {"id": 4, "shortTitle": "Linux & Bash-shell Basis", "title": "Deel 4: Linux Bestandssysteem (FHS) & Essentiële Bash-commando's", "examWeight": "Vaste praktijkvragen (HOGENT Linux & Commandslinux!)", "summary30s": "Linux is hoofdlettergevoelig en heeft één grote mappenboom die begint bij root (/). Leer de belangrijkste systeemmappen (/etc, /var, /home, /bin), het verschil tussen absolute en relatieve paden, wildcards (* en ?), en alle kerncommando's uit de HOGENT-oefeningen!", "sections": [{"heading": "1. De Linux-mappenstructuur (FHS) & Paden", "body": "<p>In Linux bestaan er geen schijfletters zoals <code>C:\\</code>: alles hangt onder één wortelmap <code>/</code> (root). Een <strong>absoluut pad</strong> begint altijd met <code>/</code> (bv. <code>/etc/passwd</code>). Een <strong>relatief pad</strong> vertrekt vanuit je huidige map (<code>.</code> = huidige map, <code>..</code> = bovenliggende map, <code>~</code> = jouw thuismap).</p>", "table": {"headers": ["Map", "Wat staat hierin?"], "rows": [["<code>/</code>", "De root-directory (begin van alles)."], ["<code>/home</code>", "Persoonlijke mappen van gewone gebruikers (bv. <code>/home/student</code>)."], ["<code>/root</code>", "Thuismap van de beheerder (root-gebruiker)."], ["<code>/etc</code>", "Alle <strong>configuratiebestanden</strong> (bv. <code>/etc/passwd</code>, <code>/etc/hosts</code>)."], ["<code>/var</code>", "Variabele data die continu groeit, vooral <strong>logbestanden</strong> (<code>/var/log</code>)."], ["<code>/bin</code> & <code>/usr/bin</code>", "Uitvoerbare basiscommando's en programma's (bv. <code>ls</code>, <code>cp</code>, <code>grep</code>)."], ["<code>/dev</code>", "Apparaatbestanden (devices zoals schijven <code>/dev/sda</code>, <code>/dev/null</code>)."], ["<code>/tmp</code>", "Tijdelijke bestanden (worden vaak gewist bij herstart)."]]}}, {"heading": "2. De belangrijkste Linux-commando's (HOGENT Commandslinux)", "body": "<p>Commando's in Linux volgen het patroon: <code>commando [opties/vlaggen] [argumenten]</code>. Opties met één letter mag je combineren: <code>ls -la</code> = <code>ls -l -a</code>!</p>", "table": {"headers": ["Commando", "Wat doet het?", "Belangrijkste opties / voorbeeld"], "rows": [["<code>pwd</code> / <code>cd</code>", "Toon huidige map / verander van map", "<code>cd ..</code> (omhoog), <code>cd ~</code> (thuismap), <code>cd -</code> (vorige map)"], ["<code>ls</code>", "Toon inhoud van een map", "<code>ls -l</code> (details/rechten), <code>ls -a</code> (ook verborgen <code>.bestanden</code>), <code>ls -lh</code>"], ["<code>mkdir</code> / <code>touch</code>", "Map maken / leeg bestand maken", "<code>mkdir -p a/b/c</code> (maakt tussenliggende mappen mee aan!)"], ["<code>cp</code> / <code>mv</code> / <code>rm</code>", "Kopiëren / verplaatsen of hernoemen / verwijderen", "<code>cp -r</code> of <code>rm -r</code> voor mappen (recursief)! <code>mv oud nieuw</code> hernoemt."], ["<code>cat</code> / <code>head</code> / <code>tail</code>", "Volledige inhoud / eerste / laatste regels tonen", "<code>head -n 5 bestand</code> (eerste 5 regels), <code>tail -f log</code> (live volgen)"], ["<code>grep</code>", "Zoek tekstregels die aan patroon voldoen", "<code>grep -i 'fout' app.log</code> (<code>-i</code> = hoofdletterongevoelig, <code>-v</code> = omgekeerd)"], ["<code>find</code>", "Zoek bestanden/mappen in mappenboom", "<code>find /home -name '*.txt'</code>"], ["<code>wc</code> / <code>sort</code> / <code>uniq</code>", "Tel regels/woorden / sorteer / verwijder dubbels", "<code>wc -l</code> (aantal regels), <code>sort -u</code> (uniek gesorteerd)"]]}, "walkthrough": ["<strong>Wildcards (globbing):</strong> <code>*</code> staat voor 0 of meer willekeurige tekens (<code>*.pdf</code>); <code>?</code> staat voor <strong>exact één</strong> willekeurig teken (<code>les?.txt</code> matcht <code>les1.txt</code> maar NIET <code>les10.txt</code>!); <code>[a-c]</code> matcht één letter uit a, b of c."]}], "traps": ["<strong><code>rm</code> zonder <code>-r</code> op een map:</strong> werkt niet! Voor een niet-lege map heb je <code>rm -r mapnaam</code> nodig — en er is GEEN prullenbak in de Linux CLI!", "<strong>Verborgen bestanden vergeten:</strong> in Linux is een bestand verborgen als de naam begint met een punt (bv. <code>.bashrc</code>). Alleen <code>ls -a</code> toont ze!", "<strong><code>?</code> vs. <code>*</code> verwarren:</strong> <code>?</code> is exact 1 teken; <code>*</code> is 0, 1 of meer tekens."], "questions": [{"id": "cf4_q1", "type": "match", "prompt": "Verbind elke Linux systeemmap (FHS) met haar juiste functie:", "pairs": [{"left": "/etc", "right": "Systeemconfiguratiebestanden"}, {"left": "/var/log", "right": "Logbestanden van het systeem"}, {"left": "/home", "right": "Thuismappen van gewone gebruikers"}, {"left": "/dev", "right": "Apparaatbestanden (hardware devices)"}], "choices": ["Systeemconfiguratiebestanden", "Logbestanden van het systeem", "Thuismappen van gewone gebruikers", "Apparaatbestanden (hardware devices)"], "explanation": "/etc = configuratie, /var/log = logs, /home = gebruikersmappen, /dev = devices."}, {"id": "cf4_q2", "type": "code", "labType": "Linux Bash Lab", "rows": 2, "prompt": "Schrijf één Linux-commando om de geneste mappenstructuur <code>project/src/docs</code> in één keer aan te maken, zelfs als <code>project</code> en <code>src</code> nog niet bestaan.", "starter": "", "checks": [{"label": "Gebruikt mkdir", "pattern": "\\bmkdir\\b"}, {"label": "Gebruikt de optie -p (parents)", "pattern": "-p\\b"}, {"label": "Pad project/src/docs", "pattern": "project/src/docs"}], "solution": "mkdir -p project/src/docs", "explanation": "Met <code>mkdir -p</code> (parents) maakt Linux automatisch alle ontbrekende bovenliggende mappen aan zonder foutmelding."}, {"id": "cf4_q3", "type": "mc", "prompt": "Welke bestanden matchen met het wildcard-patroon <code>verslag_?.txt</code>?", "options": ["Enkel <code>verslag_1.txt</code> en <code>verslag_A.txt</code> (niet <code>verslag_10.txt</code> en niet <code>verslag_.txt</code>).", "Alle bestanden die beginnen met <code>verslag_</code> en eindigen op <code>.txt</code>, inclusief <code>verslag_10.txt</code>.", "Enkel bestanden met een cijfer na het liggend streepje.", "Enkel verborgen bestanden."], "answer": 0, "explanation": "<code>?</code> matcht altijd <strong>exact één</strong> willekeurig teken (dus 1 of A, niet 0 tekens en niet 2 tekens zoals 10)."}, {"id": "cf4_q4", "type": "code", "labType": "Linux Bash Lab", "rows": 2, "prompt": "Schrijf een <code>grep</code>-commando dat <strong>hoofdletterongevoelig</strong> zoekt naar het woord <code>error</code> in het bestand <code>/var/log/syslog</code>.", "starter": "", "checks": [{"label": "Gebruikt grep", "pattern": "\\bgrep\\b"}, {"label": "Gebruikt optie -i (ignore case)", "pattern": "-[a-z]*i[a-z]*\\b"}, {"label": "Zoekt naar error in /var/log/syslog", "pattern": "error.*/var/log/syslog"}], "solution": "grep -i \"error\" /var/log/syslog", "explanation": "<code>grep -i</code> zoekt zonder rekening te houden met hoofd- of kleine letters (vindt Error, ERROR en error)."}, {"id": "cf4_q5", "type": "mc", "mixLabel": "Mix Deel 2 + 4", "prompt": "Welk commando toont ALLE bestanden (inclusief verborgen bestanden zoals <code>.bashrc</code>) met bestandsgrootte in leesbare eenheden (KB/MB) en toegangsrechten?", "options": ["<code>ls -lah</code>", "<code>ls -r</code>", "<code>cat -a</code>", "<code>pwd -l</code>"], "answer": 0, "explanation": "<code>-l</code> = long format (rechten/eigenaar/grootte), <code>-a</code> = all (verborgen bestanden), <code>-h</code> = human-readable (KB/MB)."}]}, {"id": 5, "shortTitle": "Pipes, Rechten & Bash-scripts", "title": "Deel 5: Pipes, Redirection, Rechten (chmod) & Basis Bash-scripts", "examWeight": "Zekere praktijkvragen (chmod 750 + pipes + Bash script lezen!)", "summary30s": "De kracht van Linux zit in het combineren van kleine tools via pipes (|) en redirection (> en >>), het fijnmazig instellen van bestandsrechten met chmod (r=4, w=2, x=1 voor user/group/others), en taken automatiseren met Bash-scripts!", "sections": [{"heading": "1. Pipes (|) & Redirection (>, >>, 2>)", "body": "<p>Elk Linux-commando heeft drie standaardkanalen: <strong>stdin (0)</strong> = invoer (toetsenbord), <strong>stdout (1)</strong> = normale uitvoer (scherm), en <strong>stderr (2)</strong> = foutmeldingen.</p>", "table": {"headers": ["Symbool", "Wat gebeurt er?", "Voorbeeld"], "rows": [["<code>|</code> (pipe)", "Stuurt stdout van het linker commando rechtstreeks als stdin naar het rechter commando.", "<code>cat namen.txt | sort | wc -l</code>"], ["<code>&gt;</code> (overwrite)", "Schrijft stdout naar bestand — <strong>overschrijft</strong> bestaande inhoud!", "<code>ls -l &gt; lijst.txt</code>"], ["<code>&gt;&gt;</code> (append)", "Voegt stdout <strong>onderaan toe</strong> aan het bestand (wist niets!).", "<code>echo 'klaar' &gt;&gt; log.txt</code>"], ["<code>2&gt;</code>", "Leidt enkel <strong>foutmeldingen (stderr)</strong> om (bv. weggooien naar <code>/dev/null</code>).", "<code>find / -name '*.conf' 2&gt;/dev/null</code>"]]}}, {"heading": "2. Linux Rechten (chmod r=4, w=2, x=1) & Basis Bash-scripts", "body": "<p>Bij <code>ls -l</code> zie je 10 tekens zoals <code>-rwxr-x---</code>. Het 1e teken is het bestandstype (<code>-</code> = gewoon bestand, <code>d</code> = map, <code>l</code> = symlink). Daarna volgen 3 groepjes van 3 letters: <strong>u (user/eigenaar)</strong>, <strong>g (group)</strong> en <strong>o (others)</strong>.</p>", "table": {"headers": ["Letter", "Octale waarde", "Betekenis voor bestand", "Betekenis voor map (directory)"], "rows": [["<code>r</code> (read)", "<strong>4</strong>", "Inhoud lezen (<code>cat</code>)", "Bestandsnamen oplijsten (<code>ls</code>)"], ["<code>w</code> (write)", "<strong>2</strong>", "Inhoud wijzigen", "Bestanden aanmaken/verwijderen in map"], ["<code>x</code> (execute)", "<strong>1</strong>", "Uitvoeren als programma/script", "De map binnengaan (<code>cd</code>)"]]}, "code": "#!/bin/bash\n# Voorbeeld Bash-script (zoals op het HOGENT-voorbeeldexamen!)\necho \"Lijst boeken\"\nfor map in map1 map2 map3; do\n    echo \"Verwerken van $map\"\ndone\necho \"Einde script!\" ", "walkthrough": ["<strong>Octale chmod berekenen:</strong> tel per groep <code>r(4) + w(2) + x(1)</code> op! Bv. <code>-rwxr-x---</code> → user <code>rwx = 4+2+1 = 7</code>, group <code>r-x = 4+0+1 = 5</code>, others <code>--- = 0</code> → <strong><code>chmod 750 script.sh</code></strong>!", "<strong>Bash-script uitvoerbaar maken & starten:</strong> eerst <code>chmod +x script.sh</code> (of <code>chmod 755</code>), en daarna uitvoeren met <code>./script.sh</code>. Let op: bij variabeletoekenning in Bash mogen er <strong>géén spaties rond <code>=</code></strong> staan (<code>naam=Jan</code>, NIET <code>naam = Jan</code>)!"]}], "traps": ["<strong><code>&gt;</code> vs. <code>&gt;&gt;</code> verwisselen:</strong> één pijltje <code>&gt;</code> wist het hele doelbestand vóór het schrijven! Gebruik <code>&gt;&gt;</code> om onderaan toe te voegen.", "<strong>Spaties rond <code>=</code> in Bash:</strong> <code>x = 5</code> geeft een fout in Bash (Bash denkt dat <code>x</code> een commando is!). Schrijf altijd <code>x=5</code> en lees uit met <code>$x</code>!", "<strong><code>/etc/passwd</code> vs. <code>/etc/shadow</code>:</strong> gebruikersinfo (naam, UID, thuismap, shell) staat in <code>/etc/passwd</code> (leesbaar voor iedereen); de gehashte wachtwoorden staan veilig in <code>/etc/shadow</code> (enkel leesbaar voor root)!"], "questions": [{"id": "cf5_q1", "type": "short", "prompt": "Welk 3-cijferig octaal getal hoort bij de Linux-rechten <code>-rwxr-x---</code>?", "placeholder": "bv. 750", "accepted": ["750"], "hint": "Tel r=4, w=2, x=1 per groepje van 3 op: rwx | r-x | ---.", "explanation": "user: rwx = 4+2+1 = 7. group: r-x = 4+0+1 = 5. others: --- = 0. Dus <strong>750</strong>!"}, {"id": "cf5_q2", "type": "code", "labType": "Linux Bash Lab", "rows": 2, "prompt": "Schrijf één Bash-pijplijn die alle regels met het woord <code>FAIL</code> uit <code>auth.log</code> filtert en telt hoeveel regels dat er zijn.", "starter": "", "checks": [{"label": "Gebruikt grep op auth.log met FAIL", "pattern": "grep.*FAIL.*auth\\.log"}, {"label": "Gebruikt pipe |", "pattern": "\\|"}, {"label": "Telt regels met wc -l", "pattern": "wc\\s+-l"}], "solution": "grep 'FAIL' auth.log | wc -l", "explanation": "<code>grep 'FAIL' auth.log</code> selecteert de regels en stuurt ze via <code>|</code> naar <code>wc -l</code> om het aantal regels te tellen."}, {"id": "cf5_q3", "type": "mc", "prompt": "Je hebt een bestaand bestand <code>rapport.txt</code> met 10 regels en je voert uit: <code>echo \"Klaar\" &gt; rapport.txt</code>. Hoeveel regels bevat <code>rapport.txt</code> daarna?", "options": ["1 regel (de oude 10 regels zijn overschreven!)", "11 regels", "10 regels", "0 regels (foutmelding)"], "answer": 0, "explanation": "<code>&gt;</code> overschrijft het bestand volledig. Om toe te voegen zonder de oude inhoud te wissen, moet je <code>&gt;&gt;</code> gebruiken."}, {"id": "cf5_q4", "type": "mc", "mixLabel": "Mix Deel 4 + 5", "prompt": "Wat betekent het allereerste teken <code>d</code> in <code>drwxr-xr-x 2 student student 4096 jan 2 docs</code>?", "options": ["Het is een directory (map), en <code>x</code> staat toe om de map met <code>cd</code> binnen te gaan.", "Het bestand is gemarkeerd voor delete.", "Het is een hardware device in /dev.", "Het is een enkel-leesbaar databestand."], "answer": 0, "explanation": "<code>d</code> = directory, <code>-</code> = gewoon bestand, <code>l</code> = symbolic link. Bij mappen heb je <code>x</code> nodig om erin te gaan met <code>cd</code>."}, {"id": "cf5_q5", "type": "code", "labType": "Linux Bash Lab", "rows": 2, "prompt": "Geef het commando om <code>backup.sh</code> lees-, schrijf- en uitvoerbaar te maken voor de eigenaar, enkel lees- en uitvoerbaar voor de groep, en geen rechten voor anderen (octale notatie).", "starter": "", "checks": [{"label": "Gebruikt chmod", "pattern": "\\bchmod\\b"}, {"label": "Octale code 750", "pattern": "\\b750\\b"}, {"label": "Bestand backup.sh", "pattern": "backup\\.sh"}], "solution": "chmod 750 backup.sh", "explanation": "Eigenaar rwx (7), groep r-x (5), anderen --- (0) → <code>chmod 750 backup.sh</code>."}]}, {"id": 6, "shortTitle": "Besturingssystemen & Processen", "title": "Deel 6: Structuur van een Besturingssysteem, Processen & Virtueel Geheugen", "examWeight": "Kernhoofdstuk Operating Systems (HOGENT)", "summary30s": "Het besturingssysteem (OS) is de bemiddelaar tussen hardware en applicaties. Leer de rol van de kernel en system calls, het verschil tussen processen en threads, CPU-scheduling (FCFS, SJF, Round Robin), virtueel geheugen (paging & swapping) en Desktop/Server/Mainframe OS'en!", "sections": [{"heading": "1. Kernel, User Space, System Calls & Soorten OS", "body": "<p>De <strong>kernel</strong> is het hart van het besturingssysteem dat als enige rechtstreeks met de hardware praat (<strong>Kernel Space / Ring 0</strong>). Gewone applicaties draaien veilig afgeschermd in <strong>User Space</strong> en vragen diensten (zoals een bestand openen) aan via een <strong>System Call</strong>.</p>", "table": {"headers": ["OS-categorie", "Kenmerken & typische voorbeelden"], "rows": [["Desktop OS", "Focus op gebruiksvriendelijke GUI en 1 interactieve gebruiker (Windows 11, macOS, Ubuntu Desktop)."], ["Server OS", "Focus op stabiliteit, 24/7 uptime, netwerkdiensten, vaak zonder GUI (headless via SSH): Ubuntu Server, RHEL, Windows Server."], ["Mainframe OS", "Extreem hoge betrouwbaarheid, enorme aantallen gelijktijdige transacties (banken/overheden): bv. <strong>IBM z/OS</strong>."], ["Mobiel / Embedded / RTOS", "Energiezuinig (iOS, Android) of strikte realtime-deadlines (RTOS in vliegtuigen/medische toestellen)."]]}}, {"heading": "2. Processen, Threads, CPU-Scheduling & Virtueel Geheugen", "body": "<p>Een <strong>programma</strong> is een dood bestand op schijf; zodra je het start, wordt het een actief <strong>proces</strong> met eigen PID, eigen geheugenruimte en status (<em>New → Ready → Running → Waiting/Blocked → Terminated</em>). Een proces kan meerdere lichte <strong>threads</strong> bevatten die <strong>dezelfde geheugenruimte delen</strong>!</p>", "table": {"headers": ["Concept", "Hoe werkt het?"], "rows": [["Preemptive vs. Non-preemptive scheduling", "Bij <strong>preemptive</strong> mag het OS een lopend proces onderbreken na een tijdslot (quantum) zodat andere processen aan de beurt komen. Bij <strong>non-preemptive</strong> blijft een proces draaien tot het zelf stopt of wacht."], ["FCFS / SJF / Round Robin", "<strong>FCFS</strong> = wie eerst komt (convoy effect!). <strong>SJF</strong> = kortste taak eerst. <strong>Round Robin</strong> = elk proces krijgt een vast tijdslot (quantum) en schuift weer achteraan aan — eerlijk & responsief!"], ["Virtueel geheugen & Paging", "Elk proces denkt dat het één groot doorlopend geheugen heeft, opgedeeld in vaste blokjes (<strong>pages</strong>) die via een <strong>Page Table</strong> naar fysieke RAM-frames vertaald worden."], ["Page Fault & Swapping (Thrashing)", "Staat een gevraagde page niet in RAM maar op schijf (swap space)? Dan treedt een <strong>Page Fault</strong> op en laadt het OS ze in. Te weinig RAM → continu swappen → <strong>Thrashing</strong> (systeem kruipt!)."]]}}], "traps": ["<strong>Proces vs. Thread verwarren:</strong> processen hebben elk een <em>eigen afgescheiden geheugenruimte</em> (veiliger, zwaardere context switch); threads binnen één proces <em>delen</em> het geheugen (sneller, maar race conditions mogelijk!).", "<strong>Programma vs. Proces:</strong> een programma staat statisch op schijf; een proces is een draaiende instantie in RAM.", "<strong>Page Fault is géén crash!</strong> Een Page Fault is een normale gebeurtenis waarbij het OS een ontbrekende geheugenpagina van schijf (swap) terug naar RAM haalt."], "questions": [{"id": "cf6_q1", "type": "mc", "prompt": "Wat is het voornaamste verschil tussen twee aparte <strong>processen</strong> en twee <strong>threads</strong> binnen hetzelfde proces?", "options": ["Threads binnen hetzelfde proces delen dezelfde geheugenruimte, terwijl aparte processen elk hun eigen geïsoleerde geheugenruimte hebben.", "Processen kunnen niet op meerdere CPU-kernen draaien, threads wel.", "Threads draaien altijd in Kernel Space en processen in User Space.", "Processen hebben geen PID, threads wel."], "answer": 0, "explanation": "Threads delen code en geheugen van hun ouderproces (lichte context switch), terwijl processen strikt geïsoleerd zijn door het OS."}, {"id": "cf6_q2", "type": "mc", "prompt": "Welk CPU-scheduling algoritme geeft elk klaarstaand proces om beurt een vast kort tijdslot (time quantum) zodat het systeem responsief blijft?", "options": ["Round Robin (preemptive)", "FCFS (First Come, First Served)", "LIFO Stack Scheduling", "Write-Back"], "answer": 0, "explanation": "<strong>Round Robin</strong> is een preemptive algoritme waarbij elk proces een vast quantum krijgt en daarna achteraan in de Ready-queue aansluit."}, {"id": "cf6_q3", "type": "mc", "prompt": "Hoe heet het mechanisme waarmee een applicatie in User Space op een veilige manier aan de kernel vraagt om een bestand van schijf te lezen?", "options": ["System Call", "Cache Hit", "Hypervisor Call", "DMA Reset"], "answer": 0, "explanation": "Applicaties in User Space mogen hardware niet rechtstreeks aanspreken en gebruiken daarvoor een <strong>System Call</strong> naar de kernel."}, {"id": "cf6_q4", "type": "mc", "mixLabel": "Mix Deel 2 + 6", "prompt": "Een laptop heeft te weinig fysiek RAM voor 20 geopende programma's en is continu pagina's tussen RAM en SSD heen en weer aan het schuiven, waardoor alles extreem traag wordt. Hoe noem je dit fenomeen?", "options": ["Thrashing", "Pipelining", "Direct Mapping", "Deadlock"], "answer": 0, "explanation": "Wanneer het OS bijna al zijn tijd verliest aan continu swappen (page faults), spreken we van <strong>Thrashing</strong>."}, {"id": "cf6_q5", "type": "match", "prompt": "Verbind elke OS-term met de juiste omschrijving:", "pairs": [{"left": "Kernel", "right": "Kern van het OS met directe hardwaretoegang"}, {"left": "Page Fault", "right": "Gevraagde geheugenpagina moet uit swap naar RAM gehaald worden"}, {"left": "IBM z/OS", "right": "Mainframe besturingssysteem voor massale transacties"}, {"left": "Ready → Running", "right": "Scheduler wijst CPU-tijd toe aan wachtend proces"}], "choices": ["Kern van het OS met directe hardwaretoegang", "Gevraagde geheugenpagina moet uit swap naar RAM gehaald worden", "Mainframe besturingssysteem voor massale transacties", "Scheduler wijst CPU-tijd toe aan wachtend proces"], "explanation": "Deze vier begrippen zijn klassieke theorievragen op het HOGENT-examen Operating Systems."}]}, {"id": 7, "shortTitle": "Virtualisatie, Docker & Cloud", "title": "Deel 7: Virtualisatie (Type 1 & 2, VirtualBox), Docker Containers & Cloud", "examWeight": "Vaste grote examenvraag (VM vs Docker + VirtualBox netwerk!)", "summary30s": "Virtualisatie laat meerdere systemen op één fysieke machine draaien. Ken het verschil tussen Type 1 (bare-metal) en Type 2 (hosted zoals VirtualBox) hypervisors, VirtualBox netwerkmodi (NAT, Bridged, Host-Only), waarom Docker-containers veel lichter zijn dan VM's (gedeelde kernel!), en IaaS/PaaS/SaaS!", "sections": [{"heading": "1. Type 1 vs. Type 2 Hypervisor & VirtualBox Netwerkmodi", "body": "<p>Een <strong>hypervisor</strong> maakt en beheert <strong>virtuele machines (VM's)</strong>. Elke VM krijgt gevirtualiseerde hardware én draait een <strong>volledig eigen gast-besturingssysteem (Guest OS)</strong>.</p>", "table": {"headers": ["Type / Modus", "Hoe werkt het?", "Typisch gebruik / voorbeeld"], "rows": [["<strong>Type 1 Hypervisor (Bare-Metal)</strong>", "Draait <em>rechtstreeks op de fysieke hardware</em> (zonder onderliggend Host OS).", "Datacenters & servers: <strong>VMware ESXi, Microsoft Hyper-V, Proxmox/KVM</strong> (hoogste performantie!)."], ["<strong>Type 2 Hypervisor (Hosted)</strong>", "Draait als een gewoon programma <em>bovenop een Host OS</em> (Windows/macOS/Linux).", "Laptops & studentenlabs: <strong>Oracle VirtualBox</strong>, VMware Workstation."], ["VirtualBox: <strong>NAT</strong>", "VM krijgt privé-IP achter virtuele router van VirtualBox; kan op internet, maar niet rechtstreeks bereikbaar van buitenaf.", "Standaardmodus om snel op internet te kunnen."], ["VirtualBox: <strong>Bridged Adapter</strong>", "VM hangt rechtstreeks aan het fysieke netwerk en krijgt een eigen IP van je router/DHCP.", "VM gedraagt zich als een volwaardig apart toestel op het LAN."], ["VirtualBox: <strong>Host-Only</strong>", "Privénetwerk enkel tussen Host-pc en VM's onderling (géén internet).", "Veilig geïsoleerd testlab (bv. malware/pentesting!)."]]}}, {"heading": "2. Virtuele Machines vs. Docker Containers & Cloud-modellen", "body": "<p>Waarom starten <strong>Docker containers</strong> in milliseconden en verbruiken ze maar enkele MB's RAM, terwijl een VM tientallen seconden en gigabytes nodig heeft? Omdat <strong>containers de kernel van het Host OS delen</strong> en enkel de applicatie + haar bibliotheken (dependencies) verpakken — géén volledig apart Guest OS!</p>", "table": {"headers": ["Model", "Wat beheer JIJ?", "Wat beheert de Cloudprovider (AWS/Azure/GCP)?", "Voorbeeld"], "rows": [["<strong>On-Premises</strong>", "Alles (hardware, netwerk, OS, apps)", "Niets", "Eigen serverkast op HOGENT"], ["<strong>IaaS</strong> (Infrastructure as a Service)", "OS, runtime, applicaties & data", "Fysieke servers, opslag, netwerk & virtualisatie", "AWS EC2, Azure VMs, DigitalOcean Droplets"], ["<strong>PaaS</strong> (Platform as a Service)", "Enkel je eigen applicatiecode & data", "Ook OS, updates, scaling & runtime!", "Google Cloud Run, Azure App Service, Heroku"], ["<strong>SaaS</strong> (Software as a Service)", "Enkel gebruik & eigen instellingen", "Alles (volledig afgewerkte software via browser)", "Gmail, Microsoft 365, Google Drive"]]}, "walkthrough": ["<strong>Docker Image vs. Container (vergelijk met OOSD I!):</strong> een <strong>Docker Image</strong> is het onveranderlijke <em>bouwplan (klasse)</em> gebouwd vanuit een <code>Dockerfile</code>; een <strong>Docker Container</strong> is een draaiende <em>instantie (object)</em> van dat image!", "<strong>Snapshot in VirtualBox:</strong> bevriest de exacte toestand (schijf + optioneel RAM) van een VM zodat je na een mislukte configuratie in één klik terug kunt keren (géén volwaardige off-site back-up!)."]}], "traps": ["<strong>VirtualBox als Type 1 benoemen:</strong> FOUT! VirtualBox draait bovenop Windows/macOS/Linux en is dus altijd een <strong>Type 2 (hosted) hypervisor</strong>.", "<strong>Denken dat een Docker-container een eigen kernel heeft:</strong> FOUT! Een VM heeft een eigen volledige OS-kernel; een Docker-container <strong>deelt de kernel van het Host OS</strong> (vandaar zo licht en snel, maar iets minder sterk geïsoleerd dan een VM).", "<strong>Snapshot verwarren met een back-up:</strong> een VirtualBox snapshot bewaart enkel wijzigingen op dezelfde schijf; als je fysieke SSD crasht ben je zowel VM als snapshot kwijt!"], "questions": [{"id": "cf7_q1", "type": "mc", "prompt": "Waarom is een <strong>Docker container</strong> veel lichter en sneller op te starten dan een klassieke <strong>virtuele machine (VM)</strong>?", "options": ["Een container deelt de kernel van het Host OS en hoeft geen volledig apart gast-besturingssysteem op te starten.", "Docker draait rechtstreeks zonder RAM op de CPU-cache.", "Een container gebruikt een Type 1 hypervisor in plaats van Type 2.", "Docker-containers draaien enkel tekstbestanden en geen echte processen."], "answer": 0, "explanation": "Containers delen de kernel van het Host OS (OS-level virtualisatie), terwijl elke VM een volledige eigen OS-kernel draait."}, {"id": "cf7_q2", "type": "mc", "prompt": "Je installeert <strong>Oracle VirtualBox</strong> op je Windows 11-laptop om Ubuntu Server te draaien. Welk type hypervisor is VirtualBox?", "options": ["Type 2 (Hosted hypervisor)", "Type 1 (Bare-metal hypervisor)", "Container engine", "PaaS hypervisor"], "answer": 0, "explanation": "Omdat VirtualBox als applicatie bovenop een bestaand Host OS (Windows 11) draait, is het een <strong>Type 2 hypervisor</strong>. ESXi/Proxmox/Hyper-V zijn Type 1."}, {"id": "cf7_q3", "type": "mc", "prompt": "Je wilt dat je VirtualBox-VM een <strong>eigen IP-adres van het lokale netwerk (je thuisrouter)</strong> krijgt zodat andere pc's op je netwerk er rechtstreeks mee kunnen verbinden. Welke netwerkmodus kies je?", "options": ["Bridged Adapter", "NAT", "Host-Only Adapter", "Internal Network"], "answer": 0, "explanation": "<strong>Bridged Adapter</strong> verbindt de virtuele netwerkkaart rechtstreeks met het fysieke LAN zodat de VM een eigen IP-adres van de router krijgt."}, {"id": "cf7_q4", "type": "match", "prompt": "Verbind elk Cloud-model met het juiste voorbeeld:", "pairs": [{"left": "IaaS (jij beheert OS + apps)", "right": "AWS EC2 / Azure Virtual Machine"}, {"left": "PaaS (jij levert enkel code aan)", "right": "Google Cloud Run / Azure App Service"}, {"left": "SaaS (kant-en-klare software)", "right": "Gmail / Microsoft 365"}, {"left": "Type 1 Bare-Metal Hypervisor", "right": "VMware ESXi / Proxmox"}], "choices": ["AWS EC2 / Azure Virtual Machine", "Google Cloud Run / Azure App Service", "Gmail / Microsoft 365", "VMware ESXi / Proxmox"], "explanation": "IaaS = virtuele infrastructuur, PaaS = platform voor je code, SaaS = kant-en-klare app, ESXi = Type 1 hypervisor."}, {"id": "cf7_q5", "type": "mc", "mixLabel": "Mix Deel 5 + 6 + 7", "prompt": "Welke combinatie is <strong>100% JUIST</strong> voor een veilige Linux-server in de cloud (IaaS)?", "options": ["Jij bent zelf verantwoordelijk voor OS-updates, firewall en bestandsrechten (bv. <code>chmod 600</code> op privésleutels); de cloudprovider beheert de fysieke hardware.", "De cloudprovider patchet automatisch jouw Linux-applicaties en kiest je bestandsrechten.", "Op IaaS draait er geen Linux-kernel omdat containers geen kernel gebruiken.", "Een VirtualBox-snapshot op dezelfde schijf volstaat als 3-2-1 off-site back-up."], "answer": 0, "explanation": "Bij IaaS (Shared Responsibility) beheert de cloudprovider de fysieke hardware en hypervisor, maar beheer JIJ het gast-OS, updates, gebruikers en rechten!"}]}];
+const CHEATSHEET_ITEMS = [{"term": "ALU / CU / PC / SP", "cat": "CPU", "desc": "ALU = Arithmetic & Logic Unit · CU = Control Unit · PC = Program Counter · SP = Stack Pointer."}, {"term": "Fetch–Decode–Execute", "cat": "CPU", "desc": "Instructie ophalen uit RAM → decoderen in CU → uitvoeren in ALU."}, {"term": "Stack (LIFO)", "cat": "Geheugen", "desc": "Last In, First Out: PUSH legt bovenop, POP haalt de laatst toegevoegde waarde weg."}, {"term": "Adreslijnen (2ⁿ)", "cat": "Geheugen", "desc": "n adreslijnen = 2ⁿ adressen. Bv. 128 B = 7 lijnen, 64 KB = 16 lijnen, 4 GB = 32 lijnen."}, {"term": "SRAM vs. DRAM", "cat": "Geheugen", "desc": "SRAM = super snel, geen refresh → CPU Cache. DRAM = goedkoper, vereist refresh → RAM."}, {"term": "Direct Mapped Cache", "cat": "Cache", "desc": "Splits adres van RECHTS naar LINKS: BYTE (log₂ blokgrootte) ← LINE (log₂ aantal lijnen) ← TAG (rest links). Hit ⇔ V=1 én TAG gelijk!"}, {"term": "LRU / Write-Back", "cat": "Cache", "desc": "LRU = Least Recently Used. Write-Back schrijft pas naar RAM bij vervanging (Dirty bit = 1)."}, {"term": "Linux FHS mappen", "cat": "Linux", "desc": "/etc (config), /var/log (logs), /home (users), /bin (commando's), /dev (devices), /tmp (tijdelijk)."}, {"term": "Pipes & Redirection", "cat": "Bash", "desc": "| (pipe stdout→stdin), > (overschrijf), >> (voeg toe), 2> (foutmeldingen stderr)."}, {"term": "chmod octaal (r=4,w=2,x=1)", "cat": "Linux", "desc": "755 = rwxr-xr-x · 750 = rwxr-x--- · 644 = rw-r--r-- · 600 = rw------- (SSH-keys!)."}, {"term": "Proces vs. Thread", "cat": "OS", "desc": "Processen hebben eigen afgescheiden geheugen; threads binnen 1 proces delen geheugen."}, {"term": "Paging & Thrashing", "cat": "OS", "desc": "Page Fault = ontbrekende page uit swap naar RAM laden. Te veel swappen = Thrashing."}, {"term": "Type 1 vs. Type 2 Hypervisor", "cat": "Virtualisatie", "desc": "Type 1 = bare-metal op hardware (ESXi, Proxmox, Hyper-V). Type 2 = op Host OS (VirtualBox)."}, {"term": "VM vs. Docker Container", "cat": "Virtualisatie", "desc": "VM = volledig eigen Guest OS. Docker = deelt Host OS kernel (milliseconden opstart, klein)."}, {"term": "IaaS / PaaS / SaaS", "cat": "Cloud", "desc": "IaaS (EC2/VMs: jij beheert OS) · PaaS (Cloud Run: jij levert code) · SaaS (Gmail: eindgebruiker)."}];
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function loadFontScale() {
+  try {
+    const v = parseFloat(localStorage.getItem(FONT_SCALE_KEY));
+    return (!isNaN(v) && v >= 0.85 && v <= 1.75) ? v : 1.0;
+  } catch { return 1.0; }
+}
+function applyFontScale(scale) {
+  const c = Math.round(Math.min(1.75, Math.max(0.85, scale)) * 100) / 100;
+  document.documentElement.style.fontSize = (16 * c) + "px";
+  const lbl = document.getElementById("fontScaleLabel");
+  if (lbl) lbl.textContent = Math.round(c * 100) + "%";
+  try { localStorage.setItem(FONT_SCALE_KEY, String(c)); } catch {}
+}
+function changeFontScale(delta) { applyFontScale(loadFontScale() + delta); }
+function resetFontScale() { applyFontScale(1.0); }
+
+const DEFAULT_STATE = {
+  view: "part",
+  activePartId: 1,
+  activeTab: "learn",
+  answers: {},
+  exam: null,
+  examBest: null,
+  cheatFilter: ""
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+  } catch { return structuredClone(DEFAULT_STATE); }
+}
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function getPart(id) { return COURSE_PARTS.find(p => p.id === id) || COURSE_PARTS[0]; }
+function getPartScore(partId) {
+  const p = getPart(partId);
+  let correct = 0, answered = 0;
+  for (const q of p.questions) {
+    const a = state.answers[q.id];
+    if (a && a.submitted) {
+      answered++;
+      if (a.correct) correct++;
+    }
+  }
+  return { correct, answered, total: p.questions.length };
+}
+function getGlobalScore() {
+  let correct = 0, total = 0;
+  for (const p of COURSE_PARTS) {
+    const s = getPartScore(p.id);
+    correct += s.correct;
+    total += s.total;
+  }
+  return { correct, total };
+}
+
+function normalizeShort(s) {
+  return String(s || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/,\s*/g, ",").replace(/;+$/g, "");
+}
+
+function evaluateQuestion(q, userInput) {
+  if (q.type === "mc") {
+    const ok = Number(userInput) === Number(q.answer);
+    return { correct: ok, checks: [] };
+  }
+  if (q.type === "short") {
+    const norm = normalizeShort(userInput);
+    const normNoSpace = norm.replace(/\s+/g, "");
+    const accepted = (q.accepted || []).map(a => normalizeShort(a));
+    const ok = accepted.some(a => norm === a || normNoSpace === a.replace(/\s+/g, ""));
+    return { correct: ok, checks: [] };
+  }
+  if (q.type === "match") {
+    const picks = userInput || {};
+    let allOk = true;
+    const checks = (q.pairs || []).map((pair, idx) => {
+      const chosen = picks[idx] || "";
+      const pass = chosen === pair.right;
+      if (!pass) allOk = false;
+      return { label: `${pair.left} → ${pair.right}`, pass };
+    });
+    return { correct: allOk, checks };
+  }
+  if (q.type === "code") {
+    const code = String(userInput || "");
+    const checks = (q.checks || []).map(c => {
+      let pass = false;
+      try {
+        const re = new RegExp(c.pattern, c.flags || "i");
+        pass = c.negate ? !re.test(code) : re.test(code);
+      } catch { pass = false; }
+      return { label: c.label, pass };
+    });
+    const allOk = checks.length > 0 && checks.every(c => c.pass);
+    return { correct: allOk, checks };
+  }
+  return { correct: false, checks: [] };
+}
+
+
+
+function toggleSidebar(open) {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("mobileOverlay");
+  if (open) {
+    sb.classList.add("open");
+    ov.classList.remove("hidden");
+  } else {
+    sb.classList.remove("open");
+    ov.classList.add("hidden");
+  }
+}
+
+function openPart(partId, tab = "learn") {
+  state.view = "part";
+  state.activePartId = partId;
+  state.activeTab = tab;
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function openView(view) {
+  state.view = view;
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function switchPartTab(tab) {
+  state.activeTab = tab;
+  saveState();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderSidebar() {
+  const nav = document.getElementById("sidebarNav");
+  const g = getGlobalScore();
+  document.getElementById("globalScoreText").textContent = `${g.correct} / ${g.total}`;
+  document.getElementById("globalProgressBar").style.width = `${Math.round((g.correct / Math.max(1, g.total)) * 100)}%`;
+  document.getElementById("examBestBadge").textContent = state.examBest !== null ? `${state.examBest}/20` : "—";
+
+  nav.innerHTML = COURSE_PARTS.map(p => {
+    const s = getPartScore(p.id);
+    const active = state.view === "part" && state.activePartId === p.id;
+    const done = s.correct === s.total && s.total > 0;
+    const badgeCls = done ? "text-[var(--success)] font-bold" : (s.answered > 0 ? "text-[var(--primary)] font-semibold" : "text-[var(--muted-foreground)]");
+    const hasNote = scopeHasNotes("part_" + p.id);
+    return `
+      <button onclick="openPart(${p.id}, 'learn')" class="nav-item ${active ? "active" : ""} w-full text-left px-3 py-2 rounded-md text-xs flex items-center justify-between gap-2 text-[var(--foreground)]">
+        <span class="truncate"><span class="text-[var(--muted-foreground)] mr-1">${p.id}.</span>${escapeHtml(p.shortTitle)}</span>
+        <span class="flex items-center gap-1.5 shrink-0">
+          ${hasNote ? '<span title="Heeft notities" class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>' : ''}
+          <span class="${badgeCls} tabular-nums">${s.correct}/${s.total}</span>
+        </span>
+      </button>`;
+  }).join("");
+
+  document.getElementById("nav-exam").classList.toggle("active", state.view === "exam");
+  document.getElementById("nav-cheatsheet").classList.toggle("active", state.view === "cheatsheet");
+}
+
+function renderHeader() {
+  const eyebrow = document.getElementById("headerEyebrow");
+  const title = document.getElementById("headerTitle");
+  const tabs = document.getElementById("headerModeTabs");
+
+  if (state.view === "part") {
+    const p = getPart(state.activePartId);
+    const s = getPartScore(p.id);
+    eyebrow.textContent = `Deel ${p.id} van ${COURSE_PARTS.length} · ${p.examWeight || COURSE_META.subtitle}`;
+    title.textContent = p.shortTitle;
+    tabs.innerHTML = `
+      <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-0.5 text-xs">
+        <button onclick="switchPartTab('learn')" class="px-3 py-1 rounded font-semibold ${state.activeTab === 'learn' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">Uitleg</button>
+        <button onclick="switchPartTab('quiz')" class="px-3 py-1 rounded font-semibold ${state.activeTab === 'quiz' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">Quiz (${s.correct}/${s.total})</button>
+      </div>`;
+  } else if (state.view === "exam") {
+    eyebrow.textContent = `${COURSE_META.shortTitle} · Cumulatieve simulatie`;
+    title.textContent = "Eindexamen Mix (10 vragen op 20)";
+    tabs.innerHTML = "";
+  } else {
+    eyebrow.textContent = `${COURSE_META.shortTitle} · Snel overzicht`;
+    title.textContent = "HOGENT Examen-Spiekbrief";
+    tabs.innerHTML = "";
+  }
+}
+
+function renderLearnView(part) {
+  const s = getPartScore(part.id);
+  const prevBtn = part.id > 1
+    ? `<button onclick="openPart(${part.id - 1}, 'learn')" class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">← Deel ${part.id - 1}</button>`
+    : `<span></span>`;
+
+  return `
+    <div class="space-y-5">
+      ${renderTeacherAudioCard(part)}
+      <section class="callout-tip rounded-lg p-4">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">In 30 seconden</div>
+          <button onclick="playTeacherSection(${part.id}, 'intro')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees voor</button>
+        </div>
+        <p class="text-sm text-[var(--foreground)] m-0">${part.summary30s}</p>
+      </section>
+
+      ${part.sections.map((sec, sIdx) => `
+        <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
+            <button onclick="playTeacherSection(${part.id}, 'sec_${sIdx}')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees dit stuk voor</button>
+          </div>
+          <div class="text-sm text-[var(--foreground)] space-y-2 leading-relaxed">${sec.body}</div>
+          ${sec.table ? `
+            <div class="overflow-x-auto rounded-md border border-[var(--border)]">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead class="bg-[var(--sidebar)] text-[var(--foreground)]">
+                  <tr>${sec.table.headers.map(h => `<th class="p-2.5 border-b border-[var(--border)] font-semibold">${h}</th>`).join("")}</tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)] text-[var(--foreground)]">
+                  ${sec.table.rows.map(row => `<tr>${row.map((cell, ci) => `<td class="p-2.5 align-top ${ci === 0 ? "font-mono font-semibold text-[var(--primary)]" : ""}">${cell}</td>`).join("")}</tr>`).join("")}
+                </tbody>
+              </table>
+            </div>` : ""}
+          ${sec.code ? `<pre class="code-block rounded-md p-3.5 overflow-x-auto m-0"><code>${escapeHtml(sec.code)}</code></pre>` : ""}
+          ${sec.walkthrough ? `
+            <div class="rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-3.5 space-y-1.5 text-xs sm:text-sm text-[var(--foreground)]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Zo lees je dit stap voor stap</div>
+              <ul class="list-disc list-inside space-y-1 m-0">${sec.walkthrough.map(w => `<li>${w}</li>`).join("")}</ul>
+            </div>` : ""}
+        </section>
+      `).join("")}
+
+      <section class="callout-trap rounded-lg p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Examen-valkuilen (HOGENT tips)</div>
+          <button onclick="playTeacherSection(${part.id}, 'traps')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees valkuilen voor</button>
+        </div>
+        <ul class="space-y-1.5 text-sm text-[var(--foreground)] list-disc list-inside m-0">
+          ${part.traps.map(t => `<li>${t}</li>`).join("")}
+        </ul>
+      </section>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        ${prevBtn}
+        <button onclick="switchPartTab('quiz')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">
+          ${s.answered > 0 ? `Verder met Quiz (${s.correct}/${s.total})` : `Start Quiz van Deel ${part.id} (5 vragen)`} →
+        </button>
+      </div>
+    </div>`;
+}
+
+function renderQuestionCard(q, context) {
+  const ans = context.ansObj || {};
+  const submitted = Boolean(ans.submitted);
+  const typeLabel = q.type === "code" ? (q.labType || "Praktijk-Lab") : q.type === "match" ? "Verbind-opdracht" : q.type === "short" ? "Kort antwoord / Rekenen" : "Meerkeuze";
+
+  let badges = `<span class="text-xs font-semibold px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${typeLabel}</span>`;
+  if (q.mixLabel) badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-mix">${q.mixLabel}</span>`;
+  if (q.type === "code" || q.type === "match") badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-lab">Interactief Lab</span>`;
+  if (submitted) {
+    badges += ans.correct
+      ? `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-ok">Juist</span>`
+      : `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-err">Nog niet juist</span>`;
+  }
+
+  const qKey = context.mode === "exam" ? `exam_${context.idx}` : q.id;
+  let bodyHtml = "";
+
+  if (q.type === "mc") {
+    bodyHtml = `<div class="space-y-2">` + q.options.map((opt, oi) => {
+      let cls = "option-card rounded-md p-3 text-sm flex items-start gap-2.5";
+      if (submitted) {
+        cls += " locked";
+        if (oi === q.answer) cls += " correct";
+        else if (ans.value === oi && oi !== q.answer) cls += " wrong";
+      } else if (ans.value === oi) {
+        cls += " selected";
+      }
+      const letter = String.fromCharCode(65 + oi);
+      return `
+        <div onclick="${submitted ? '' : `selectMc('${context.mode}', '${qKey}', ${oi})`}" class="${cls}">
+          <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--border)] shrink-0">${letter}</span>
+          <span class="text-[var(--foreground)]">${opt}</span>
+        </div>`;
+    }).join("") + `</div>`;
+  } else if (q.type === "short") {
+    const val = ans.value || "";
+    bodyHtml = `
+      <div class="space-y-2">
+        <input id="inp-${qKey}" type="text" value="${escapeHtml(val)}" ${submitted ? "disabled" : ""}
+          oninput="setDraftValue('${context.mode}', '${qKey}', this.value)"
+          onkeydown="if(event.key==='Enter') submitQuestion('${context.mode}', '${qKey}')"
+          placeholder="${escapeHtml(q.placeholder || 'Typ je antwoord...')}"
+          class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+      </div>`;
+  } else if (q.type === "match") {
+    const picks = (ans.value && typeof ans.value === "object") ? ans.value : {};
+    const rightChoices = q.choices || q.pairs.map(p => p.right);
+    bodyHtml = `<div class="space-y-2">` + q.pairs.map((pair, pi) => `
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)]">
+        <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">${pair.left}</span>
+        <select ${submitted ? "disabled" : ""} onchange="setMatchPick('${context.mode}', '${qKey}', ${pi}, this.value)"
+          class="rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs sm:text-sm">
+          <option value="">— Kies juiste match —</option>
+          ${rightChoices.map(rc => `<option value="${escapeHtml(rc)}" ${picks[pi] === rc ? "selected" : ""}>${escapeHtml(rc)}</option>`).join("")}
+        </select>
+      </div>`).join("") + `</div>`;
+  } else if (q.type === "code") {
+    const val = (ans.value !== undefined && ans.value !== null) ? ans.value : (q.starter || "");
+    const livePreview = q.liveHtml ? `
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Live browser-preview</span>
+          <button type="button" onclick="refreshLivePreview('${qKey}')" class="text-xs text-[var(--link)] hover:underline">Vernieuw preview</button>
+        </div>
+        <iframe id="prev-${qKey}" sandbox="allow-same-origin" class="w-full h-44 rounded-md border border-[var(--border)] bg-white" srcdoc="${escapeHtml(val)}"></iframe>
+      </div>` : "";
+    const liveSqlBtn = q.sqlDemo ? `
+      <button type="button" onclick="runSqlPreview('${qKey}')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">▶ Test query op voorbeeldtabel</button>` : "";
+    bodyHtml = `
+      <div class="space-y-2.5">
+        <textarea id="inp-${qKey}" rows="${q.rows || 6}" ${submitted ? "readonly" : ""}
+          oninput="setDraftValue('${context.mode}', '${qKey}', this.value)${q.liveHtml ? `; refreshLivePreview('${qKey}')` : ''}"
+          class="code-editor rounded-md p-3">${escapeHtml(val)}</textarea>
+        ${livePreview}
+        ${liveSqlBtn}
+        <div id="sqlOut-${qKey}" class="hidden text-xs rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-2.5 overflow-x-auto"></div>
+      </div>`;
+  }
+
+  let feedbackHtml = "";
+  if (submitted) {
+    const checksHtml = (ans.checks && ans.checks.length)
+      ? `<ul class="space-y-1 text-xs mt-2 mb-2 list-none pl-0">${ans.checks.map(c => `<li class="${c.pass ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${c.pass ? '✓' : '✗'} ${escapeHtml(c.label)}</li>`).join("")}</ul>`
+      : "";
+    const solHtml = q.solution
+      ? `<details class="mt-2"><summary class="text-xs font-semibold text-[var(--link)] cursor-pointer">Toon modeloplossing</summary><pre class="code-block rounded-md p-3 mt-1.5 overflow-x-auto"><code>${escapeHtml(q.solution)}</code></pre></details>`
+      : "";
+    feedbackHtml = `
+      <div class="${ans.correct ? 'callout-ok' : 'callout-trap'} rounded-md p-3.5 text-sm space-y-1">
+        <div class="font-bold text-xs uppercase tracking-wider ${ans.correct ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${ans.correct ? 'Juist!' : 'Nog niet juist — bekijk de uitleg'}</div>
+        ${checksHtml}
+        <div class="text-[var(--foreground)] text-xs sm:text-sm leading-relaxed">${q.explanation}</div>
+        ${solHtml}
+      </div>`;
+  }
+
+  const actionBar = !submitted
+    ? `<div class="flex flex-wrap items-center gap-2 pt-1">
+         <button onclick="submitQuestion('${context.mode}', '${qKey}')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90">Controleer antwoord</button>
+         ${q.hint ? `<button onclick="toggleHint('${qKey}')" class="px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Hint</button>` : ''}
+       </div>
+       ${q.hint ? `<div id="hint-${qKey}" class="hidden text-xs text-[var(--muted-foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-2.5">${q.hint}</div>` : ''}`
+    : `<div class="pt-1">
+         <button onclick="retryQuestion('${context.mode}', '${qKey}')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">Opnieuw proberen</button>
+       </div>`;
+
+  return `
+    <article class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-[var(--muted-foreground)]">Vraag ${context.idx + 1} van ${context.total}</div>
+        <div class="flex flex-wrap items-center gap-1.5">${badges}</div>
+      </div>
+      <div class="text-sm sm:text-base font-semibold text-[var(--foreground)] leading-snug">${q.prompt}</div>
+      ${q.snippet ? `<pre class="code-block rounded-md p-3 overflow-x-auto m-0"><code>${escapeHtml(q.snippet)}</code></pre>` : ""}
+      ${bodyHtml}
+      ${actionBar}
+      ${feedbackHtml}
+    </article>`;
+}
+
+function renderQuizView(part) {
+  const s = getPartScore(part.id);
+  const nextBtn = part.id < COURSE_PARTS.length
+    ? `<button onclick="openPart(${part.id + 1}, 'learn')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Volgende: Deel ${part.id + 1} →</button>`
+    : `<button onclick="openView('exam')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Start Eindexamen Mix →</button>`;
+
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)] font-semibold">Deel ${part.id} Quiz (examenniveau${part.id > 1 ? ' + cumulatieve Mix-vragen' : ''})</div>
+          <div class="text-base font-bold text-[var(--foreground)]">Score: ${s.correct} / ${s.total} juist</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchPartTab('learn')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-xs font-semibold text-[var(--foreground)]">← Terug naar uitleg</button>
+          <button onclick="resetPartQuiz(${part.id})" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--error)]">Reset quiz</button>
+        </div>
+      </div>
+
+      ${part.questions.map((q, idx) => renderQuestionCard(q, { mode: "part", idx, total: part.questions.length, ansObj: state.answers[q.id] })).join("")}
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button onclick="switchPartTab('learn')" class="px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--foreground)]">← Uitleg herbekijken</button>
+        ${nextBtn}
+      </div>
+    </div>`;
+}
+
+function startExamMix() {
+  const allQs = COURSE_PARTS.flatMap(p => p.questions.map(q => Object.assign({}, q, { _partId: p.id })));
+  const pool = [...allQs].sort(() => Math.random() - 0.5).slice(0, 10);
+  state.exam = { qIds: pool.map(q => q.id), answers: {} };
+  saveState();
+  renderAll();
+}
+
+function getQuestionById(qid) {
+  for (const p of COURSE_PARTS) {
+    const f = p.questions.find(q => q.id === qid);
+    if (f) return f;
+  }
+  return null;
+}
+
+function renderExamView() {
+  if (!state.exam || !state.exam.qIds || !state.exam.qIds.length) {
+    return `
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-6 space-y-4">
+        <h2 class="text-lg font-bold text-[var(--foreground)] m-0">Eindexamen Mix — 10 willekeurige vragen op 20</h2>
+        <p class="text-sm text-[var(--foreground)] m-0">Test jezelf over álle hoofdstukken door elkaar (2 punten per vraag). Ideaal als laatste check vóór het echte HOGENT-examen!</p>
+        ${state.examBest !== null ? `<div class="text-sm font-semibold text-[var(--success)]">Beste score tot nu toe: ${state.examBest} / 20</div>` : ""}
+        <button onclick="startExamMix()" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Start nieuwe Eindexamen Mix</button>
+      </div>`;
+  }
+
+  const qs = state.exam.qIds.map(getQuestionById).filter(Boolean);
+  let correct = 0, submittedCount = 0;
+  qs.forEach((_, idx) => {
+    const a = state.exam.answers[`exam_${idx}`];
+    if (a && a.submitted) {
+      submittedCount++;
+      if (a.correct) correct++;
+    }
+  });
+  const score20 = correct * 2;
+  if (submittedCount === qs.length && (state.examBest === null || score20 > state.examBest)) {
+    state.examBest = score20;
+    saveState();
+  }
+
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)] font-semibold">Beantwoord: ${submittedCount} / ${qs.length} · Beste: ${state.examBest !== null ? state.examBest + '/20' : '—'}</div>
+          <div class="text-base font-bold text-[var(--foreground)]">Huidige score: ${score20} / 20 (${correct}/${qs.length} juist)</div>
+        </div>
+        <button onclick="startExamMix()" class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">Nieuwe mix trekken</button>
+      </div>
+      ${qs.map((q, idx) => renderQuestionCard(q, { mode: "exam", idx, total: qs.length, ansObj: state.exam.answers[`exam_${idx}`] })).join("")}
+    </div>`;
+}
+
+function renderCheatsheetView() {
+  const f = (state.cheatFilter || "").trim().toLowerCase();
+  const filtered = CHEATSHEET_ITEMS.filter(item =>
+    !f || item.term.toLowerCase().includes(f) || item.desc.toLowerCase().includes(f) || (item.cat || "").toLowerCase().includes(f)
+  );
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-[var(--foreground)] m-0">HOGENT Examen-Spiekbrief (${filtered.length} items)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] m-0">Alle formules, commando's, regels en examenvalkuilen doorzoekbaar op één plek.</p>
+        </div>
+        <input type="search" value="${escapeHtml(state.cheatFilter || '')}" oninput="state.cheatFilter=this.value; renderMain();"
+          placeholder="Zoek begrip, formule of commando..."
+          class="w-full sm:w-64 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${filtered.map(it => `
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs sm:text-sm font-bold text-[var(--primary)]">${escapeHtml(it.term)}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--border)] text-[var(--muted-foreground)]">${escapeHtml(it.cat || 'Ref')}</span>
+            </div>
+            <div class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${it.desc}</div>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function renderMain() {
+  const main = document.getElementById("mainContent");
+  if (state.view === "part") {
+    const part = getPart(state.activePartId);
+    main.innerHTML = state.activeTab === "quiz" ? renderQuizView(part) : renderLearnView(part);
+  } else if (state.view === "exam") {
+    main.innerHTML = renderExamView();
+  } else {
+    main.innerHTML = renderCheatsheetView();
+  }
+}
+
+function renderAll() {
+  renderSidebar();
+  renderHeader();
+  renderMain();
+  syncNotesScope(false);
+  updateTeacherAudioUI();
+}
+
+function getAnsStore(mode) { return mode === "exam" ? state.exam.answers : state.answers; }
+function getQuestionForKey(mode, qKey) {
+  if (mode === "exam") {
+    const idx = parseInt(qKey.replace("exam_", ""), 10);
+    return getQuestionById(state.exam.qIds[idx]);
+  }
+  return getQuestionById(qKey);
+}
+
+function selectMc(mode, qKey, optIdx) {
+  const store = getAnsStore(mode);
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: optIdx });
+  saveState();
+  renderMain();
+}
+function setDraftValue(mode, qKey, val) {
+  const store = getAnsStore(mode);
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: val });
+  saveState();
+}
+function setMatchPick(mode, qKey, pairIdx, val) {
+  const store = getAnsStore(mode);
+  const cur = (store[qKey] && typeof store[qKey].value === "object") ? Object.assign({}, store[qKey].value) : {};
+  cur[pairIdx] = val;
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: cur });
+  saveState();
+}
+function refreshLivePreview(qKey) {
+  const ta = document.getElementById("inp-" + qKey);
+  const iframe = document.getElementById("prev-" + qKey);
+  if (ta && iframe) iframe.srcdoc = ta.value;
+}
+function submitQuestion(mode, qKey) {
+  const q = getQuestionForKey(mode, qKey);
+  if (!q) return;
+  const store = getAnsStore(mode);
+  const cur = store[qKey] || {};
+  let val = cur.value;
+  if ((q.type === "short" || q.type === "code") && val === undefined) {
+    const el = document.getElementById("inp-" + qKey);
+    val = el ? el.value : (q.starter || "");
+  }
+  const res = evaluateQuestion(q, val);
+  store[qKey] = { value: val, submitted: true, correct: res.correct, checks: res.checks };
+  saveState();
+  renderAll();
+}
+function retryQuestion(mode, qKey) {
+  const store = getAnsStore(mode);
+  if (store[qKey]) {
+    store[qKey].submitted = false;
+    saveState();
+    renderAll();
+  }
+}
+function toggleHint(qKey) {
+  const el = document.getElementById("hint-" + qKey);
+  if (el) el.classList.toggle("hidden");
+}
+function resetPartQuiz(partId) {
+  const p = getPart(partId);
+  for (const q of p.questions) delete state.answers[q.id];
+  saveState();
+  renderAll();
+}
+function confirmReset() {
+  if (confirm("Alle voortgang en quizscores voor dit vak wissen? (Je notities blijven bewaard.)")) {
+    state = structuredClone(DEFAULT_STATE);
+    saveState();
+    renderAll();
+  }
+}
+
+/* ============================================================================
+   SPLIT-SCREEN NOTITIES & APPLE PENCIL PAPIER (50/50 + per hoofdstuk)
+   ============================================================================ */
+const NOTES_PREFS_KEY = "hogent_notes_prefs_v1";
+function loadNotesPrefs() {
+  try {
+    return Object.assign({ open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 },
+      JSON.parse(localStorage.getItem(NOTES_PREFS_KEY) || "{}"));
+  } catch {
+    return { open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 };
+  }
+}
+let notesPrefs = loadNotesPrefs();
+function saveNotesPrefs() { try { localStorage.setItem(NOTES_PREFS_KEY, JSON.stringify(notesPrefs)); } catch {} }
+
+function getCurrentNotesScope() {
+  if (state.view === "part") {
+    const p = getPart(state.activePartId);
+    return { key: "part_" + p.id, label: `Notities · Deel ${p.id}` };
+  }
+  if (state.view === "exam") return { key: "exam", label: "Notities · Eindexamen" };
+  return { key: "cheatsheet", label: "Notities · Spiekbrief" };
+}
+function notesTextKey(scopeKey) { return `hogent_nt_${NOTES_SUBJECT}_${scopeKey}`; }
+function notesDrawKey(scopeKey) { return `hogent_nd_${NOTES_SUBJECT}_${scopeKey}`; }
+function scopeHasNotes(scopeKey) {
+  try {
+    return ((localStorage.getItem(notesTextKey(scopeKey)) || "").trim().length > 0) || Boolean(localStorage.getItem(notesDrawKey(scopeKey)));
+  } catch { return false; }
+}
+
+let currentNotesScope = null;
+let notesCanvasReady = false;
+let isDrawing = false;
+let drawUndoStack = [];
+let notesSaveTimer = null;
+
+function updateNotesLayout() {
+  const pane = document.getElementById("notesPane");
+  const toggleBtn = document.getElementById("notesToggleBtn");
+  const widthBtn = document.getElementById("notesWidthBtn");
+  if (!pane) return;
+
+  pane.classList.toggle("hidden", !notesPrefs.open);
+  pane.classList.toggle("wide", notesPrefs.wide);
+  if (toggleBtn) {
+    toggleBtn.classList.toggle("bg-[var(--primary)]", notesPrefs.open);
+    toggleBtn.classList.toggle("text-[var(--primary-foreground)]", notesPrefs.open);
+  }
+  if (widthBtn) widthBtn.textContent = notesPrefs.wide ? "Smal" : "50/50";
+  if (typeof applySidebarLayout === "function") applySidebarLayout();
+
+  const txtSec = document.getElementById("notesTextSection");
+  const drwSec = document.getElementById("notesDrawSection");
+  if (txtSec) txtSec.classList.toggle("hidden", notesPrefs.mode === "draw");
+  if (drwSec) drwSec.classList.toggle("hidden", notesPrefs.mode === "text");
+  for (const m of ["text", "draw", "both"]) {
+    const b = document.getElementById("nMode-" + m);
+    if (!b) continue;
+    const active = notesPrefs.mode === m;
+    b.style.background = active ? "var(--primary)" : "transparent";
+    b.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+  }
+  updateDrawToolbarUI();
+}
+
+function toggleNotesPane(force) {
+  notesPrefs.open = typeof force === "boolean" ? force : !notesPrefs.open;
+  saveNotesPrefs();
+  updateNotesLayout();
+  if (notesPrefs.open) {
+    initNotesCanvasOnce();
+    syncNotesScope(true);
+  }
+}
+function toggleNotesWidth() { notesPrefs.wide = !notesPrefs.wide; saveNotesPrefs(); updateNotesLayout(); }
+function setNotesMode(m) { notesPrefs.mode = m; saveNotesPrefs(); updateNotesLayout(); if (m !== "text") initNotesCanvasOnce(); }
+
+function syncNotesScope(forceReload) {
+  const sc = getCurrentNotesScope();
+  const dot = document.getElementById("notesHasDataDot");
+  if (dot) dot.classList.toggle("hidden", !scopeHasNotes(sc.key));
+  const titleEl = document.getElementById("notesScopeTitle");
+  if (titleEl) titleEl.textContent = sc.label;
+  if (!forceReload && currentNotesScope === sc.key) return;
+  currentNotesScope = sc.key;
+
+  const ta = document.getElementById("notesTextarea");
+  if (ta) { try { ta.value = localStorage.getItem(notesTextKey(sc.key)) || ""; } catch { ta.value = ""; } }
+  if (notesCanvasReady) loadDrawFromStorage(sc.key);
+}
+
+function onNotesTextInput(val) {
+  if (!currentNotesScope) currentNotesScope = getCurrentNotesScope().key;
+  const st = document.getElementById("notesSaveStatus");
+  if (st) st.textContent = "Opslaan...";
+  clearTimeout(notesSaveTimer);
+  notesSaveTimer = setTimeout(() => {
+    try { localStorage.setItem(notesTextKey(currentNotesScope), val); } catch {}
+    if (st) st.textContent = "Opgeslagen";
+    renderSidebar();
+    syncNotesScope(false);
+  }, 220);
+}
+
+function updateDrawToolbarUI() {
+  for (const t of ["pen", "marker", "eraser"]) {
+    const b = document.getElementById("dTool-" + t);
+    if (!b) continue;
+    const act = notesPrefs.tool === t;
+    b.style.background = act ? "var(--primary)" : "var(--card)";
+    b.style.color = act ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const colMap = { auto: "dCol-auto", "#2563eb": "dCol-blue", "#dc2626": "dCol-red", "#16a34a": "dCol-green" };
+  for (const [val, id] of Object.entries(colMap)) {
+    const b = document.getElementById(id);
+    if (!b) continue;
+    b.style.outline = notesPrefs.color === val ? "2px solid var(--primary)" : "none";
+    b.style.outlineOffset = "2px";
+  }
+  const po = document.getElementById("dPencilOnly");
+  if (po) {
+    po.style.background = notesPrefs.pencilOnly ? "var(--primary)" : "var(--card)";
+    po.style.color = notesPrefs.pencilOnly ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const wrap = document.getElementById("canvasWrap");
+  const pBtn = document.getElementById("dPaperBg");
+  if (wrap) {
+    wrap.classList.remove("canvas-paper-lines", "canvas-paper-grid", "canvas-paper-blank");
+    wrap.classList.add("canvas-paper-" + (notesPrefs.paper || "lines"));
+  }
+  if (pBtn) pBtn.textContent = notesPrefs.paper === "grid" ? "Ruitjes" : notesPrefs.paper === "blank" ? "Blanco" : "Lijntjes";
+}
+function setDrawTool(t) { notesPrefs.tool = t; saveNotesPrefs(); updateDrawToolbarUI(); }
+function setDrawColor(c) { notesPrefs.color = c; if (notesPrefs.tool === "eraser") notesPrefs.tool = "pen"; saveNotesPrefs(); updateDrawToolbarUI(); }
+function togglePencilOnly() { notesPrefs.pencilOnly = !notesPrefs.pencilOnly; saveNotesPrefs(); updateDrawToolbarUI(); }
+function cyclePaperBg() {
+  const order = ["lines", "grid", "blank"];
+  notesPrefs.paper = order[(order.indexOf(notesPrefs.paper) + 1) % order.length];
+  saveNotesPrefs();
+  updateDrawToolbarUI();
+}
+
+function resolveInkColor() {
+  if (notesPrefs.color === "auto") return getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim() || "#0f172a";
+  return notesPrefs.color;
+}
+
+function initNotesCanvasOnce() {
+  if (notesCanvasReady) return;
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  notesCanvasReady = true;
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+  }
+  canvas.addEventListener("pointerdown", e => {
+    if (notesPrefs.pencilOnly && e.pointerType !== "pen") return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    drawUndoStack.push(canvas.toDataURL("image/png"));
+    if (drawUndoStack.length > 15) drawUndoStack.shift();
+    isDrawing = true;
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (notesPrefs.tool === "eraser") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 24;
+      ctx.globalAlpha = 1;
+    } else if (notesPrefs.tool === "marker") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = resolveInkColor();
+      ctx.lineWidth = 18;
+      ctx.globalAlpha = 0.25;
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = resolveInkColor();
+      const pressure = (e.pointerType === "pen" && e.pressure > 0) ? (0.65 + e.pressure * 1.1) : 1;
+      ctx.lineWidth = 3.2 * pressure;
+      ctx.globalAlpha = 1;
+    }
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!isDrawing) return;
+    if (notesPrefs.pencilOnly && e.pointerType !== "pen") return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  });
+  function endStroke() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    saveDrawToStorage();
+  }
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+  loadDrawFromStorage(currentNotesScope || getCurrentNotesScope().key);
+}
+
+function saveDrawToStorage() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !currentNotesScope) return;
+  try {
+    localStorage.setItem(notesDrawKey(currentNotesScope), canvas.toDataURL("image/png"));
+    const st = document.getElementById("notesSaveStatus");
+    if (st) st.textContent = "Tekening opgeslagen";
+    renderSidebar();
+    syncNotesScope(false);
+  } catch {}
+}
+function loadDrawFromStorage(scopeKey) {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawUndoStack = [];
+  try {
+    const data = localStorage.getItem(notesDrawKey(scopeKey));
+    if (data) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0);
+      img.src = data;
+    }
+  } catch {}
+}
+function undoDraw() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !drawUndoStack.length) return;
+  const prev = drawUndoStack.pop();
+  const ctx = canvas.getContext("2d");
+  const img = new Image();
+  img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); saveDrawToStorage(); };
+  img.src = prev;
+}
+function clearDrawCanvas() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  if (!confirm("Tekening voor dit onderdeel wissen?")) return;
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  try { localStorage.removeItem(notesDrawKey(currentNotesScope)); } catch {}
+  renderSidebar();
+  syncNotesScope(false);
+}
+function downloadDrawPng() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const tmp = document.createElement("canvas");
+  tmp.width = canvas.width; tmp.height = canvas.height;
+  const tctx = tmp.getContext("2d");
+  tctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#ffffff";
+  tctx.fillRect(0, 0, tmp.width, tmp.height);
+  tctx.drawImage(canvas, 0, 0);
+  const a = document.createElement("a");
+  a.download = `${NOTES_SUBJECT}_${currentNotesScope || "notitie"}.png`;
+  a.href = tmp.toDataURL("image/png");
+  a.click();
+}
+function exportSubjectNotes() {
+  let out = `=== Notities ${COURSE_META.shortTitle} (HOGENT 26/27) ===\n\n`;
+  for (const p of COURSE_PARTS) {
+    const txt = (localStorage.getItem(notesTextKey("part_" + p.id)) || "").trim();
+    if (txt) out += `--- Deel ${p.id}: ${p.shortTitle} ---\n${txt}\n\n`;
+  }
+  const ex = (localStorage.getItem(notesTextKey("exam")) || "").trim();
+  if (ex) out += `--- Eindexamen Mix ---\n${ex}\n\n`;
+  const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${NOTES_SUBJECT}_notities.txt`;
+  a.click();
+}
+
+// Zijmenu altijd sluitbaar op iPad (ook in split-screen & landscape)
+const SIDEBAR_COLLAPSED_KEY = "hogent_sidebar_collapsed_v1";
+let sidebarCollapsed = (() => {
+  try { return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1"; } catch { return false; }
+})();
+let sidebarDrawerOpen = false;
+
+function isSidebarDrawerMode() {
+  return (typeof window !== "undefined" && window.innerWidth <= 900) || (notesPrefs.open && notesPrefs.wide);
+}
+function applySidebarLayout() {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("mobileOverlay");
+  const menuBtn = document.getElementById("sidebarMenuBtn");
+  if (!sb) return;
+  const drawerMode = isSidebarDrawerMode();
+  if (drawerMode) {
+    sb.style.display = "";
+    sb.classList.toggle("collapsed", !sidebarDrawerOpen);
+    sb.classList.toggle("drawer-open", sidebarDrawerOpen);
+    sb.classList.toggle("open", sidebarDrawerOpen);
+    if (ov) ov.classList.toggle("hidden", !sidebarDrawerOpen);
+  } else {
+    sidebarDrawerOpen = false;
+    sb.classList.remove("drawer-open", "open");
+    sb.style.display = "";
+    sb.classList.toggle("collapsed", sidebarCollapsed);
+    if (ov) ov.classList.add("hidden");
+  }
+  if (menuBtn) {
+    const isVisible = drawerMode ? sidebarDrawerOpen : !sidebarCollapsed;
+    menuBtn.textContent = isVisible ? "✕ Menu" : "☰ Menu";
+    menuBtn.setAttribute("aria-expanded", String(isVisible));
+  }
+}
+function closeSidebarExplicit() {
+  if (isSidebarDrawerMode()) sidebarDrawerOpen = false;
+  else { sidebarCollapsed = true; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "1"); } catch {} }
+  applySidebarLayout();
+}
+function toggleSidebarExplicit() {
+  if (isSidebarDrawerMode()) sidebarDrawerOpen = !sidebarDrawerOpen;
+  else { sidebarCollapsed = !sidebarCollapsed; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, sidebarCollapsed ? "1" : "0"); } catch {} }
+  applySidebarLayout();
+}
+const _origToggleSidebar = toggleSidebar;
+toggleSidebar = function(open) {
+  if (typeof open === "undefined") { toggleSidebarExplicit(); return; }
+  if (open) {
+    if (isSidebarDrawerMode()) sidebarDrawerOpen = true;
+    else { sidebarCollapsed = false; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "0"); } catch {} }
+  } else {
+    sidebarDrawerOpen = false;
+  }
+  applySidebarLayout();
+};
+window.addEventListener("resize", () => applySidebarLayout());
+
+/* ============================================================================
+   DOCENT-AUDIO SPELER (4 natuurlijke stemmen + volledige tekst & tabellen)
+   ============================================================================ */
+const AUDIO_VOICES = [
+  { id: "fenna", label: "Fenna · Nederlands (natuurlijk)" },
+  { id: "emma",  label: "Emma · Warm & zacht" },
+  { id: "brian", label: "Brian · Rustige mannenstem" },
+  { id: "dena",  label: "Dena · Vlaams (HOGENT)" }
+];
+const AUDIO_VOICE_KEY = "hogent_audio_voice_v2";
+const AUDIO_SPEED_KEY = "hogent_audio_speed_v1";
+const AUDIO_SPEEDS = [0.85, 1, 1.15, 1.25, 1.5];
+const AUDIO_REMOTE_BASE = "https://seppex05-afk.github.io/hogent-studieomgeving/audio";
+const AUDIO_CACHE_V = "v2";
+
+const AUDIO_TIMESTAMPS = {"fenna":{"1":{"intro":0.0,"sec_0":32.3,"sec_1":73.9,"traps":257.2},"2":{"intro":0.0,"sec_0":31.7,"sec_1":154.3,"traps":307.8},"3":{"intro":0.0,"sec_0":34.2,"sec_1":174.3,"traps":248.1},"4":{"intro":0.0,"sec_0":34.7,"sec_1":151.2,"traps":344.8},"5":{"intro":0.0,"sec_0":32.6,"sec_1":115.1,"traps":258.3},"6":{"intro":0.0,"sec_0":36.9,"sec_1":141.6,"traps":264.2},"7":{"intro":0.0,"sec_0":40.7,"sec_1":178.2,"traps":348.1}},"emma":{"1":{"intro":0.0,"sec_0":30.3,"sec_1":70.0,"traps":240.9},"2":{"intro":0.0,"sec_0":29.7,"sec_1":141.1,"traps":281.4},"3":{"intro":0.0,"sec_0":32.0,"sec_1":166.3,"traps":234.2},"4":{"intro":0.0,"sec_0":32.0,"sec_1":136.6,"traps":307.9},"5":{"intro":0.0,"sec_0":30.7,"sec_1":105.1,"traps":234.8},"6":{"intro":0.0,"sec_0":33.3,"sec_1":132.3,"traps":248.0},"7":{"intro":0.0,"sec_0":36.5,"sec_1":166.7,"traps":323.1}},"brian":{"1":{"intro":0.0,"sec_0":31.8,"sec_1":71.5,"traps":247.2},"2":{"intro":0.0,"sec_0":29.9,"sec_1":147.4,"traps":293.6},"3":{"intro":0.0,"sec_0":33.1,"sec_1":172.7,"traps":245.7},"4":{"intro":0.0,"sec_0":33.2,"sec_1":139.8,"traps":321.4},"5":{"intro":0.0,"sec_0":30.9,"sec_1":113.5,"traps":249.9},"6":{"intro":0.0,"sec_0":34.4,"sec_1":134.2,"traps":251.2},"7":{"intro":0.0,"sec_0":37.0,"sec_1":171.4,"traps":330.5}},"dena":{"1":{"intro":0.0,"sec_0":28.9,"sec_1":66.4,"traps":232.0},"2":{"intro":0.0,"sec_0":28.1,"sec_1":139.5,"traps":279.7},"3":{"intro":0.0,"sec_0":29.7,"sec_1":157.1,"traps":225.6},"4":{"intro":0.0,"sec_0":31.2,"sec_1":139.0,"traps":313.9},"5":{"intro":0.0,"sec_0":29.4,"sec_1":108.1,"traps":235.1},"6":{"intro":0.0,"sec_0":32.2,"sec_1":124.7,"traps":234.7},"7":{"intro":0.0,"sec_0":36.6,"sec_1":162.7,"traps":319.8}}};
+const TEACHER_SCRIPTS = {"1": "Welkom bij Deel 1: Digitaal versus Analoog, C-P-U-architectuur en de Stack.\n\nEerst even het grote plaatje. Een computer is een programmeerbaar digitaal toestel opgebouwd volgens de Von Neumann-architectuur (C-P-U, geheugen en I/O verbonden via bussen). Leer de taken van A-L-U, Control Unit, registers, de Fetch-Decode-Execute cyclus én de Stack (LIFO met Stack Pointer SP)!\n\n1. Analoog versus Digitaal en Embedded Systems.\n\nEen computer is een multifunctioneel, programmeerbaar digitaal elektronisch toestel. Een embedded system is een gespecialiseerde computer ingebouwd in een groter apparaat (bijvoorbeeld ruitenwissersensor in een auto, slimme tv of wasmachine).\n\nAnaloog betekent continu (elke spanningswaarde tussen twee grenzen heeft betekenis, zoals een klassieke volumeknop). Digitaal werkt met discrete waarden (0 en 1): veel minder gevoelig voor ruis, foutloos te kopiëren en makkelijk te verwerken!\n\n2. Interne C-P-U-onderdelen, Bussen en de Stack (LIFO).\n\nDe C-P-U (Central Processing Unit) voert programma's uit via de voortdurende Fetch – Decode – Execute cyclus: eerst instructie ophalen uit RAM (Fetch), dan ontcijferen wat ze betekent (Decode), en ten slotte uitvoeren (Execute).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nOnderdeel / Term: A-L-U. Volledige naam: Arithmetic en Logic Unit. Wat doet dit exact?: Voert alle rekenkundige (+, −) en logische (AND, OR, NOT, vergelijkingen) bewerkingen uit.\n\nOnderdeel / Term: Control Unit. Volledige naam: Control Unit (besturingseenheid). Wat doet dit exact?: Stuurt de hele C-P-U aan: haalt instructies op, decodeert ze en geeft stuursignalen.\n\nOnderdeel / Term: Registers. Volledige naam: Supersnel C-P-U-geheugen. Wat doet dit exact?: Bewaren tijdelijke data dicht bij de A-L-U (onder andere Program Counter PC = adres volgende instructie, Instruction Register IR).\n\nOnderdeel / Term: SP (Stack Pointer). Volledige naam: Stack Pointer register. Wat doet dit exact?: Wijst altijd naar de bovenkant (top) van de Stack in het geheugen.\n\nOnderdeel / Term: Stack (LIFO). Volledige naam: Last In, First Out. Wat doet dit exact?: Geheugenstructuur voor functieoproepen en lokale variabelen: PUSH legt bovenop, POP haalt de bovenste weg!\n\nOnderdeel / Term: Systeembus. Volledige naam: Adres-, Data- en Controlebus. Wat doet dit exact?: Adresbus (1-richting, bepaalt maximaal geheugen), Databus (2-richtingen, data heen/weer), Controlebus (read/write/clock).\n\nLaten we dit rustig stap voor stap overlopen.\n\nTypische HOGENT-examenvraag over de Stack: bij PUSH R1 wordt de Stack Pointer (SP) aangepast en de waarde van R1 op de top gezet. Bij POP R2 komt de laatst toegevoegde waarde (LIFO!) terug in R2.\n\nCISC versus RISC: CISC (bijvoorbeeld Intel/AMD x86) heeft veel complexe instructies van variabele lengte. RISC (bijvoorbeeld ARM in iPad/Apple Silicon) heeft kleine, uniforme, supersnelle instructies met lager energieverbruik!\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nLIFO versus FIFO verwarren: een Stack is altijd LIFO (Last In, First Out — denk aan een stapel borden!). Een wachtrij (Queue) is FIFO.\n\nAdresbus versus Databus: de breedte van de adresbus (bijvoorbeeld 32 of 64 lijnen) bepaalt hoeveel geheugenadressen de C-P-U kan aanspreken (2ⁿ). de databus bepaalt hoeveel bits tegelijk worden verplaatst.\n\nAfkortingen voluit kennen: op het HOGENT-voorbeeldexamen staan letterlijk afkortingen als SP (Stack Pointer), A-L-U (Arithmetic en Logic Unit), LIFO (Last In First Out), RAM en L-R-U!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "2": "Welkom bij Deel 2: Geheugenhiërarchie, Adreslijnen en RAM-chips berekenen.\n\nEerst even het grote plaatje. Geheugen staat in een piramide: bovenaan klein, duur en razendsnel (registers en cache), onderaan groot en trager (RAM en SSD/HDD). Op het HOGENT-examen moet je kunnen uitrekenen hoeveel adreslijnen en hoeveel geheugenchips je nodig hebt om een bepaald geheugen te bouwen!\n\n1. De Geheugenhiërarchie (van snelst naar traagst).\n\nHoe dichter bij de C-P-U, hoe sneller en duurder per byte — maar ook hoe kleiner de capaciteit. Let ook op vluchtig (volatile) geheugen (verliest data zonder stroom, zoals registers, cache en RAM) versus niet-vluchtig (non-volatile) geheugen (blijft bewaard, zoals ROM/UEFI en SSD/HDD).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nGeheugentype: C-P-U Registers. Vluchtig?: Ja (vluchtig). Snelheid en doel: Allersnelst (enkele bytes), direct in de C-P-U.\n\nGeheugentype: L1 / L2 / L3 Cache (SRAM). Vluchtig?: Ja (vluchtig). Snelheid en doel: Supersnel statisch RAM (SRAM, geen refresh nodig). bewaart vaak gebruikte data.\n\nGeheugentype: Werkgeheugen (DRAM / RAM). Vluchtig?: Ja (vluchtig). Snelheid en doel: Dynamisch RAM (condensatoren, moet constant ververst worden). draaiende programma's.\n\nGeheugentype: ROM / BIOS / UEFI (Flash). Vluchtig?: Nee. Snelheid en doel: Niet-vluchtig. bevat de opstartfirmware (POST + bootloader starten).\n\nGeheugentype: SSD (NVMe) / HDD. Vluchtig?: Nee. Snelheid en doel: Massaopslag (GB–TB). SSD gebruikt flashgeheugen (geen bewegende delen), HDD magnetische schijven.\n\n2. Adreslijnen en Geheugenchips berekenen (HOGENT-examengoud!).\n\nElke adreslijn kan 0 of 1 zijn. Met n adreslijnen kun je dus exact 2ⁿ unieke geheugenadressen aanspreken!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nAantal adressen (woorden/bytes): 64 adressen. Macht van 2: 2⁶. Aantal adreslijnen nodig: 6 adreslijnen.\n\nAantal adressen (woorden/bytes): 128 adressen. Macht van 2: 2⁷. Aantal adreslijnen nodig: 7 adreslijnen.\n\nAantal adressen (woorden/bytes): 1 KB (1024 B). Macht van 2: 2¹⁰. Aantal adreslijnen nodig: 10 adreslijnen.\n\nAantal adressen (woorden/bytes): 64 KB (64 maal 1024 B). Macht van 2: 2⁶ maal 2¹⁰ = 2¹⁶. Aantal adreslijnen nodig: 16 adreslijnen.\n\nAantal adressen (woorden/bytes): 4 GB (4 maal 2 tot de derde⁰ B). Macht van 2: 2 kwadraat maal 2 tot de derde⁰ = 2 tot de derde kwadraat. Aantal adreslijnen nodig: 32 adreslijnen.\n\nLaten we dit rustig stap voor stap overlopen.\n\nHoeveel chips heb je nodig? (HOGENT-voorbeeldexamen!) Stel je wilt een geheugen van 128 bytes bouwen met chips van elk 32 bytes (of 64 maal 4 bit chips): deel de gevraagde capaciteit door de capaciteit van één chip! 128 / 32 = 4 chips!\n\nHoeveel adreslijnen gaan naar elke chip, en hoeveel naar de chip-decoder? 128 bytes = 2⁷, wat geeft: 7 adreslijnen totaal. Elke chip van 32 bytes (= 2⁵) krijgt de onderste 5 adreslijnen. de bovenste 7 − 5 = 2 adreslijnen kiezen welke van de 2 kwadraat = 4 chips actief is (Chip Select)!\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nSRAM versus DRAM door elkaar halen: SRAM (Static, snel, duur, geen refresh) zit in Cache. DRAM (Dynamic, goedkoper, vereist constante refresh) is je gewone RAM-latje!\n\nBits versus Bytes verwarren: 1 Byte (B) = 8 bits (b). Als een chip 64 maal 4 bits is en je wilt 64 bytes (= 64 maal 8 bits), heb je 2 chips parallel nodig om de woordbreedte van 4 naar 8 bits te verdubbelen!\n\nKiB/KB machten van 2: in geheugenberekeningen is 1 K = 2¹⁰ (1024), 1 M = 2 kwadraat⁰, 1 G = 2 tot de derde⁰.\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "3": "Welkom bij Deel 3: Cachegeheugen (Direct Mapped, TAG/LINE/BYTE en Vervangingsbeleid).\n\nEerst even het grote plaatje. Cache overbrugt het enorme snelheidsverschil tussen C-P-U en RAM door vaak gebruikte blokken dicht bij de C-P-U te bewaren. Op het HOGENT-examen moet je een geheugenadres kunnen opsplitsen in TAG, LINE en BYTE, controleren op Hit/Miss (met de Valid-bit V!), en vervangingsstrategieën zoals L-R-U kennen!\n\n1. Adres opsplitsen in TAG | LINE | BYTE (Direct Mapped Cache).\n\nBij Direct Mapped Cache krijgt elk blok uit het hoofdgeheugen (RAM) één vaste lijn (slot) in de cache. De C-P-U splitst het binaire geheugenadres van rechts naar links op in drie stukken:.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nAdresdeel (links, wat geeft: rechts): BYTE (offset, helemaal rechts). Hoe bepaal je het aantal bits?: log₂(bytes per cachelijn). Bv. 4 bytes per lijn, wat geeft: 2 bits. Wat betekent het?: Welke exacte byte binnen de cachelijn wil de C-P-U lezen?\n\nAdresdeel (links, wat geeft: rechts): LINE (index, midden). Hoe bepaal je het aantal bits?: log₂(aantal cachelijnen). Bv. 8 cachelijnen, wat geeft: 3 bits. Wat betekent het?: Op welke rij (lijn 000 tot en met 111) in de cache moet de C-P-U kijken?\n\nAdresdeel (links, wat geeft: rechts): TAG (label, helemaal links). Hoe bepaal je het aantal bits?: De overgebleven bits links! Bv. 8-bit adres − 3 − 2 = 3 bits. Wat betekent het?: Uniek etiket om te checken of de lijn écht het juiste RAM-blok bevat!\n\nLaten we dit rustig stap voor stap overlopen.\n\nVergeet de Valid-bit (V) niet! Bij opstarten staat elke cachelijn op V = 0 (ongeldige rommeldata). Zelfs als de TAG toevallig overeenkomt maar V = 0, is het altijd een CACHE MISS!\n\nPrincipe van lokaliteit: Temporele lokaliteit = wat je net gebruikte, gebruik je straks weer (bijvoorbeeld lusvariabele). Spatiële lokaliteit = data vlak ernaast (bijvoorbeeld volgende element van een array) heb je ook snel nodig — daarom laadt cache een hele lijn van meerdere bytes tegelijk!\n\n2. Vervangingsbeleid (L-R-U/FIFO) en Schrijfbeleid.\n\nBij een volledig associatieve of set-associatieve cache kan een blok op meerdere plekken staan. Als de cache vol zit, kiest een vervangingsalgoritme welk oud blok weg moet:.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nBeleid / Term: L-R-U (Least Recently Used). Betekenis: Gooit het blok weg dat het langst niet meer gebruikt is (meest gebruikt in de praktijk!).\n\nBeleid / Term: FIFO (First In, First Out). Betekenis: Gooit het oudst binnengekomen blok weg, ongeacht of het recent nog gebruikt werd.\n\nBeleid / Term: Write-Through. Betekenis: Elke wijziging wordt meteen naar zowel cache als RAM geschreven (altijd consistent, iets trager).\n\nBeleid / Term: Write-Back. Betekenis: Wijziging eerst enkel in cache (met Dirty bit = 1). pas naar RAM wanneer het blok uit cache verdwijnt (sneller!).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nVan links naar rechts splitsen in plaats van rechts naar links: bepaal ALTIJD eerst het aantal bits voor BYTE (rechts) en LINE (midden). de rest helemaal links is TAG!\n\nValid-bit (V = 0) over het hoofd zien: als V = 0 is het NOOIT een Cache Hit, ook al klopt de TAG!\n\nL-R-U voluit schrijven op het examen: Least Recently Used (niet 'Last' of 'Least Regularly').\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "4": "Welkom bij Deel 4: Linux Bestandssysteem (F-H-S) en Essentiële Bash-commando's.\n\nEerst even het grote plaatje. Linux is hoofdlettergevoelig en heeft één grote mappenboom die begint bij root (/). Leer de belangrijkste systeemmappen (/etc, /var, /home, /bin), het verschil tussen absolute en relatieve paden, wildcards (* en?), en alle kerncommando's uit de HOGENT-oefeningen!\n\n1. De Linux-mappenstructuur (F-H-S) en Paden.\n\nIn Linux bestaan er geen schijfletters zoals C:\\: alles hangt onder één wortelmap / (root). Een absoluut pad begint altijd met / (bijvoorbeeld /etc/passwd). Een relatief pad vertrekt vanuit je huidige map (. = huidige map. = bovenliggende map, ~ = jouw thuismap).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nMap: /. Wat staat hierin?: De root-directory (begin van alles).\n\nMap: /home. Wat staat hierin?: Persoonlijke mappen van gewone gebruikers (bijvoorbeeld /home/student).\n\nMap: /root. Wat staat hierin?: Thuismap van de beheerder (root-gebruiker).\n\nMap: /etc. Wat staat hierin?: Alle configuratiebestanden (bijvoorbeeld /etc/passwd, /etc/hosts).\n\nMap: /var. Wat staat hierin?: Variabele data die continu groeit, vooral logbestanden (/var/log).\n\nMap: /bin en /usr/bin. Wat staat hierin?: Uitvoerbare basiscommando's en programma's (bijvoorbeeld ls, cp, grep).\n\nMap: /dev. Wat staat hierin?: Apparaatbestanden (devices zoals schijven /dev/sda, /dev/null).\n\nMap: /tmp. Wat staat hierin?: Tijdelijke bestanden (worden vaak gewist bij herstart).\n\n2. De belangrijkste Linux-commando's (HOGENT Commandslinux).\n\nCommando's in Linux volgen het patroon: commando [opties/vlaggen] [argumenten]. Opties met één letter mag je combineren: ls -la = ls -l -a!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nCommando: pwd / cd. Wat doet het?: Toon huidige map / verander van map. Belangrijkste opties / voorbeeld: cd. (omhoog), cd ~ (thuismap), cd - (vorige map).\n\nCommando: ls. Wat doet het?: Toon inhoud van een map. Belangrijkste opties / voorbeeld: ls -l (details/rechten), ls -a (ook verborgen.bestanden), ls -lh.\n\nCommando: mkdir / touch. Wat doet het?: Map maken / leeg bestand maken. Belangrijkste opties / voorbeeld: mkdir -p a/b/c (maakt tussenliggende mappen mee aan!).\n\nCommando: cp / mv / rm. Wat doet het?: Kopiëren / verplaatsen of hernoemen / verwijderen. Belangrijkste opties / voorbeeld: cp -r of rm -r voor mappen (recursief)! mv oud nieuw hernoemt.\n\nCommando: cat / head / tail. Wat doet het?: Volledige inhoud / eerste / laatste regels tonen. Belangrijkste opties / voorbeeld: head -n 5 bestand (eerste 5 regels), tail -f log (live volgen).\n\nCommando: grep. Wat doet het?: Zoek tekstregels die aan patroon voldoen. Belangrijkste opties / voorbeeld: grep -i 'fout' app.log (-i = hoofdletterongevoelig, -v = omgekeerd).\n\nCommando: find. Wat doet het?: Zoek bestanden/mappen in mappenboom. Belangrijkste opties / voorbeeld: find /home -name '*.txt'.\n\nCommando: wc / sort / uniq. Wat doet het?: Tel regels/woorden / sorteer / verwijder dubbels. Belangrijkste opties / voorbeeld: wc -l (aantal regels), sort -u (uniek gesorteerd).\n\nLaten we dit rustig stap voor stap overlopen.\n\nWildcards (globbing): * staat voor 0 of meer willekeurige tekens (*.pdf).? staat voor exact één willekeurig teken (les?txt matcht les1.txt maar NIET les10.txt!). [a-c] matcht één letter uit a, b of c.\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nrm zonder -r op een map: werkt niet! Voor een niet-lege map heb je rm -r mapnaam nodig — en er is GEEN prullenbak in de Linux command line!\n\nVerborgen bestanden vergeten: in Linux is een bestand verborgen als de naam begint met een punt (bijvoorbeeld.bashrc). Alleen ls -a toont ze!\n\n? versus * verwarren:? is exact 1 teken. * is 0, 1 of meer tekens.\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "5": "Welkom bij Deel 5: Pipes, Redirection, Rechten (chmod) en Basis Bash-scripts.\n\nEerst even het grote plaatje. De kracht van Linux zit in het combineren van kleine tools via pipes (|) en redirection (> en >>), het fijnmazig instellen van bestandsrechten met chmod (r=4, w=2, x=1 voor user/group/others), en taken automatiseren met Bash-scripts!\n\n1. Pipes (|) en Redirection (>, >>, 2>).\n\nElk Linux-commando heeft drie standaardkanalen: stdin (0) = invoer (toetsenbord), stdout (1) = normale uitvoer (scherm), en stderr (2) = foutmeldingen.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nSymbool: | (pipe). Wat gebeurt er?: Stuurt stdout van het linker commando rechtstreeks als stdin naar het rechter commando. Voorbeeld: cat namen.txt | sort | wc -l.\n\nSymbool: > (overwrite). Wat gebeurt er?: Schrijft stdout naar bestand — overschrijft bestaande inhoud! Voorbeeld: ls -l > lijst.txt.\n\nSymbool: >> (append). Wat gebeurt er?: Voegt stdout onderaan toe aan het bestand (wist niets!). Voorbeeld: echo 'klaar' >> log.txt.\n\nSymbool: 2>. Wat gebeurt er?: Leidt enkel foutmeldingen (stderr) om (bijvoorbeeld weggooien naar /dev/null). Voorbeeld: find / -name '*.conf' 2>/dev/null.\n\n2. Linux Rechten (chmod r=4, w=2, x=1) en Basis Bash-scripts.\n\nBij ls -l zie je 10 tekens zoals -rwxr-x---. Het 1e teken is het bestandstype (- = gewoon bestand, d = map, l = symlink). Daarna volgen 3 groepjes van 3 letters: u (user/eigenaar), g (group) en o (others).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nLetter: r (read). Octale waarde: 4. Betekenis voor bestand: Inhoud lezen (cat). Betekenis voor map (directory): Bestandsnamen oplijsten (ls).\n\nLetter: w (write). Octale waarde: 2. Betekenis voor bestand: Inhoud wijzigen. Betekenis voor map (directory): Bestanden aanmaken/verwijderen in map.\n\nLetter: x (execute). Octale waarde: 1. Betekenis voor bestand: Uitvoeren als programma/script. Betekenis voor map (directory): De map binnengaan (cd).\n\nLaten we dit rustig stap voor stap overlopen.\n\nOctale chmod berekenen: tel per groep r(4) + w(2) + x(1) op! Bv. -rwxr-x---, wat geeft: user rwx = 4+2+1 = 7, group r-x = 4+0+1 = 5, others --- = 0, wat geeft: chmod 750 script.sh!\n\nBash-script uitvoerbaar maken en starten: eerst chmod +x script.sh (of chmod 755), en daarna uitvoeren met./script.sh. Let op: bij variabeletoekenning in Bash mogen er géén spaties rond = staan (naam=Jan, NIET naam = Jan)!\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\n> versus >> verwisselen: één pijltje > wist het hele doelbestand vóór het schrijven! Gebruik >> om onderaan toe te voegen.\n\nSpaties rond = in Bash: x = 5 geeft een fout in Bash (Bash denkt dat x een commando is!). Schrijf altijd x=5 en lees uit met $x!\n\n/etc/passwd versus /etc/shadow: gebruikersinfo (naam, UID, thuismap, shell) staat in /etc/passwd (leesbaar voor iedereen). de gehashte wachtwoorden staan veilig in /etc/shadow (enkel leesbaar voor root)!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "6": "Welkom bij Deel 6: Structuur van een Besturingssysteem, Processen en Virtueel Geheugen.\n\nEerst even het grote plaatje. Het besturingssysteem (besturingssysteem) is de bemiddelaar tussen hardware en applicaties. Leer de rol van de kernel en system calls, het verschil tussen processen en threads, C-P-U-scheduling (FCFS, SJF, Round Robin), virtueel geheugen (paging en swapping) en Desktop/Server/Mainframe besturingssysteem'en!\n\n1. Kernel, User Space, System Calls en Soorten besturingssysteem.\n\nDe kernel is het hart van het besturingssysteem dat als enige rechtstreeks met de hardware praat (Kernel Space / Ring 0). Gewone applicaties draaien veilig afgeschermd in User Space en vragen diensten (zoals een bestand openen) aan via een System Call.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nbesturingssysteem-categorie: Desktop besturingssysteem. Kenmerken en typische voorbeelden: Focus op gebruiksvriendelijke grafische interface en 1 interactieve gebruiker (Windows 11, macOS, Ubuntu Desktop).\n\nbesturingssysteem-categorie: Server besturingssysteem. Kenmerken en typische voorbeelden: Focus op stabiliteit, 24/7 uptime, netwerkdiensten, vaak zonder grafische interface (headless via SSH): Ubuntu Server, RHEL, Windows Server.\n\nbesturingssysteem-categorie: Mainframe besturingssysteem. Kenmerken en typische voorbeelden: Extreem hoge betrouwbaarheid, enorme aantallen gelijktijdige transacties (banken/overheden): bijvoorbeeld IBM z/besturingssysteem.\n\nbesturingssysteem-categorie: Mobiel / Embedded / RTOS. Kenmerken en typische voorbeelden: Energiezuinig (iOS, Android) of strikte realtime-deadlines (RTOS in vliegtuigen/medische toestellen).\n\n2. Processen, Threads, C-P-U-Scheduling en Virtueel Geheugen.\n\nEen programma is een dood bestand op schijf. zodra je het start, wordt het een actief proces met eigen PID, eigen geheugenruimte en status (New, wat geeft: Ready, wat geeft: Running, wat geeft: Waiting/Blocked, wat geeft: Terminated). Een proces kan meerdere lichte threads bevatten die dezelfde geheugenruimte delen!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nConcept: Preemptive versus Non-preemptive scheduling. Hoe werkt het?: Bij preemptive mag het besturingssysteem een lopend proces onderbreken na een tijdslot (quantum) zodat andere processen aan de beurt komen. Bij non-preemptive blijft een proces draaien tot het zelf stopt of wacht.\n\nConcept: FCFS / SJF / Round Robin. Hoe werkt het?: FCFS = wie eerst komt (convoy effect!). SJF = kortste taak eerst. Round Robin = elk proces krijgt een vast tijdslot (quantum) en schuift weer achteraan aan — eerlijk en responsief!\n\nConcept: Virtueel geheugen en Paging. Hoe werkt het?: Elk proces denkt dat het één groot doorlopend geheugen heeft, opgedeeld in vaste blokjes (pages) die via een Page Table naar fysieke RAM-frames vertaald worden.\n\nConcept: Page Fault en Swapping (Thrashing). Hoe werkt het?: Staat een gevraagde page niet in RAM maar op schijf (swap space)? Dan treedt een Page Fault op en laadt het besturingssysteem ze in. Te weinig RAM, wat geeft: continu swappen, wat geeft: Thrashing (systeem kruipt!).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nProces versus Thread verwarren: processen hebben elk een eigen afgescheiden geheugenruimte (veiliger, zwaardere context switch). threads binnen één proces delen het geheugen (sneller, maar race conditions mogelijk!).\n\nProgramma versus Proces: een programma staat statisch op schijf. een proces is een draaiende instantie in RAM.\n\nPage Fault is géén crash! Een Page Fault is een normale gebeurtenis waarbij het besturingssysteem een ontbrekende geheugenpagina van schijf (swap) terug naar RAM haalt.\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "7": "Welkom bij Deel 7: Virtualisatie (Type 1 en 2, VirtualBox), Docker Containers en Cloud.\n\nEerst even het grote plaatje. Virtualisatie laat meerdere systemen op één fysieke machine draaien. Ken het verschil tussen Type 1 (bare-metal) en Type 2 (hosted zoals VirtualBox) hypervisors, VirtualBox netwerkmodi (NAT, Bridged, Host-Only), waarom Docker-containers veel lichter zijn dan virtuele machine's (gedeelde kernel!), en I-a-a-S/P-a-a-S/S-a-a-S!\n\n1. Type 1 versus Type 2 Hypervisor en VirtualBox Netwerkmodi.\n\nEen hypervisor maakt en beheert virtuele machines (virtuele machine's). Elke virtuele machine krijgt gevirtualiseerde hardware én draait een volledig eigen gast-besturingssysteem (Guest besturingssysteem).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nType / Modus: Type 1 Hypervisor (Bare-Metal). Hoe werkt het?: Draait rechtstreeks op de fysieke hardware (zonder onderliggend Host besturingssysteem). Typisch gebruik / voorbeeld: Datacenters en servers: VMware ESXi, Microsoft Hyper-V, Proxmox/KVM (hoogste performantie!).\n\nType / Modus: Type 2 Hypervisor (Hosted). Hoe werkt het?: Draait als een gewoon programma bovenop een Host besturingssysteem (Windows/macOS/Linux). Typisch gebruik / voorbeeld: Laptops en studentenlabs: Oracle VirtualBox, VMware Workstation.\n\nType / Modus: VirtualBox: NAT. Hoe werkt het?: virtuele machine krijgt privé-IP achter virtuele router van VirtualBox. kan op internet, maar niet rechtstreeks bereikbaar van buitenaf. Typisch gebruik / voorbeeld: Standaardmodus om snel op internet te kunnen.\n\nType / Modus: VirtualBox: Bridged Adapter. Hoe werkt het?: virtuele machine hangt rechtstreeks aan het fysieke netwerk en krijgt een eigen IP van je router/DHCP. Typisch gebruik / voorbeeld: virtuele machine gedraagt zich als een volwaardig apart toestel op het LAN.\n\nType / Modus: VirtualBox: Host-Only. Hoe werkt het?: Privénetwerk enkel tussen Host-pc en virtuele machine's onderling (géén internet). Typisch gebruik / voorbeeld: Veilig geïsoleerd testlab (bijvoorbeeld malware/pentesting!).\n\n2. Virtuele Machines versus Docker Containers en Cloud-modellen.\n\nWaarom starten Docker containers in milliseconden en verbruiken ze maar enkele MB's RAM, terwijl een virtuele machine tientallen seconden en gigabytes nodig heeft? Omdat containers de kernel van het Host besturingssysteem delen en enkel de applicatie + haar bibliotheken (dependencies) verpakken — géén volledig apart Guest besturingssysteem!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nModel: On-Premises. Wat beheer JIJ?: Alles (hardware, netwerk, besturingssysteem, apps). Wat beheert de Cloudprovider (AWS/Azure/GCP)?: Niets. Voorbeeld: Eigen serverkast op HOGENT.\n\nModel: I-a-a-S (Infrastructure as a Service). Wat beheer JIJ?: besturingssysteem, runtime, applicaties en data. Wat beheert de Cloudprovider (AWS/Azure/GCP)?: Fysieke servers, opslag, netwerk en virtualisatie. Voorbeeld: AWS EC2, Azure VMs, DigitalOcean Droplets.\n\nModel: P-a-a-S (Platform as a Service). Wat beheer JIJ?: Enkel je eigen applicatiecode en data. Wat beheert de Cloudprovider (AWS/Azure/GCP)?: Ook besturingssysteem, updates, scaling en runtime! Voorbeeld: Google Cloud Run, Azure App Service, Heroku.\n\nModel: S-a-a-S (Software as a Service). Wat beheer JIJ?: Enkel gebruik en eigen instellingen. Wat beheert de Cloudprovider (AWS/Azure/GCP)?: Alles (volledig afgewerkte software via browser). Voorbeeld: Gmail, Microsoft 365, Google Drive.\n\nLaten we dit rustig stap voor stap overlopen.\n\nDocker Image versus Container (vergelijk met OOSD I!): een Docker Image is het onveranderlijke bouwplan (klasse) gebouwd vanuit een Dockerfile. een Docker Container is een draaiende instantie (object) van dat image!\n\nSnapshot in VirtualBox: bevriest de exacte toestand (schijf + optioneel RAM) van een virtuele machine zodat je na een mislukte configuratie in één klik terug kunt keren (géén volwaardige off-site back-up!).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nVirtualBox als Type 1 benoemen: FOUT! VirtualBox draait bovenop Windows/macOS/Linux en is dus altijd een Type 2 (hosted) hypervisor.\n\nDenken dat een Docker-container een eigen kernel heeft: FOUT! Een virtuele machine heeft een eigen volledige besturingssysteem-kernel. een Docker-container deelt de kernel van het Host besturingssysteem (vandaar zo licht en snel, maar iets minder sterk geïsoleerd dan een virtuele machine).\n\nSnapshot verwarren met een back-up: een VirtualBox snapshot bewaart enkel wijzigingen op dezelfde schijf. als je fysieke SSD crasht ben je zowel virtuele machine als snapshot kwijt!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!"};
+
+let audioPartLoaded = null;
+let audioVoiceLoaded = null;
+let audioShowTranscript = false;
+let audioLoading = false;
+let audioErrorMsg = "";
+let audioPendingSeek = null;
+let audioPendingRatio = null;
+
+function getAudioVoice() {
+  try {
+    const v = localStorage.getItem(AUDIO_VOICE_KEY);
+    if (AUDIO_VOICES.some(x => x.id === v)) return v;
+  } catch {}
+  return "fenna";
+}
+function getAudioSpeed() {
+  try {
+    const v = parseFloat(localStorage.getItem(AUDIO_SPEED_KEY));
+    return AUDIO_SPEEDS.includes(v) ? v : 1;
+  } catch { return 1; }
+}
+function getAudioUrl(partId, voiceId) {
+  const rel = `audio/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+  const onPages = (typeof location !== "undefined") && (location.hostname === "seppex05-afk.github.io");
+  return onPages ? rel : `${AUDIO_REMOTE_BASE}/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+}
+function applyPendingSeek(el) {
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+  if (audioPendingSeek !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingSeek));
+    audioPendingSeek = null;
+    try { el.currentTime = target; } catch {}
+  } else if (audioPendingRatio !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingRatio * el.duration));
+    audioPendingRatio = null;
+    try { el.currentTime = target; } catch {}
+  }
+}
+function getTeacherAudioEl() {
+  let el = document.getElementById("teacherAudio");
+  if (!el) {
+    el = document.createElement("audio");
+    el.id = "teacherAudio";
+    el.preload = "metadata";
+    document.body.appendChild(el);
+    el.addEventListener("timeupdate", updateTeacherAudioUI);
+    el.addEventListener("loadedmetadata", () => { applyPendingSeek(el); updateTeacherAudioUI(); });
+    el.addEventListener("canplay", () => { applyPendingSeek(el); audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("waiting", () => { audioLoading = true; updateTeacherAudioUI(); });
+    el.addEventListener("playing", () => { audioLoading = false; audioErrorMsg = ""; updateTeacherAudioUI(); });
+    el.addEventListener("play", () => { audioErrorMsg = ""; updateTeacherAudioUI(); });
+    el.addEventListener("pause", () => { audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("ended", () => { audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("error", () => {
+      audioLoading = false;
+      if (audioPartLoaded !== null) {
+        audioErrorMsg = "Audio kon niet laden. Controleer je internetverbinding en tik opnieuw op Afspelen.";
+        updateTeacherAudioUI();
+      }
+    });
+  }
+  return el;
+}
+function fmtAudioTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function getActiveAudioSectionLabel(partId) {
+  const el = document.getElementById("teacherAudio");
+  const voice = audioVoiceLoaded || getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || null;
+  if (!el || !offsets || audioPartLoaded !== partId || !isFinite(el.currentTime)) return "";
+  const t = el.currentTime + 0.35;
+  const part = COURSE_PARTS.find(p => p.id === partId);
+  if (!part) return "";
+  const entries = [{ key: "intro", label: "Inleiding & In 30 seconden", t: offsets.intro || 0 }];
+  part.sections.forEach((sec, i) => { const k = "sec_" + i; if (offsets[k] !== undefined) entries.push({ key: k, label: sec.heading, t: offsets[k] }); });
+  if (offsets.traps !== undefined) entries.push({ key: "traps", label: "Examen-valkuilen", t: offsets.traps });
+  let current = entries[0];
+  for (const e of entries) { if (t >= e.t) current = e; }
+  return current ? current.label : "";
+}
+function renderTeacherAudioCard(part) {
+  const el = document.getElementById("teacherAudio");
+  const voice = getAudioVoice();
+  const samePart = audioPartLoaded === part.id && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
+  const speed = getAudioSpeed();
+  const cur = (samePart && el && isFinite(el.currentTime)) ? el.currentTime : 0;
+  const dur = (samePart && el && isFinite(el.duration) && el.duration > 0) ? el.duration : 0;
+  const pct = dur > 0 ? Math.round((cur / dur) * 100) : 0;
+  const script = TEACHER_SCRIPTS[part.id] || "";
+  const activeSec = samePart ? getActiveAudioSectionLabel(part.id) : "";
+  return `
+    <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="audioPlayBtn" onclick="toggleTeacherAudio(${part.id})"
+            class="px-3.5 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90 flex items-center gap-1.5">
+            <span>${audioLoading && samePart ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor")}</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <label for="audioVoiceSelect" class="text-xs text-[var(--muted-foreground)] font-medium">Stem:</label>
+            <select id="audioVoiceSelect" onchange="selectAudioVoice(this.value)"
+              class="text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-[var(--foreground)] px-2 py-1.5 cursor-pointer">
+              ${AUDIO_VOICES.map(v => `<option value="${v.id}" ${v.id === voice ? "selected" : ""}>${v.label}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button onclick="skipTeacherAudio(-15)" title="15 seconden terug" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">-15s</button>
+          <button onclick="skipTeacherAudio(15)" title="15 seconden vooruit" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">+15s</button>
+          <button id="audioSpeedBtn" onclick="cycleAudioSpeed()" title="Afspeelsnelheid" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold tabular-nums">${speed}×</button>
+          <button onclick="toggleTeacherTranscript()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${audioShowTranscript ? "Verberg tekst" : "Tekst"}</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <input id="audioSeekBar" type="range" min="0" max="100" value="${pct}" oninput="seekTeacherAudio(this.value)"
+          class="flex-1 accent-[var(--primary)] cursor-pointer" aria-label="Voortgang audio" />
+        <span id="audioTimeText" class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}</span>
+      </div>
+      <div id="audioNowPlaying" class="text-xs text-[var(--muted-foreground)]">
+        <span>${activeSec ? `Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(activeSec)}</strong>` : "Volledige uitleg inclusief alle tabellen & stappen — of tik bij een onderdeel op <strong>Lees voor</strong>."}</span>
+      </div>
+      <div id="audioErrorNote" class="${audioErrorMsg ? "" : "hidden"} text-xs text-[var(--error)] font-medium">${escapeHtml(audioErrorMsg)}</div>
+      ${audioShowTranscript && script ? `<div class="text-xs sm:text-sm text-[var(--foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-3 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto">${escapeHtml(script)}</div>` : ""}
+    </section>`;
+}
+function updateTeacherAudioUI() {
+  const el = document.getElementById("teacherAudio");
+  const playBtn = document.getElementById("audioPlayBtn");
+  const seek = document.getElementById("audioSeekBar");
+  const timeEl = document.getElementById("audioTimeText");
+  const speedBtn = document.getElementById("audioSpeedBtn");
+  const nowEl = document.getElementById("audioNowPlaying");
+  const errEl = document.getElementById("audioErrorNote");
+  const voice = getAudioVoice();
+  const samePart = state.view === "part" && audioPartLoaded === state.activePartId && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
+  if (playBtn) playBtn.innerHTML = `<span>${(audioLoading && samePart) ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor")}</span>`;
+  if (speedBtn) speedBtn.textContent = getAudioSpeed() + "×";
+  if (errEl) { errEl.textContent = audioErrorMsg || ""; errEl.classList.toggle("hidden", !audioErrorMsg); }
+  if (el && samePart) {
+    const cur = isFinite(el.currentTime) ? el.currentTime : 0;
+    const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 100));
+    if (timeEl) timeEl.textContent = `${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}`;
+    if (nowEl) {
+      const secLbl = getActiveAudioSectionLabel(state.activePartId);
+      if (secLbl) nowEl.innerHTML = `<span>Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(secLbl)}</strong></span>`;
+    }
+  }
+}
+function loadAndPlayTeacherAudio(partId, voiceId, seekSec, ratio) {
+  const el = getTeacherAudioEl();
+  audioErrorMsg = ""; audioLoading = true; audioPartLoaded = partId; audioVoiceLoaded = voiceId;
+  audioPendingSeek = (typeof seekSec === "number") ? seekSec : null;
+  audioPendingRatio = (typeof ratio === "number") ? ratio : null;
+  el.src = getAudioUrl(partId, voiceId);
+  el.load();
+  el.playbackRate = getAudioSpeed();
+  const p = el.play();
+  if (p && p.catch) p.catch(() => { audioLoading = false; updateTeacherAudioUI(); });
+  updateTeacherAudioUI();
+}
+function toggleTeacherAudio(partId) {
+  const el = getTeacherAudioEl();
+  const voice = getAudioVoice();
+  if (audioPartLoaded !== partId || audioVoiceLoaded !== voice || audioErrorMsg) {
+    loadAndPlayTeacherAudio(partId, voice, 0, null);
+    return;
+  }
+  if (el.paused) {
+    audioErrorMsg = ""; el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) p.catch(() => { audioErrorMsg = "Tik nog een keer om af te spelen."; updateTeacherAudioUI(); });
+  } else el.pause();
+  updateTeacherAudioUI();
+}
+function playTeacherSection(partId, secKey) {
+  const el = getTeacherAudioEl();
+  const voice = getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || {};
+  const targetSec = typeof offsets[secKey] === "number" ? offsets[secKey] : 0;
+  if (audioPartLoaded === partId && audioVoiceLoaded === voice && !audioErrorMsg && el.readyState >= 1) {
+    try { el.currentTime = targetSec; } catch { audioPendingSeek = targetSec; }
+    el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) p.catch(() => {});
+    updateTeacherAudioUI();
+    return;
+  }
+  loadAndPlayTeacherAudio(partId, voice, targetSec, null);
+}
+function selectAudioVoice(newVoiceId) {
+  if (!AUDIO_VOICES.some(v => v.id === newVoiceId)) return;
+  try { localStorage.setItem(AUDIO_VOICE_KEY, newVoiceId); } catch {}
+  const el = document.getElementById("teacherAudio");
+  const wasLoaded = (state.view === "part" && audioPartLoaded === state.activePartId);
+  const wasPlaying = Boolean(wasLoaded && el && !el.paused);
+  const ratio = (wasLoaded && el && isFinite(el.duration) && el.duration > 0) ? (el.currentTime / el.duration) : 0;
+  if (wasPlaying) loadAndPlayTeacherAudio(state.activePartId, newVoiceId, null, ratio);
+  else if (wasLoaded && el) {
+    el.pause(); audioVoiceLoaded = newVoiceId; audioPendingRatio = ratio;
+    el.src = getAudioUrl(state.activePartId, newVoiceId); el.load(); updateTeacherAudioUI();
+  } else updateTeacherAudioUI();
+}
+function skipTeacherAudio(deltaSec) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || !isFinite(el.duration)) return;
+  el.currentTime = Math.max(0, Math.min(el.duration, el.currentTime + deltaSec));
+  updateTeacherAudioUI();
+}
+function seekTeacherAudio(pct) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+  el.currentTime = (Number(pct) / 100) * el.duration;
+  updateTeacherAudioUI();
+}
+function cycleAudioSpeed() {
+  const cur = getAudioSpeed();
+  const next = AUDIO_SPEEDS[(AUDIO_SPEEDS.indexOf(cur) + 1) % AUDIO_SPEEDS.length];
+  try { localStorage.setItem(AUDIO_SPEED_KEY, String(next)); } catch {}
+  const el = document.getElementById("teacherAudio");
+  if (el) el.playbackRate = next;
+  updateTeacherAudioUI();
+}
+function toggleTeacherTranscript() { audioShowTranscript = !audioShowTranscript; renderAll(); }
+const _origOpenPartAudio = openPart;
+openPart = function(partId, tab) {
+  if (audioPartLoaded !== null && audioPartLoaded !== partId) {
+    const el = document.getElementById("teacherAudio");
+    if (el && !el.paused) el.pause();
+  }
+  _origOpenPartAudio(partId, tab);
+};
+
+const THEME_KEY = "hogent_study_theme";
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.textContent = t === "dark" ? "Licht" : "Donker";
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+}
+applyTheme(getInitialTheme());
+
+applyFontScale(loadFontScale());
+updateNotesLayout();
+renderAll();
+</script>
+</body>
+</html>
