@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Databases (TI) — HOGENT Interactieve Leeromgeving (26/27)</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HOGENT Studie" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html[data-theme="dark"] {
+      --background: #0f172a;
+      --content: #0f172a;
+      --card: #1e293b;
+      --sidebar: #162033;
+      --border: #334155;
+      --card-border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #334155;
+      --secondary-foreground: #f1f5f9;
+      --accent: #1e3a5f;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .code-block {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      tab-size: 4;
+    }
+    .code-editor {
+      background: var(--sidebar);
+      color: var(--code-foreground, var(--foreground));
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      tab-size: 4;
+      resize: vertical;
+      width: 100%;
+    }
+    .code-editor:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .nav-item {
+      transition: background-color 140ms ease, border-color 140ms ease;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover { background: var(--accent); }
+    .nav-item.active {
+      background: var(--accent);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    .option-card {
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: border-color 140ms ease, background-color 140ms ease;
+      cursor: pointer;
+    }
+    .option-card:hover:not(.locked) { border-color: var(--primary); background: var(--accent); }
+    .option-card.selected { border-color: var(--primary); background: var(--accent); }
+    .option-card.correct {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 14%, var(--card));
+    }
+    .option-card.wrong {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 14%, var(--card));
+    }
+    .badge-mix {
+      background: color-mix(in srgb, var(--warning) 18%, var(--card));
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border));
+    }
+    .badge-lab {
+      background: color-mix(in srgb, var(--primary) 15%, var(--card));
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
+    }
+    .badge-ok {
+      background: color-mix(in srgb, var(--success) 15%, var(--card));
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 40%, var(--border));
+    }
+    .badge-err {
+      background: color-mix(in srgb, var(--error) 15%, var(--card));
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, var(--border));
+    }
+    .callout-trap {
+      border-left: 3px solid var(--error);
+      background: color-mix(in srgb, var(--error) 8%, var(--card));
+    }
+    .callout-tip {
+      border-left: 3px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    }
+    .callout-ok {
+      border-left: 3px solid var(--success);
+      background: color-mix(in srgb, var(--success) 10%, var(--card));
+    }
+    .progress-fill {
+      background: var(--primary);
+      transition: width 280ms ease;
+    }
+    .sidebar-desktop { width: 280px; }
+    .sidebar-desktop.collapsed { display: none; }
+    .sidebar-desktop.drawer-open {
+      display: flex !important;
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(310px, 86vw);
+      z-index: 50;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+    .notes-pane {
+      width: 390px;
+      border-left: 1px solid var(--border);
+      background: var(--card);
+    }
+    .notes-pane.wide { width: 50%; min-width: 0; }
+    .canvas-paper-blank { background-color: transparent; }
+    .canvas-paper-lines {
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, color-mix(in srgb, var(--border) 75%, transparent) 28px);
+    }
+    .canvas-paper-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #notesCanvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    @media (max-width: 900px) {
+      .sidebar-desktop { display: none; }
+      .sidebar-desktop.open,
+      .sidebar-desktop.drawer-open {
+        display: flex;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(310px, 86vw);
+        z-index: 50;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      }
+    }
+    @media (max-width: 767px) {
+      .notes-pane, .notes-pane.wide {
+        position: fixed;
+        inset: 38% 0 0 0;
+        width: 100%;
+        min-width: 0;
+        z-index: 45;
+        border-left: none;
+        border-top: 2px solid var(--primary);
+        box-shadow: 0 -10px 30px rgba(0,0,0,0.28);
+      }
+      .notes-pane.wide { inset: 8% 0 0 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/40 z-40 hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Zijbalk -->
+    <aside id="sidebar" class="sidebar-desktop shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col">
+      <div class="p-4 border-b border-[var(--border)]">
+        <a href="index.html" class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] hover:underline mb-2 no-underline">← Alle vakken</a>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">HOGENT · TI 26/27</div>
+            <h1 class="text-base font-bold text-[var(--foreground)] mt-0.5 leading-snug">Databases (SQL &amp; ERD)</h1>
+          </div>
+          <button onclick="closeSidebarExplicit()" title="Zijmenu sluiten" class="px-2.5 py-1 text-xs font-semibold rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] shrink-0">✕ Sluit</button>
+        </div>
+
+        <div class="mt-3">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1">
+            <span>Totale beheersing</span>
+            <span id="globalScoreText" class="font-semibold text-[var(--foreground)] tabular-nums">0 / 35</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="globalProgressBar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-2 space-y-1" id="sidebarNav" aria-label="Cursusonderdelen"></nav>
+
+      <div class="p-3 border-t border-[var(--border)] space-y-1.5">
+        <button onclick="openView('exam')" id="nav-exam" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>Eindexamen Mix (10 vragen)</span>
+          <span id="examBestBadge" class="text-xs text-[var(--muted-foreground)] tabular-nums">—</span>
+        </button>
+        <button onclick="openView('cheatsheet')" id="nav-cheatsheet" class="nav-item w-full text-left px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between text-[var(--foreground)]">
+          <span>HOGENT Examen-Spiekbrief</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Ref</span>
+        </button>
+        <button onclick="confirmReset()" class="w-full text-left px-3 py-1.5 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition-colors">
+          Voortgang wissen
+        </button>
+      </div>
+    </aside>
+
+    <!-- Hoofdinhoud + Split-Screen Notities -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="sidebarMenuBtn" onclick="toggleSidebarExplicit()" title="Zijmenu openen of sluiten" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] shrink-0">
+            ☰ Menu
+          </button>
+          <div class="min-w-0">
+            <div id="headerEyebrow" class="text-xs text-[var(--muted-foreground)] truncate">4 SP · (E)ERD, Normalisatie 1NV–3NV &amp; MySQL (HOGENT TI)</div>
+            <div id="headerTitle" class="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">Databases (SQL &amp; ERD)</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs" role="group" aria-label="Tekstgrootte">
+            <button onclick="changeFontScale(-0.15)" title="Tekst kleiner maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A−</button>
+            <button id="fontScaleLabel" onclick="resetFontScale()" title="Tekstgrootte terugzetten naar 100%" class="px-1.5 py-1 rounded hover:bg-[var(--accent)] text-[var(--muted-foreground)] tabular-nums">100%</button>
+            <button onclick="changeFontScale(0.15)" title="Tekst groter maken" class="px-2 py-1 rounded hover:bg-[var(--accent)] font-bold text-[var(--foreground)]">A+</button>
+          </div>
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]" title="Wissel licht/donker thema">Donker</button>
+          <button id="notesToggleBtn" onclick="toggleNotesPane()" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] flex items-center gap-1.5" title="Open split-screen notities &amp; Apple Pencil tekencanvas">
+            <span>Notities</span>
+            <span id="notesHasDataDot" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+          </button>
+          <div class="flex items-center gap-2 shrink-0" id="headerModeTabs"></div>
+        </div>
+      </header>
+
+      <div class="flex-1 flex min-w-0 relative">
+        <main id="mainContent" class="flex-1 min-w-0 px-4 sm:px-6 py-6 w-full mx-auto" style="max-width: 960px;"></main>
+
+        <!-- Split-Screen Notities & Apple Pencil Paneel -->
+        <aside id="notesPane" class="notes-pane hidden shrink-0 flex flex-col sticky top-[57px] h-[calc(100vh-57px)] overflow-hidden" aria-label="Notities en tekenen">
+          <div class="px-3 py-2.5 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[var(--foreground)] truncate" id="notesScopeTitle">Notities · Deel 1</div>
+              <div class="text-xs text-[var(--muted-foreground)]" id="notesSaveStatus">Automatisch opgeslagen</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="toggleNotesWidth()" id="notesWidthBtn" title="Wissel tussen smal paneel en 50/50 split-screen" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] hover:bg-[var(--accent)]">Smal</button>
+              <button onclick="toggleNotesPane(false)" title="Notities sluiten" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+            </div>
+          </div>
+
+          <div class="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-0.5">
+              <button onclick="setNotesMode('text')" id="nMode-text" class="px-2.5 py-1 rounded font-semibold">Tekst</button>
+              <button onclick="setNotesMode('draw')" id="nMode-draw" class="px-2.5 py-1 rounded font-semibold">Tekenen</button>
+              <button onclick="setNotesMode('both')" id="nMode-both" class="px-2.5 py-1 rounded font-semibold">Beide</button>
+            </div>
+            <button onclick="exportSubjectNotes()" class="text-xs text-[var(--link)] hover:underline">Exporteer</button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-3 space-y-3 flex flex-col min-h-0">
+            <div id="notesTextSection" class="flex flex-col flex-1 min-h-[160px]">
+              <textarea id="notesTextarea" oninput="onNotesTextInput(this.value)" placeholder="Typ je eigen samenvatting, berekeningen, ezelsbruggetjes of schrijf met Apple Pencil Scribble..."
+                class="w-full flex-1 min-h-[160px] rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] p-3 text-sm leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"></textarea>
+            </div>
+
+            <div id="notesDrawSection" class="flex flex-col space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button onclick="setDrawTool('pen')" id="dTool-pen" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Pen</button>
+                <button onclick="setDrawTool('marker')" id="dTool-marker" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Markeer</button>
+                <button onclick="setDrawTool('eraser')" id="dTool-eraser" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Gum</button>
+                <span class="w-px h-4 bg-[var(--border)] mx-0.5"></span>
+                <button onclick="setDrawColor('auto')" id="dCol-auto" title="Standaard inkt" class="w-5 h-5 rounded-full border-2 border-[var(--border)] bg-[var(--foreground)]"></button>
+                <button onclick="setDrawColor('#2563eb')" id="dCol-blue" title="Blauw" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#2563eb"></button>
+                <button onclick="setDrawColor('#dc2626')" id="dCol-red" title="Rood" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#dc2626"></button>
+                <button onclick="setDrawColor('#16a34a')" id="dCol-green" title="Groen" class="w-5 h-5 rounded-full border-2 border-[var(--border)]" style="background:#16a34a"></button>
+                <span class="w-px h-4 bg-[var(--border)] mx-0.5"></span>
+                <button onclick="togglePencilOnly()" id="dPencilOnly" title="Alleen Apple Pencil tekent (handpalm & vingers scrollen)" class="px-2 py-1 rounded border border-[var(--border)] font-semibold">Alleen Pencil</button>
+                <button onclick="cyclePaperBg()" id="dPaperBg" title="Wissel papierstijl" class="px-2 py-1 rounded border border-[var(--border)]">Lijntjes</button>
+                <button onclick="undoDraw()" title="Ongedaan maken" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)]">↶</button>
+                <button onclick="clearDrawCanvas()" title="Tekening wissen" class="px-2 py-1 rounded border border-[var(--border)] hover:text-[var(--error)]">Wis</button>
+                <button onclick="downloadDrawPng()" title="Bewaar tekening als PNG" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--accent)]">PNG</button>
+              </div>
+              <div id="canvasWrap" class="rounded-md border border-[var(--border)] bg-[var(--background)] overflow-hidden canvas-paper-lines">
+                <canvas id="notesCanvas" width="900" height="1150"></canvas>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">Tip: tik op <strong>Alleen Pencil</strong> om je hand op je iPad-scherm te laten rusten terwijl je schrijft of rekent.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "databases_hogent_2627_v1";
+const FONT_SCALE_KEY = "hogent_study_font_scale";
+const NOTES_SUBJECT = "databases";
+const COURSE_META = {"title": "Databases (TI)", "shortTitle": "Databases (SQL & ERD)", "subtitle": "4 SP · (E)ERD, Normalisatie 1NV–3NV & MySQL (HOGENT TI)"};
+const COURSE_PARTS = [{"id": 1, "shortTitle": "DBMS, Databanken & Relaties", "title": "Deel 1: Inleiding Databanken, DBMS & Verzamelingen/Relaties", "examWeight": "55% gesloten boek + 30% PC SQL + 15% oefening", "summary30s": "Waarom bewaren bedrijven hun data in een DBMS (zoals MySQL) in plaats van in losse Excel- of tekstbestanden? Omdat een DBMS redundantie, inconsistentie en gelijktijdige toegang netjes oplost. Daarnaast leer je de wiskundige basis van relationele databanken: verzamelingen en relaties!", "sections": [{"heading": "1. Klassieke Bestanden vs. DBMS & Soorten Databanken", "body": "<p>Bij <strong>klassieke bestanden</strong> (bv. aparte CSV- of Excel-bestanden per afdeling) staat hetzelfde klantadres op 5 plaatsen. Verhuist de klant, dan krijg je <strong>data-inconsistentie</strong> (tegenstrijdige gegevens). Een <strong>DBMS (Database Management System)</strong> beheert één centrale databank met strikte regels.</p>", "table": {"headers": ["Voordeel / Type", "Uitleg in gewone taal"], "rows": [["Minder redundantie & hogere integriteit", "Elk gegeven wordt idealiter op één plek opgeslagen en bewaakt met sleutels en constraints (geen ongeldige data)."], ["Data-onafhankelijkheid", "Applicaties hoeven niet te weten hoe bytes fysiek op schijf staan; je kunt de structuur aanpassen zonder elk programma te herschrijven."], ["Gelijktijdigheid (Concurrency) & ACID", "Honderden gebruikers lezen/schrijven tegelijk zonder elkaar te overschrijven (transacties zijn Atomair, Consistent, Geïsoleerd en Duurzaam)."], ["Relationele DBMS (RDBMS)", "Data in <strong>tabellen</strong> (rijen & kolommen) gekoppeld via sleutels (PK/FK) + <strong>SQL</strong>: bv. <strong>MySQL</strong>, PostgreSQL, Oracle, SQL Server."], ["NoSQL-databanken", "Voor ongestructureerde of enorme data: Document (MongoDB), Key-Value (Redis), Column-family (Cassandra), Graph (Neo4j)."]]}}, {"heading": "2. Verzamelingenleer & Eigenschappen van Relaties", "body": "<p>Een relationele tabel is wiskundig een <strong>relatie</strong>: een deelverzameling van het <strong>cartesiaans product</strong> <code>A × B</code> (alle mogelijke koppels <code>(a, b)</code>). Voor een relatie <em>R</em> op één verzameling <em>A</em> test HOGENT drie kerneigenschappen:</p>", "table": {"headers": ["Eigenschap van relatie R op A", "Definitie", "Eenvoudig voorbeeld"], "rows": [["<strong>Reflexief</strong>", "Elk element staat in relatie met <em>zichzelf</em>: <code>∀a ∈ A: (a, a) ∈ R</code>", "<code>≤</code> is reflexief (5 ≤ 5); <code>&lt;</code> is NIET reflexief."], ["<strong>Symmetrisch</strong>", "Als <code>a R b</code>, dan altijd ook <code>b R a</code>.", "'is buur van' is symmetrisch; 'is ouder van' NIET."], ["<strong>Antisymmetrisch</strong>", "Als <code>a R b</code> én <code>b R a</code>, dan MOET <code>a = b</code>.", "<code>≤</code> is antisymmetrisch (als a ≤ b en b ≤ a, dan a = b)."], ["<strong>Transitief</strong>", "Als <code>a R b</code> én <code>b R c</code>, dan ook <code>a R c</code>.", "<code>&lt;</code> en <code>≤</code> zijn transitief (2 &lt; 5 en 5 &lt; 9 ⇒ 2 &lt; 9)."]]}}], "traps": ["<strong>Antisymmetrisch is NIET het tegenovergestelde van symmetrisch!</strong> De gelijkheidsrelatie <code>=</code> is bijvoorbeeld <em>zowel</em> symmetrisch als antisymmetrisch!", "<strong>Cartesiaans product grootte:</strong> als <code>|A| = 3</code> en <code>|B| = 4</code>, dan heeft <code>A × B</code> exact <code>3 × 4 = 12</code> koppels (NIET 3 + 4 = 7!).", "<strong>Database vs. DBMS:</strong> de <em>database</em> is de verzameling gegevens zelf; het <em>DBMS</em> (bv. MySQL) is de software die de database beheert."], "questions": [{"id": "db1_q1", "type": "mc", "prompt": "Welk probleem van klassieke losse bestanden wordt opgelost doordat gegevens in een RDBMS centraal zonder onnodige kopieën bewaard worden?", "options": ["Data-redundantie en de daaruit volgende data-inconsistentie", "Te snelle query-uitvoering op SSD's", "Het volledig overbodig maken van back-ups", "Het afschaffen van gebruikersrechten"], "answer": 0, "explanation": "Dubbele opslag (redundantie) in losse bestanden leidt bij wijzigingen tot tegenstrijdige waarden (inconsistentie). Een DBMS voorkomt dit."}, {"id": "db1_q2", "type": "mc", "prompt": "Beschouw de relatie <code>R = {(1,1), (2,2), (3,3), (1,2), (2,3)}</code> op de verzameling <code>A = {1, 2, 3}</code>. Welke eigenschap heeft <code>R</code> <strong>NIET</strong>?", "options": ["Transitief (want (1,2) en (2,3) zitten in R, maar (1,3) ontbreekt!)", "Reflexief", "Antisymmetrisch", "Deelverzameling van A × A"], "answer": 0, "explanation": "Alle (a,a) zitten erin → reflexief. Nergens zowel (a,b) als (b,a) voor a≠b → antisymmetrisch. Maar (1,2) en (2,3) zonder (1,3) → <strong>NIET transitief</strong>!"}, {"id": "db1_q3", "type": "short", "prompt": "Verzameling <code>A = {1, 2, 3}</code> en <code>B = {x, y, z, w}</code>. Hoeveel koppels bevat het cartesiaans product <code>A × B</code>?", "placeholder": "bv. 12", "accepted": ["12"], "hint": "Vermenigvuldig het aantal elementen van A met het aantal elementen van B.", "explanation": "|A × B| = |A| × |B| = 3 × 4 = <strong>12</strong> koppels."}, {"id": "db1_q4", "type": "match", "prompt": "Verbind elk type databank met het juiste voorbeeld:", "pairs": [{"left": "Relationeel (RDBMS / SQL)", "right": "MySQL / PostgreSQL"}, {"left": "Document-georiënteerd (NoSQL)", "right": "MongoDB"}, {"left": "Key-Value store (NoSQL)", "right": "Redis"}, {"left": "Grafendatabank (NoSQL)", "right": "Neo4j"}], "choices": ["MySQL / PostgreSQL", "MongoDB", "Redis", "Neo4j"], "explanation": "MySQL is een RDBMS (SQL); MongoDB (document), Redis (key-value) en Neo4j (graph) zijn NoSQL-databanken."}, {"id": "db1_q5", "type": "mc", "prompt": "Een relatie <em>R</em> die zowel <strong>reflexief</strong>, <strong>symmetrisch</strong> als <strong>transitief</strong> is, noemen we een:", "options": ["Equivalentierelatie", "Partiële orderelatie", "Cartesiaanse relatie", "Transitieve sleutel"], "answer": 0, "explanation": "Reflexief + symmetrisch + transitief = <strong>equivalentierelatie</strong> (bv. 'heeft dezelfde geboortemaand als'). Reflexief + <em>antisymmetrisch</em> + transitief = orderelatie!"}]}, {"id": 2, "shortTitle": "Conceptueel Model: (E)ERD", "title": "Deel 2: Conceptueel Modelleren — (E)ERD, Cardinaliteiten & Subtypes", "examWeight": "Grootste deel gesloten-boek examen (tekst → EERD!)", "summary30s": "In een (E)ERD vertaal je een tekstuele beschrijving (zoals het HOGENT-examen Kinderdagverblijf!) naar entiteitstypes, attributen, relaties en exacte cardinaliteiten (min, max). Leer ook zwakke entiteiten en specialisatie/generalisatie (disjoint vs overlapping, total vs partial)!", "sections": [{"heading": "1. Bouwstenen van een ERD & Cardinaliteiten lezen", "body": "<p>Een <strong>entiteitstype</strong> (rechthoek, enkelvoud, bv. <code>Kind</code>, <code>Reservering</code>, <code>Dagverblijf</code>) is iets waarover je data wilt bijhouden. Een <strong>relatie</strong> verbindt entiteitstypes en heeft aan beide kanten een <strong>cardinaliteit</strong>: minimaal (<code>0</code> = optioneel, <code>1</code> = verplicht) en maximaal (<code>1</code> of <code>N / *</code> = meerdere).</p>", "table": {"headers": ["ERD-begrip", "Betekenis", "Voorbeeld uit HOGENT Kinderdagverblijf"], "rows": [["Sleutelattribuut (onderstreept)", "Identificeert elke instantie uniek", "<code>kindNr</code>, <code>reserveringId</code>"], ["Samengesteld attribuut", "Bestaat uit deelattributen", "<code>adres</code> (straat, nummer, postcode, gemeente)"], ["Meerwaardig attribuut (dubbele ovaal)", "Kan meerdere waarden tegelijk hebben per entiteit", "<code>telefoonnummers</code> of <code>allergieën</code> van een kind"], ["Afgeleid attribuut (stippelovaal)", "Wordt berekend uit andere attributen (niet opslaan!)", "<code>leeftijd</code> (afgeleid uit <code>geboortedatum</code>)"], ["Zwakke entiteit (dubbele rechthoek)", "Heeft geen eigen volledige PK en kan niet bestaan zonder eigenaar-entiteit", "<code>Kamer</code> (enkel uniek via <code>hotelId + kamernr</code>)"]]}, "walkthrough": ["<strong>Lees HOGENT-examenopgaven zin voor zin!</strong> <em>'Een reservering is altijd gekoppeld aan één kind en kan slechts voor één dagverblijf tegelijk gelden. Per kind kunnen er meerdere reserveringen voorkomen.'</em> → Relatie <code>Kind — Reservering</code> is <strong>1:N</strong> (één kind heeft 0..N of 1..N reserveringen; elke reservering hoort bij exact 1 kind!).", "<strong>Relatie-attribuut herkennen:</strong> hoort een gegeven zoals <code>aantalUren</code> of <code>score</code> niet bij <code>Student</code> alleen en niet bij <code>Vak</code> alleen, maar bij de <em>combinatie</em> (M:N)? Dan is het een <strong>attribuut op de relatie</strong>!"]}, {"heading": "2. Enhanced ERD (EERD): Specialisatie & Generalisatie", "body": "<p>Wanneer subtypes gemeenschappelijke attributen delen met een supertype (bv. <code>Persoon</code> → <code>Student</code> en <code>Docent</code>), gebruik je <strong>EERD-specialisatie</strong> met twee belangrijke constraints:</p>", "table": {"headers": ["EERD-constraint", "Twee keuzes", "Betekenis"], "rows": [["<strong>Disjointness</strong> (mag je meerdere subtypes tegelijk zijn?)", "<code>d</code> (disjoint) vs. <code>o</code> (overlapping)", "<strong>Disjoint (d):</strong> hoogstens één subtype (bv. Hond OF Kat). <strong>Overlapping (o):</strong> mag meerdere tegelijk zijn (bv. Student én Medewerker)."], ["<strong>Completeness</strong> (moet elk supertype een subtype zijn?)", "<strong>Total</strong> (dubbele lijn) vs. <strong>Partial</strong> (enkele lijn)", "<strong>Total:</strong> elk supertype MOET tot minstens één subtype behoren. <strong>Partial:</strong> mag ook enkel supertype zijn."]]}}], "traps": ["<strong>Afgeleide attributen gewoon opslaan:</strong> <code>leeftijd</code> of <code>totaalprijs</code> zijn <em>afgeleide</em> attributen — ze verouderen zodra de tijd of een regel verandert!", "<strong>Optioneel (0) vs. Verplicht (1) verkeerd lezen:</strong> lees zorgvuldig of een tekst zegt <em>'kan hebben'</em> (min = 0) of <em>'moet altijd hebben'</em> (min = 1)!", "<strong>Disjoint vs. Total verwarren:</strong> <em>Disjoint/Overlapping</em> gaat over 'mag je er 2 tegelijk zijn?'; <em>Total/Partial</em> gaat over 'moet je er minstens 1 zijn?'."], "questions": [{"id": "db2_q1", "type": "mc", "prompt": "Uit het HOGENT-examen Kinderdagverblijf: <em>'Een reservering is altijd gekoppeld aan één kind. Per kind kunnen er meerdere reserveringen in het systeem voorkomen.'</em> Wat is het relatie-type tussen <code>Kind</code> en <code>Reservering</code>?", "options": ["1 : N (één Kind, meerdere Reserveringen)", "1 : 1", "M : N (veel-op-veel)", "N : 1 (meerdere Kinderen per Reservering)"], "answer": 0, "explanation": "Eén kind kan meerdere reserveringen hebben, en elke reservering hoort bij exact één kind → <strong>1 : N</strong> (van Kind naar Reservering)."}, {"id": "db2_q2", "type": "mc", "prompt": "Een ziekenhuis modelleert <code>Medewerker</code> met subtypes <code>Arts</code> en <code>Verpleegkundige</code>. Niemand kan tegelijk arts én verpleegkundige zijn, maar er werken ook administratieve medewerkers die géén van beide zijn. Welke EERD-constraints gelden hier?", "options": ["Disjoint + Partial", "Disjoint + Total", "Overlapping + Partial", "Overlapping + Total"], "answer": 0, "explanation": "Niet beide tegelijk → <strong>Disjoint (d)</strong>. Er bestaan medewerkers zonder subtype (administratie) → <strong>Partial</strong> (enkele lijn)."}, {"id": "db2_q3", "type": "mc", "prompt": "Waarom modelleer je <code>leeftijd</code> van een kind in een ERD als een <strong>afgeleid attribuut</strong> naast <code>geboortedatum</code>?", "options": ["Omdat leeftijd elk jaar verandert en altijd exact berekend kan worden uit geboortedatum + huidige datum.", "Omdat leeftijd een meerwaardig attribuut is.", "Omdat MySQL geen gehele getallen kan opslaan.", "Omdat een zwakke entiteit geen gewone attributen mag hebben."], "answer": 0, "explanation": "Afgeleide attributen worden berekend in plaats van opgeslagen, zodat ze nooit verouderd of inconsistent raken."}, {"id": "db2_q4", "type": "mc", "prompt": "Wanneer spreek je in een ERD van een <strong>zwakke entiteit</strong>?", "options": ["Een entiteit die geen eigen unieke primaire sleutel heeft en enkel geïdentificeerd kan worden in combinatie met een sterke eigenaar-entiteit.", "Een entiteit met minder dan 3 attributen.", "Een entiteit die optioneel (0..1) aan een andere entiteit gekoppeld is.", "Een entiteit zonder vreemde sleutels."], "answer": 0, "explanation": "Een zwakke entiteit (bv. <code>Kamer</code> met enkel <code>kamernr</code>) heeft de PK van haar eigenaar (<code>Hotel.hotelId</code>) nodig om uniek te zijn."}, {"id": "db2_q5", "type": "mc", "mixLabel": "Mix Deel 1 + 2", "prompt": "Een klant kan meerdere bestellingen plaatsen en in elke bestelling kunnen meerdere producten zitten met een specifiek <code>aantal</code>. Waar plaats je het attribuut <code>aantal</code> in het ERD?", "options": ["Op de M:N-relatie tussen <code>Bestelling</code> en <code>Product</code>", "In de entiteit <code>Product</code>", "In de entiteit <code>Bestelling</code>", "In de entiteit <code>Klant</code>"], "answer": 0, "explanation": "Het bestelde <code>aantal</code> hangt af van de combinatie van een specifieke bestelling én een specifiek product → relatie-attribuut op de M:N-relatie!"}]}, {"id": 3, "shortTitle": "(E)ERD → Relationeel Model", "title": "Deel 3: Omzetten van (E)ERD naar Relationeel Datamodel (PK & FK)", "examWeight": "Vaste grote examenvraag (omzettingsregels & IR!)", "summary30s": "Zodra je (E)ERD klaar is, zet je het via 6 vaste, mechanische regels om naar tabellen met primaire sleutels (PK) en vreemde sleutels (FK / VS). Onthoud de twee gouden regels: bij 1:N komt de FK ALTIJD aan de N-kant, en bij M:N maak je ALTIJD een aparte koppeltabel!", "sections": [{"heading": "1. De 6 gouden omzettingsregels van (E)ERD → Tabellen", "body": "<p>Op het HOGENT-examen schrijf je een relationeel model als <code>Tabelnaam(<u>pk</u>, kolom1, fk*)</code> met eronder de <strong>Integriteitsregels (IR)</strong> die zeggen naar welke tabel elke vreemde sleutel (VS/FK) verwijst.</p>", "table": {"headers": ["Constructie in (E)ERD", "Exacte vertaling naar Relationeel Model"], "rows": [["Gewone sterke entiteit", "Wordt 1 tabel; enkelvoudige attributen worden kolommen; sleutelattribuut wordt <strong>PK</strong>. (Samengesteld attribuut → splits in losse kolommen!)"], ["<strong>1 : N relatie</strong>", "<strong>FK komt aan de N-kant!</strong> (Bv. 1 Kind : N Reserveringen → <code>Reservering</code> krijgt FK <code>kindNr</code>)."], ["<strong>M : N relatie</strong>", "Maak een <strong>aparte koppeltabel</strong> met de PK's van beide kanten als FK's (samen vormen ze meestal de samengestelde PK) + eventuele relatie-attributen!"], ["<strong>1 : 1 relatie</strong>", "Zet FK liefst aan de kant met <strong>verplichte deelname (min=1)</strong> (voorkomt veel NULL-waarden!) en maak de FK <code>UNIQUE</code>."], ["<strong>Meerwaardig attribuut</strong>", "Wordt een <strong>aparte tabel</strong> met (FK naar eigenaar + het attribuut) samen als samengestelde PK!"], ["<strong>Zwakke entiteit</strong>", "Krijgt de PK van de eigenaar als FK mee, en vormt samen met haar eigen partiële sleutel de <strong>samengestelde PK</strong>."]]}, "walkthrough": ["<strong>Referentiële integriteit (Foreign Key constraint):</strong> een FK-waarde moet altijd óf bestaan als PK in de tabel waarnaar verwezen wordt, óf <code>NULL</code> zijn (als de relatie optioneel is). Je kunt dus geen <code>Reservering</code> aanmaken voor een onbestaand <code>kindNr = 999</code>!", "<strong>Supertype/Subtype (EERD) omzetten — 3 opties:</strong> (A) 1 tabel voor supertype + 1 tabel per subtype (elk met dezelfde PK als FK naar supertype — werkt altijd!), (B) enkel subtypetabellen (enkel bij Disjoint + Total!), (C) 1 grote tabel met type-kolom (veel NULLs, enkel bij kleine disjoint subtypes)."]}], "traps": ["<strong>FK aan de 1-kant zetten bij 1:N:</strong> GROOTSTE FOUT op het examen! Als je <code>reserveringId</code> in tabel <code>Kind</code> zet, kan een kind maar één reservering hebben. De FK staat ALTIJD aan de <strong>N-kant</strong> (<code>Reservering.kindNr</code>)!", "<strong>M:N zonder koppeltabel oplossen:</strong> onmogelijk in een relationele databank! Maak altijd een derde tabel (bv. <code>BestelRegel(<u>bestelNr, artCode</u>, aantal)</code>).", "<strong>Meerwaardig attribuut als komma-tekst opslaan (bv. <code>'pinda, melk'</code>):</strong> verboden! Dat schendt meteen de 1e normaalvorm; maak een aparte tabel."], "questions": [{"id": "db3_q1", "type": "mc", "prompt": "Eén <code>Leverancier</code> levert meerdere <code>Planten</code>, maar elke <code>Plant</code> wordt door exact één <code>Leverancier</code> geleverd (1:N). Waar komt de vreemde sleutel (FK)?", "options": ["In tabel <code>Plant</code> (kolom <code>levCode</code> verwijzend naar <code>Leverancier</code>)", "In tabel <code>Leverancier</code> (kolom <code>plantCode</code>)", "In een aparte koppeltabel <code>LeverancierPlant</code>", "In beide tabellen tegelijk"], "answer": 0, "explanation": "Bij een 1:N-relatie komt de FK ALTIJD aan de <strong>N-kant</strong> (<code>Plant</code>)."}, {"id": "db3_q2", "type": "mc", "prompt": "Een <code>Student</code> volgt meerdere <code>Vakken</code>, en elk <code>Vak</code> wordt door meerdere <code>Studenten</code> gevolgd (M:N), met per inschrijving een <code>cijfer</code>. Hoe ziet het relationele model eruit?", "options": ["3 tabellen: <code>Student(<u>studNr</u>, ...)</code>, <code>Vak(<u>vakCode</u>, ...)</code> en koppeltabel <code>Inschrijving(<u>studNr, vakCode</u>, cijfer)</code>.", "2 tabellen: zet <code>vakCodes</code> met komma's in <code>Student</code>.", "2 tabellen: zet <code>studNr</code> als FK in <code>Vak</code> en <code>vakCode</code> als FK in <code>Student</code>.", "1 grote tabel met alle student- en vakgegevens samen."], "answer": 0, "explanation": "Elke M:N-relatie wordt een aparte koppeltabel met beide PK's als samengestelde PK/FK, plus het relatie-attribuut <code>cijfer</code>."}, {"id": "db3_q3", "type": "mc", "prompt": "In een ERD heeft <code>Klant(<u>klantNr</u>, naam)</code> een meerwaardig attribuut <code>{emailadres}</code>. Hoe zet je dit om?", "options": ["Aparte tabel <code>KlantEmail(<u>klantNr, emailadres</u>)</code> met <code>klantNr</code> als FK naar <code>Klant</code>.", "Kolommen <code>email1, email2, email3</code> in <code>Klant</code>.", "Eén kolom <code>emailadressen VARCHAR(500)</code> gescheiden door puntkomma.", "Gewoon weglaten omdat SQL geen meerwaardige attributen kent."], "answer": 0, "explanation": "Een meerwaardig attribuut krijgt altijd een eigen tabel met (eigenaar-FK + waarde) als samengestelde PK."}, {"id": "db3_q4", "type": "mc", "mixLabel": "Mix Deel 2 + 3", "prompt": "Bij een 1:1-relatie heeft entiteit A <strong>verplichte</strong> deelname (1,1) en entiteit B <strong>optionele</strong> deelname (0,1). In welke tabel plaats je de vreemde sleutel het best?", "options": ["In tabel A (verplichte kant) met een <code>UNIQUE</code> en <code>NOT NULL</code> constraint — zo vermijd je NULL-waarden!", "In tabel B zonder UNIQUE constraint.", "Altijd in een aparte koppeltabel.", "Het maakt nooit uit."], "answer": 0, "explanation": "De FK aan de verplichte (1,1)-kant plaatsen voorkomt lege NULL-waarden, en <code>UNIQUE</code> dwingt het maximum van 1 af!"}, {"id": "db3_q5", "type": "mc", "prompt": "Wat garandeert <strong>Referentiële Integriteit</strong>?", "options": ["Elke niet-NULL waarde van een vreemde sleutel (FK) moet exact overeenkomen met een bestaande primaire sleutel (PK) in de tabel waarnaar ze verwijst.", "Elke tabel heeft minstens twee kolommen.", "Primaire sleutels mogen NULL zijn als er nog geen FK naar verwijst.", "Alle tabellen zijn automatisch alfabetisch gesorteerd."], "answer": 0, "explanation": "Referentiële integriteit voorkomt 'weesrecords' die naar een onbestaande PK verwijzen."}]}, {"id": 4, "shortTitle": "Normalisatie (1NV → 2NV → 3NV)", "title": "Deel 4: Normalisatie (0NV → 1NV → 2NV → 3NV) stap voor stap", "examWeight": "Zekere grote examenvraag (formulier normaliseren op HOGENT!)", "summary30s": "Normalisatie elimineert redundantie en update-/insert-/delete-anomalieën in 3 glasheldere stappen. Onthoud de beroemde spreuk: 'Elk niet-sleutelattribuut hangt af van de sleutel (1NV), de HELE sleutel (2NV), en NIETS ANDERS DAN de sleutel (3NV)!'", "sections": [{"heading": "1. De 3 Normaalvormen (1NV, 2NV, 3NV) helder uitgelegd", "body": "<p>Een <strong>functionele afhankelijkheid</strong> <code>A → B</code> betekent: als ik waarde <code>A</code> ken, ligt waarde <code>B</code> uniek vast (bv. <code>postcode → gemeente</code>, <code>kamernr → aantalBedden</code>).</p>", "table": {"headers": ["Normaalvorm", "Voorwaarde (wat moet weg?)", "Hoe herken & los je het op?"], "rows": [["<strong>1NV</strong> (Eerste Normaalvorm)", "Alle waarden zijn <strong>atomair</strong>: géén herhalende groepen en géén meerdere waarden in één cel.", "Zie je herhalende groepen (bv. meerdere gasten of maaltijden per boeking)? <strong>Splits ze af</strong> naar een eigen tabel en neem de PK van de hoofdtabel mee!"], ["<strong>2NV</strong> (Tweede Normaalvorm)", "In 1NV + <strong>géén partiële afhankelijkheden</strong> (een niet-sleutelattribuut mag NIET afhangen van slechts een <em>deel</em> van een samengestelde PK!).", "Enkel mogelijk bij een <strong>samengestelde PK</strong> (bv. <code>(dag, kamernr)</code>)! Hangt <code>uitzicht</code> enkel af van <code>kamernr</code> en niet van <code>dag</code>? Splits af naar <code>Kamer(<u>kamernr</u>, aantalBedden, uitzicht)</code>!"], ["<strong>3NV</strong> (Derde Normaalvorm)", "In 2NV + <strong>géén transitieve afhankelijkheden</strong> (een niet-sleutelattribuut mag NIET afhangen van een <em>ander niet-sleutelattribuut</em>!).", "Voorbeeld: in <code>Klant(<u>klantNr</u>, naam, postcode, gemeente)</code> geldt <code>klantNr → postcode → gemeente</code>! Splits af naar <code>Gemeente(<u>postcode</u>, gemeente)</code>!"]]}, "code": "Echt HOGENT-examen voorbeeld (Hotel Boeking):\n1NV: Boeking(dag, kamernr, aantalPers, aantalBedden, uitzicht, datumBoeking)\n     -> Let op: samengestelde PK = (dag, kamernr)!\n\n2NV: aantalBedden & uitzicht hangen ENKEL af van kamernr (partieel!) -> afsplitsen!\n     Boeking(dag, kamernr, aantalPers, datumBoeking)\n     Kamer(kamernr, aantalBedden, uitzicht)\n\n3NV: Stel Persoon(naam, RNR, straat, gemeente) waarbij RNR -> straat, gemeente\n     (transitief via niet-sleutel RNR!) -> afsplitsen!\n     Persoon(naam, RNR)  +  Rijksregisternummer(RNR, straat, gemeente)", "walkthrough": ["<strong>Snelle examencheck op 2NV:</strong> heeft een tabel een <strong>enkelvoudige PK</strong> (slechts 1 kolom onderstreept)? Dan is ze vanuit 1NV <strong>automatisch al in 2NV</strong> (er kan geen deel van 1 kolom zijn!). Controleer dan meteen op 3NV!", "<strong>Waarom doen we dit?</strong> Zonder normalisatie krijg je 3 anomalieën: <em>Update-anomalie</em> (gemeente op 100 rijen moeten aanpassen), <em>Insert-anomalie</em> (geen nieuwe kamer kunnen toevoegen zonder boeking) en <em>Delete-anomalie</em> (laatste boeking verwijderen wist meteen de kamerinfo!)."]}], "traps": ["<strong>2NV en 3NV door elkaar halen:</strong> afhankelijk van een <em>deel van de samengestelde PK</em> = schending <strong>2NV</strong>. Afhankelijk van een <em>niet-sleutelattribuut</em> = schending <strong>3NV</strong>!", "<strong>Vergeten de FK achter te laten bij 3NV-afsplitsing:</strong> als je <code>postcode → gemeente</code> afsplitst uit <code>Klant</code>, MOET <code>postcode</code> als FK in <code>Klant</code> blijven staan (anders weet je niet meer waar de klant woont!).", "<strong>3NV zeggen als er nog herhalende groepen zijn:</strong> 3NV vereist dat 1NV én 2NV óók vervuld zijn!"], "questions": [{"id": "db4_q1", "type": "mc", "prompt": "In tabel <code>Boeking(<u>dag, kamernr</u>, aantalPers, aantalBedden, uitzicht)</code> hangen <code>aantalBedden</code> en <code>uitzicht</code> enkel af van <code>kamernr</code> (en niet van <code>dag</code>). Welke normaalvorm wordt hier <strong>geschonden</strong>?", "options": ["2NV (partiële afhankelijkheid van deel van samengestelde PK)", "1NV", "Enkel 3NV (het is wel in 2NV)", "Geen enkele — dit is al in 3NV"], "answer": 0, "explanation": "Omdat <code>kamernr</code> slechts een DEEL is van de samengestelde sleutel <code>(dag, kamernr)</code>, is dit een partiële afhankelijkheid → schending van <strong>2NV</strong>!"}, {"id": "db4_q2", "type": "mc", "prompt": "In tabel <code>Student(<u>studNr</u>, naam, postcode, gemeente)</code> bepaalt <code>postcode</code> uniek de <code>gemeente</code>. Tot welke <strong>hoogste</strong> normaalvorm behoort deze tabel?", "options": ["2NV (schendt 3NV door transitieve afhankelijkheid studNr → postcode → gemeente)", "1NV (schendt 2NV)", "3NV", "0NV"], "answer": 0, "explanation": "De PK is enkelvoudig (<code>studNr</code>) en alle velden zijn atomair → dus zeker in 1NV én 2NV! Maar <code>postcode → gemeente</code> is een afhankelijkheid tussen twee niet-sleutels → schendt 3NV, dus hoogste behaalde normaalvorm is <strong>2NV</strong>."}, {"id": "db4_q3", "type": "mc", "prompt": "Je kunt een nieuwe leverancier niet opslaan in tabel <code>PlantLevering</code> zolang hij nog geen enkele plant levert. Hoe heet dit probleem?", "options": ["Insert-anomalie (invoeganomalie)", "Update-anomalie", "Delete-anomalie", "Referentiële integriteit"], "answer": 0, "explanation": "Wanneer je een entiteit niet kunt toevoegen zonder een andere entiteit mee in te vullen, is dat een <strong>Insert-anomalie</strong>."}, {"id": "db4_q4", "type": "mc", "prompt": "Welke uitspraak over <strong>2NV</strong> is ALTIJD waar?", "options": ["Elke tabel in 1NV met een enkelvoudige primaire sleutel (1 kolom) is automatisch ook in 2NV.", "Een tabel in 2NV mag nog herhalende groepen bevatten.", "Een tabel met een enkelvoudige PK is automatisch ook in 3NV.", "In 2NV mogen er nooit vreemde sleutels voorkomen."], "answer": 0, "explanation": "Partiële afhankelijkheden kunnen enkel bestaan bij een <em>samengestelde</em> PK! Met 1 PK-kolom is 1NV automatisch ook 2NV (maar niet automatisch 3NV!)."}, {"id": "db4_q5", "type": "match", "mixLabel": "Mix Deel 3 + 4", "prompt": "Verbind elk probleem met de exacte normaalvorm die het oplost:", "pairs": [{"left": "Meerdere telefoonnummers in één cel", "right": "1NV (atomair maken)"}, {"left": "Attribuut hangt af van deel van samengestelde PK", "right": "2NV (partiële afhankelijkheid weg)"}, {"left": "Niet-sleutel B bepaalt niet-sleutel C", "right": "3NV (transitieve afhankelijkheid weg)"}, {"left": "FK verwijst naar onbestaande PK", "right": "Referentiële integriteit"}], "choices": ["1NV (atomair maken)", "2NV (partiële afhankelijkheid weg)", "3NV (transitieve afhankelijkheid weg)", "Referentiële integriteit"], "explanation": "1NV = atomair, 2NV = geen partiële afhankelijkheid, 3NV = geen transitieve afhankelijkheid, RI = geldige FK."}]}, {"id": 5, "shortTitle": "Basis SQL (SELECT & WHERE)", "title": "Deel 5: Basis SQL Querying in MySQL (SELECT, FROM, WHERE, ORDER BY)", "examWeight": "30% PC-examen SQL (Planten & Dranken databanken!)", "summary30s": "In SQL schrijf je vragen (queries) altijd in vaste volgorde: SELECT → FROM → WHERE → ORDER BY. Let op echte HOGENT-klassiekers uit de Planten-workshop: DISTINCT, LIKE '%bloem', IN (...), IS NULL (nooit = NULL!) en sorteren op meerdere kolommen!", "sections": [{"heading": "1. De essentiële SQL-clausules & operatoren (HOGENT Planten)", "body": "<p>Onthoud de vaste <strong>schrijfvolgorde</strong> van een basisquery: <code>SELECT ... FROM ... WHERE ... ORDER BY ...</code>. (Intern voert MySQL eerst <code>FROM</code> uit, dan <code>WHERE</code>, dan <code>SELECT</code> en als laatste <code>ORDER BY</code>!)</p>", "table": {"headers": ["Clausule / Operator", "Wat doet het?", "Voorbeeld uit HOGENT Workshop Planten"], "rows": [["<code>SELECT DISTINCT</code>", "Verwijdert dubbele rijen uit het resultaat", "<code>SELECT DISTINCT levCode FROM bestellingen;</code>"], ["<code>WHERE ... LIKE</code>", "Tekstpatroon: <code>%</code> = 0 of meer tekens, <code>_</code> = exact 1 teken", "<code>WHERE naam LIKE '%bloem'</code> (eindigt op bloem!)"], ["<code>WHERE ... IN (...)</code>", "Korte notatie voor meerdere <code>OR</code>-waarden", "<code>WHERE woonplaats IN ('Antwerpen', 'Heusden', 'Leuven')</code>"], ["<code>WHERE ... BETWEEN a AND b</code>", "Grenzen <strong>inclusief</strong> (<code>a &lt;= x &lt;= b</code>)", "<code>WHERE prijs BETWEEN 5 AND 15</code>"], ["<code>IS NULL</code> / <code>IS NOT NULL</code>", "Test of een cel leeg (onbekend) is", "<code>WHERE bl_b IS NULL</code> (NOOIT <code>= NULL</code>!)"], ["<code>ORDER BY k1 DESC, k2 ASC</code>", "Sorteer dalend op k1; bij gelijkheid stijgend op k2", "<code>ORDER BY woonplaats DESC, naam;</code>"]]}, "walkthrough": ["<strong>Waarom faalt <code>WHERE bl_b = NULL</code> altijd?</strong> In SQL betekent <code>NULL</code> 'onbekend'. Is 'onbekend = onbekend'? Het antwoord in 3-waardige logica is <code>UNKNOWN</code> (niet TRUE!), dus je krijgt 0 rijen! Gebruik ALTIJD <strong><code>IS NULL</code></strong> of <strong><code>IS NOT NULL</code></strong>.", "<strong>Haakjes bij <code>AND</code> en <code>OR</code>!</strong> <code>AND</code> heeft voorrang op <code>OR</code>! Schrijf bij combinaties zoals <em>'(bloei in april OF mei) EN prijs &lt; 10'</em> altijd haakjes: <code>WHERE (bl_b = 4 OR bl_b = 5) AND prijs &lt; 10</code>."]}], "traps": ["<strong><code>= NULL</code> schrijven in plaats van <code>IS NULL</code>:</strong> geeft stilzwijgend 0 rijen terug zonder syntaxfout — beruchte examenvall!", "<strong><code>AND</code> voorrang op <code>OR</code> vergeten:</strong> zonder haakjes leest SQL <code>A OR B AND C</code> als <code>A OR (B AND C)</code>!", "<strong><code>LIKE</code> wildcards verwarren met Linux:</strong> in SQL is '0 of meer tekens' <strong><code>%</code></strong> (niet <code>*</code>) en 'exact 1 teken' <strong><code>_</code></strong> (niet <code>?</code>)!"], "questions": [{"id": "db5_q1", "type": "code", "labType": "Live SQL Lab (Planten)", "sqlDemo": true, "rows": 4, "prompt": "HOGENT Workshop Planten: toon de unieke <code>naam</code> van alle planten uit tabel <code>planten</code> waarvan de naam eindigt op <code>bloem</code>, alfabetisch gesorteerd op naam.", "starter": "SELECT \nFROM planten\nWHERE \nORDER BY ", "checks": [{"label": "Gebruikt SELECT DISTINCT naam", "pattern": "select\\s+distinct\\s+naam"}, {"label": "Gebruikt FROM planten", "pattern": "from\\s+planten"}, {"label": "Filtert met LIKE '%bloem'", "pattern": "where\\s+naam\\s+like\\s+['\"]%bloem['\"]"}, {"label": "Sorteert met ORDER BY naam", "pattern": "order\\s+by\\s+naam"}], "solution": "SELECT DISTINCT naam\nFROM planten\nWHERE naam LIKE '%bloem'\nORDER BY naam;", "explanation": "<code>LIKE '%bloem'</code> matcht elke tekst die eindigt op 'bloem', <code>DISTINCT</code> haalt dubbels weg en <code>ORDER BY naam</code> sorteert alfabetisch."}, {"id": "db5_q2", "type": "code", "labType": "Live SQL Lab (Planten)", "sqlDemo": true, "rows": 4, "prompt": "Toon alle kolommen (<code>*</code>) van de planten uit tabel <code>planten</code> waarvan de beginmaand van de bloei (<code>bl_b</code>) <strong>niet ingevuld</strong> is.", "starter": "SELECT *\nFROM planten\nWHERE ", "checks": [{"label": "SELECT * FROM planten", "pattern": "select\\s+\\*\\s+from\\s+planten"}, {"label": "Gebruikt IS NULL (nooit = NULL!)", "pattern": "where\\s+bl_b\\s+is\\s+null"}, {"label": "Geen foutieve = NULL", "pattern": "=\\s*null", "negate": true}], "solution": "SELECT *\nFROM planten\nWHERE bl_b IS NULL;", "explanation": "In SQL test je ontbrekende waarden altijd met <code>IS NULL</code>, nooit met <code>= NULL</code>!"}, {"id": "db5_q3", "type": "mc", "prompt": "Welke <code>ORDER BY</code>-clausule sorteert leveranciers <strong>dalend op woonplaats</strong>, en bij gelijke woonplaats <strong>alfabetisch (stijgend) op naam</strong>?", "options": ["<code>ORDER BY woonplaats DESC, naam ASC</code> (of <code>ORDER BY woonplaats DESC, naam</code>)", "<code>ORDER BY woonplaats, naam DESC</code>", "<code>ORDER BY DESC woonplaats, naam</code>", "<code>SORT BY woonplaats DESC, naam</code>"], "answer": 0, "explanation": "<code>DESC</code> geldt enkel voor de kolom direct ervoor! Standaard is elke kolom <code>ASC</code> (stijgend)."}, {"id": "db5_q4", "type": "mc", "prompt": "Wat matcht het SQL-patroon <code>WHERE code LIKE 'A_5%'</code>?", "options": ["Begint met A, gevolgd door exact 1 willekeurig teken, dan een 5, en daarna 0 of meer willekeurige tekens (bv. <code>AB5</code>, <code>A9500</code>).", "Begint met A, gevolgd door een liggend streepje en een 5.", "Bevat ergens A5.", "Exact 3 tekens lang: A, willekeurig teken, 5."], "answer": 0, "explanation": "In SQL <code>LIKE</code> is <code>_</code> exact 1 willekeurig teken en <code>%</code> 0 of meer tekens."}, {"id": "db5_q5", "type": "code", "labType": "Live SQL Lab (Leveranciers)", "sqlDemo": true, "rows": 4, "prompt": "HOGENT Workshop Planten: toon alle gegevens (<code>*</code>) van alle leveranciers uit tabel <code>leveranciers</code> die wonen in <code>Antwerpen</code>, <code>Heusden</code> of <code>Leuven</code> (gebruik <code>IN</code>).", "starter": "SELECT *\nFROM leveranciers\nWHERE ", "checks": [{"label": "SELECT * FROM leveranciers", "pattern": "select\\s+\\*\\s+from\\s+leveranciers"}, {"label": "Gebruikt woonplaats IN (...)", "pattern": "woonplaats\\s+in\\s*\\("}, {"label": "Bevat Antwerpen, Heusden en Leuven", "pattern": "antwerpen.*heusden.*leuven|antwerpen.*leuven.*heusden|heusden.*antwerpen.*leuven"}], "solution": "SELECT *\nFROM leveranciers\nWHERE woonplaats IN ('Antwerpen', 'Heusden', 'Leuven');", "explanation": "<code>IN ('Antwerpen', 'Heusden', 'Leuven')</code> is properder en korter dan drie aparte <code>OR</code>-voorwaarden."}]}, {"id": 6, "shortTitle": "GROUP BY, HAVING & JOIN", "title": "Deel 6: Aggregatiefuncties, GROUP BY, HAVING & Tabellen Koppelen (JOIN)", "examWeight": "Kernonderdeel PC-examen SQL (GROUP BY + HAVING + JOIN!)", "summary30s": "Wil je per plantensoort het aantal planten en de gemiddelde prijs berekenen? Dan gebruik je GROUP BY en aggregatiefuncties (COUNT, SUM, AVG, MIN, MAX). Ken het levensbelangrijke verschil tussen WHERE (filtert rijen vóór groeperen) en HAVING (filtert groepen ná groeperen!), plus INNER vs LEFT JOIN!", "sections": [{"heading": "1. Aggregatiefuncties, GROUP BY & HAVING vs. WHERE", "body": "<p>De volledige SQL-volgorde is: <code>SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY</code>. Onthoud de keiharde SQL-regel: <strong>elke gewone kolom in <code>SELECT</code> (buiten COUNT/SUM/AVG/MIN/MAX) MOET ook in <code>GROUP BY</code> staan!</strong></p>", "table": {"headers": ["Clausule / Functie", "Wat doet het?", "Let op!"], "rows": [["<code>COUNT(*)</code> vs. <code>COUNT(kolom)</code>", "Telt alle rijen vs. telt enkel rijen waar <code>kolom IS NOT NULL</code>", "<code>COUNT(bl_b)</code> slaat planten met NULL over; <code>COUNT(*)</code> telt élke rij!"], ["<code>SUM / AVG / MIN / MAX</code>", "Som, gemiddelde, minimum, maximum over een groep", "<code>AVG(kolom)</code> negeert NULL-waarden (telt ze niet mee in de noemer!)."], ["<code>WHERE</code>", "Filtert <strong>individuele rijen VÓÓR</strong> <code>GROUP BY</code>", "Mag <strong>NOOIT</strong> een aggregatiefunctie zoals <code>COUNT(*)</code> bevatten!"], ["<code>HAVING</code>", "Filtert <strong>samengevoegde groepen NÁ</strong> <code>GROUP BY</code>", "Gebruik voor voorwaarden op groepen zoals <code>HAVING COUNT(*) &gt;= 2</code>!"]]}}, {"heading": "2. Tabellen combineren met INNER JOIN vs. LEFT OUTER JOIN", "body": "<p>Om kolommen uit twee tabellen samen te tonen (bv. plantnaam + naam van de leverancier), koppel je ze via de FK en PK met <code>JOIN ... ON</code>!</p>", "table": {"headers": ["Join-type", "Welke rijen krijg je terug?"], "rows": [["<code>INNER JOIN</code> (of kortweg <code>JOIN</code>)", "Enkel de rijen die een <strong>match</strong> hebben in <em>beide</em> tabellen (bv. leveranciers mét planten)."], ["<code>LEFT JOIN</code> (Left Outer Join)", "<strong>ALLE rijen van de linker tabel</strong>, ook als er geen match is rechts (kolommen van rechts worden dan <code>NULL</code>!). Ideaal om bv. leveranciers <em>zonder</em> planten te vinden via <code>WHERE p.artcode IS NULL</code>!"]]}, "code": "-- Voorbeeld 1: Aantal en gemiddelde prijs per soort (enkel soorten met minstens 2 planten)\nSELECT soort, COUNT(*) AS aantal, AVG(prijs) AS gem_prijs\nFROM planten\nGROUP BY soort\nHAVING COUNT(*) >= 2\nORDER BY gem_prijs DESC;\n\n-- Voorbeeld 2: Plantnaam met leveranciersnaam via INNER JOIN\nSELECT p.naam AS plant, l.naam AS leverancier\nFROM planten p\nINNER JOIN leveranciers l ON p.levcode = l.levcode;"}], "traps": ["<strong><code>WHERE COUNT(*) &gt; 2</code> schrijven:</strong> CRASH / SQL-fout! Voorwaarden op aggregatiefuncties horen ALTIJD in <strong><code>HAVING</code></strong>!", "<strong><code>COUNT(*)</code> vs. <code>COUNT(kolom)</code> verwarren:</strong> bij een <code>LEFT JOIN</code> om 'aantal bestellingen per klant' te tellen, geeft <code>COUNT(*)</code> foutief <code>1</code> voor een klant zonder bestellingen! Gebruik daar <code>COUNT(b.bestelNr)</code> zodat het netjes <code>0</code> wordt!", "<strong>Join-voorwaarde (<code>ON</code>) vergeten:</strong> zonder <code>ON</code> krijg je een cartesiaans product (elke plant gecombineerd met elke leverancier!)."], "questions": [{"id": "db6_q1", "type": "code", "labType": "Live SQL Lab (GROUP BY)", "sqlDemo": true, "rows": 5, "prompt": "Toon per <code>soort</code> uit tabel <code>planten</code> het aantal planten (<code>COUNT(*)</code>), maar toon enkel soorten met <strong>minstens 2 planten</strong>.", "starter": "SELECT soort, COUNT(*)\nFROM planten\n", "checks": [{"label": "SELECT soort en COUNT(*)", "pattern": "select\\s+soort\\s*,\\s*count\\s*\\(\\*\\)"}, {"label": "FROM planten", "pattern": "from\\s+planten"}, {"label": "GROUP BY soort", "pattern": "group\\s+by\\s+soort"}, {"label": "HAVING COUNT(*) >= 2 (of > 1)", "pattern": "having\\s+count\\s*\\(\\*\\)\\s*(>=\\s*2|>\\s*1)"}, {"label": "Geen COUNT in WHERE", "pattern": "where[^;]*count\\s*\\(", "negate": true}], "solution": "SELECT soort, COUNT(*) AS aantal\nFROM planten\nGROUP BY soort\nHAVING COUNT(*) >= 2;", "explanation": "Eerst groepeer je op <code>soort</code> met <code>GROUP BY soort</code>, en daarna filter je de groepen met <code>HAVING COUNT(*) >= 2</code>."}, {"id": "db6_q2", "type": "mc", "prompt": "Je wilt <strong>ALLE leveranciers</strong> tonen samen met het aantal planten dat ze leveren — óók leveranciers die <strong>0 planten</strong> leveren. Welke combinatie heb je nodig?", "options": ["<code>leveranciers LEFT JOIN planten ON ...</code> met <code>COUNT(p.artcode)</code>", "<code>leveranciers INNER JOIN planten ON ...</code> met <code>COUNT(*)</code>", "<code>leveranciers LEFT JOIN planten ON ...</code> met <code>COUNT(*)</code>", "<code>leveranciers CROSS JOIN planten</code>"], "answer": 0, "explanation": "<code>LEFT JOIN</code> behoudt leveranciers zonder planten (met NULL voor plantkolommen), en <code>COUNT(p.artcode)</code> telt NULL als <strong>0</strong> (terwijl <code>COUNT(*)</code> foutief 1 zou tellen!)."}, {"id": "db6_q3", "type": "mc", "prompt": "Wat is de juiste uitvoeringsvolgorde van de clausules in een SQL-query?", "options": ["FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY", "SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY", "FROM → HAVING → GROUP BY → WHERE → SELECT → ORDER BY", "WHERE → FROM → SELECT → GROUP BY → ORDER BY"], "answer": 0, "explanation": "MySQL laadt eerst tabellen (FROM), filtert rijen (WHERE), groepeert (GROUP BY), filtert groepen (HAVING), projecteert kolommen (SELECT) en sorteert als laatste (ORDER BY)."}, {"id": "db6_q4", "type": "code", "labType": "SQL Join Lab", "rows": 4, "prompt": "Schrijf een <code>INNER JOIN</code>-query die de plantnaam (<code>p.naam</code>) en de leveranciersnaam (<code>l.naam</code>) toont uit <code>planten p</code> en <code>leveranciers l</code> gekoppeld op <code>levcode</code>.", "starter": "SELECT p.naam, l.naam\nFROM planten p\n", "checks": [{"label": "Selecteert p.naam en l.naam", "pattern": "select\\s+p\\.naam.*l\\.naam"}, {"label": "Gebruikt JOIN leveranciers", "pattern": "join\\s+leveranciers\\s+(as\\s+)?l"}, {"label": "Koppelt met ON p.levcode = l.levcode", "pattern": "on\\s+(p\\.levcode\\s*=\\s*l\\.levcode|l\\.levcode\\s*=\\s*p\\.levcode)"}], "solution": "SELECT p.naam, l.naam\nFROM planten p\nINNER JOIN leveranciers l ON p.levcode = l.levcode;", "explanation": "De <code>ON</code>-clausule verbindt de vreemde sleutel <code>p.levcode</code> met de primaire sleutel <code>l.levcode</code>."}, {"id": "db6_q5", "type": "mc", "mixLabel": "Mix Deel 5 + 6", "prompt": "Tabel <code>planten</code> heeft 5 rijen waarvan 2 rijen <code>bl_b = NULL</code> hebben en de andere drie waarden <code>4, 6, 8</code>. Wat geeft <code>AVG(bl_b)</code> terug?", "options": ["6 (want (4+6+8) / 3 — NULL wordt genegeerd!)", "3,6 (want 18 / 5)", "NULL", "Foutmelding"], "answer": 0, "explanation": "Aggregatiefuncties zoals <code>AVG</code>, <code>SUM</code> en <code>COUNT(kolom)</code> negeren <code>NULL</code>-waarden volledig: (4 + 6 + 8) / 3 = <strong>6</strong>."}]}, {"id": 7, "shortTitle": "SQL DDL & DML (MySQL)", "title": "Deel 7: Databankstructuur (DDL) & Data Bijwerken (DML) in MySQL", "examWeight": "Vaste praktijkvraag (CREATE TABLE, Constraints, INSERT/UPDATE/DELETE!)", "summary30s": "DDL (Data Definition Language: CREATE, ALTER, DROP) beheert de structuur van tabellen en hun constraints (PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, AUTO_INCREMENT). DML (Data Manipulation Language: INSERT, UPDATE, DELETE) bewerkt de rijen — vergeet NOOIT je WHERE-clausule bij UPDATE of DELETE!", "sections": [{"heading": "1. DDL: CREATE TABLE, Constraints & ALTER/DROP (HOGENT WorkshopDDL)", "body": "<p>Bij HOGENT schrijf je constraints proper met een naam volgens het patroon <code>CONSTRAINT PK_Tabel PRIMARY KEY(...)</code> en <code>CONSTRAINT FK_Tabel_Doel FOREIGN KEY(...) REFERENCES Doel(...)</code>.</p>", "code": "CREATE TABLE IF NOT EXISTS Speler (\n    Id           INT AUTO_INCREMENT,\n    Naam         VARCHAR(100) NOT NULL,\n    GeboorteJaar INT,\n    SpelNaam     VARCHAR(20) NOT NULL,\n    CONSTRAINT PK_Speler PRIMARY KEY (Id),\n    CONSTRAINT FK_Speler_Spel FOREIGN KEY (SpelNaam) REFERENCES Spel(Naam)\n);", "table": {"headers": ["DDL / DML commando", "Wat doet het?", "Syntaxisvoorbeeld"], "rows": [["<code>CREATE TABLE</code>", "Maakt een nieuwe tabel met datatypes & constraints", "<code>INT</code>, <code>VARCHAR(50)</code>, <code>DECIMAL(8,2)</code>, <code>DATE</code>"], ["<code>ALTER TABLE</code>", "Voegt kolom/constraint toe of wijzigt tabel", "<code>ALTER TABLE Speler ADD COLUMN Email VARCHAR(120) UNIQUE;</code>"], ["<code>DROP TABLE</code>", "Verwijdert volledige tabel inclusief data!", "<code>DROP TABLE IF EXISTS Speler;</code> (eerst kindtabel met FK droppen!)"], ["<code>INSERT INTO</code>", "Voegt één of meer nieuwe rijen toe", "<code>INSERT INTO Spel (Naam) VALUES ('Catan');</code>"], ["<code>UPDATE ... SET ... WHERE</code>", "Wijzigt bestaande rijen", "<code>UPDATE planten SET prijs = prijs * 1.10 WHERE soort = 'bloem';</code>"], ["<code>DELETE FROM ... WHERE</code>", "Verwijdert specifieke rijen (structuur blijft bestaan!)", "<code>DELETE FROM planten WHERE artcode = 105;</code>"]]}}], "traps": ["<strong><code>UPDATE</code> of <code>DELETE</code> ZONDER <code>WHERE</code>:</strong> past álle rijen in de tabel aan of wist de hele tabel leeg! Controleer je <code>WHERE</code> altijd eerst met een <code>SELECT</code>.", "<strong><code>DROP TABLE</code> vs. <code>DELETE FROM</code>:</strong> <code>DELETE</code> wist enkel de <em>rijen</em> (tabel blijft bestaan); <code>DROP TABLE</code> verwijdert de hele tabeldefinitie!", "<strong>Volgorde bij <code>CREATE TABLE</code> en <code>DROP TABLE</code> met FK's:</strong> maak altijd eerst de <em>ouder-tabel</em> (waarnaar verwezen wordt) aan vóór de kind-tabel; bij <code>DROP TABLE</code> net omgekeerd (eerst kind-tabel, dan ouder-tabel)!"], "questions": [{"id": "db7_q1", "type": "code", "labType": "MySQL DDL Lab", "sqlDemo": true, "rows": 7, "prompt": "HOGENT WorkshopDDL: schrijf een <code>CREATE TABLE</code>-statement voor tabel <code>Kamer</code> met kolommen <code>kamernr INT</code> (primaire sleutel), <code>aantalBedden INT NOT NULL</code> en <code>uitzicht VARCHAR(30)</code>.", "starter": "CREATE TABLE Kamer (\n    \n);", "checks": [{"label": "CREATE TABLE Kamer", "pattern": "create\\s+table\\s+(if\\s+not\\s+exists\\s+)?kamer"}, {"label": "Kolom kamernr INT", "pattern": "kamernr\\s+int"}, {"label": "Kolom aantalBedden INT NOT NULL", "pattern": "aantalbedden\\s+int\\s+not\\s+null"}, {"label": "Kolom uitzicht VARCHAR(30)", "pattern": "uitzicht\\s+varchar\\s*\\(\\s*30\\s*\\)"}, {"label": "PRIMARY KEY op kamernr", "pattern": "primary\\s+key\\s*\\(\\s*kamernr\\s*\\)|kamernr\\s+int[^,]*primary\\s+key"}], "solution": "CREATE TABLE Kamer (\n    kamernr INT,\n    aantalBedden INT NOT NULL,\n    uitzicht VARCHAR(30),\n    CONSTRAINT PK_Kamer PRIMARY KEY (kamernr)\n);", "explanation": "Elke kolom krijgt een datatype, <code>NOT NULL</code> dwingt verplicht invullen af, en <code>PRIMARY KEY (kamernr)</code> legt de primaire sleutel vast."}, {"id": "db7_q2", "type": "code", "labType": "MySQL DML Lab", "sqlDemo": true, "rows": 3, "prompt": "Verhoog de <code>prijs</code> van alle planten met <code>soort = 'bloem'</code> in tabel <code>planten</code> met 10% (maal <code>1.10</code> of <code>1.1</code>).", "starter": "UPDATE planten\n", "checks": [{"label": "UPDATE planten", "pattern": "update\\s+planten"}, {"label": "SET prijs = prijs * 1.1", "pattern": "set\\s+prijs\\s*=\\s*prijs\\s*\\*\\s*1\\.1"}, {"label": "WHERE soort = 'bloem'", "pattern": "where\\s+soort\\s*=\\s*['\"]bloem['\"]"}], "solution": "UPDATE planten\nSET prijs = prijs * 1.10\nWHERE soort = 'bloem';", "explanation": "Met <code>UPDATE ... SET ... WHERE</code> pas je enkel de bedoelde rijen aan zonder de rest van de tabel te raken."}, {"id": "db7_q3", "type": "mc", "prompt": "Tabel <code>Reservering</code> heeft een <code>FOREIGN KEY</code> die verwijst naar <code>Kind</code>. Je wilt beide tabellen verwijderen met <code>DROP TABLE</code>. Wat is de juiste volgorde?", "options": ["Eerst <code>DROP TABLE Reservering;</code> en daarna pas <code>DROP TABLE Kind;</code>", "Eerst <code>DROP TABLE Kind;</code> en daarna <code>DROP TABLE Reservering;</code>", "De volgorde maakt niet uit in MySQL", "Je gebruikt <code>DELETE TABLE Kind;</code>"], "answer": 0, "explanation": "Zolang <code>Reservering</code> via een FK naar <code>Kind</code> verwijst, weigert MySQL om <code>Kind</code> te droppen (referentiële integriteit!). Verwijder dus altijd eerst de kind-tabel!"}, {"id": "db7_q4", "type": "mc", "prompt": "Wat is het verschil tussen <code>DELETE FROM Speler;</code> en <code>DROP TABLE Speler;</code>?", "options": ["<code>DELETE</code> verwijdert enkel alle rijen maar behoudt de lege tabelstructuur; <code>DROP TABLE</code> verwijdert de hele tabel inclusief structuur en constraints.", "<code>DROP TABLE</code> is DML en <code>DELETE</code> is DDL.", "<code>DELETE</code> kan niet zonder <code>WHERE</code> uitgevoerd worden.", "Er is geen verschil."], "answer": 0, "explanation": "<code>DELETE</code> is DML (data-niveau), <code>DROP TABLE</code> is DDL (structuur-niveau)."}, {"id": "db7_q5", "type": "code", "labType": "MySQL DML Lab", "sqlDemo": true, "rows": 3, "prompt": "Voeg een nieuwe leverancier toe in tabel <code>leveranciers</code> met <code>levcode = 'L4'</code>, <code>naam = 'Brugge Groen'</code> en <code>woonplaats = 'Brugge'</code>.", "starter": "INSERT INTO leveranciers ", "checks": [{"label": "INSERT INTO leveranciers", "pattern": "insert\\s+into\\s+leveranciers"}, {"label": "Gebruikt VALUES (...)", "pattern": "values\\s*\\("}, {"label": "Bevat 'L4', 'Brugge Groen' en 'Brugge'", "pattern": "['\"]l4['\"].*['\"]brugge groen['\"].*['\"]brugge['\"]"}], "solution": "INSERT INTO leveranciers (levcode, naam, woonplaats)\nVALUES ('L4', 'Brugge Groen', 'Brugge');", "explanation": "Het expliciet opgeven van de kolomnamen achter <code>INSERT INTO</code> is best practice op het HOGENT-examen."}]}];
+const CHEATSHEET_ITEMS = [{"term": "Reflexief / Symmetrisch / Transitief", "cat": "Relaties", "desc": "Reflexief: ∀a (a,a)∈R · Symmetrisch: aRb ⇒ bRa · Antisymmetrisch: aRb ∧ bRa ⇒ a=b · Transitief: aRb ∧ bRc ⇒ aRc."}, {"term": "EERD Disjoint vs. Overlapping", "cat": "EERD", "desc": "Disjoint (d) = hoogstens 1 subtype tegelijk · Overlapping (o) = meerdere subtypes tegelijk toegestaan."}, {"term": "EERD Total vs. Partial", "cat": "EERD", "desc": "Total (dubbele lijn) = elk supertype MOET minstens 1 subtype hebben · Partial (enkele lijn) = optioneel."}, {"term": "1:N omzetting", "cat": "Relationeel", "desc": "FK komt ALTIJD aan de N-kant!"}, {"term": "M:N omzetting", "cat": "Relationeel", "desc": "Maak ALTIJD een aparte koppeltabel met beide PK's als samengestelde PK/FK + relatie-attributen."}, {"term": "1NV (Eerste Normaalvorm)", "cat": "Normalisatie", "desc": "Alle velden atomair — geen herhalende groepen of lijstjes in één cel."}, {"term": "2NV (Tweede Normaalvorm)", "cat": "Normalisatie", "desc": "1NV + geen partiële afhankelijkheid van deel van samengestelde PK (enkelvoudige PK = automatisch 2NV!)."}, {"term": "3NV (Derde Normaalvorm)", "cat": "Normalisatie", "desc": "2NV + geen transitieve afhankelijkheid tussen niet-sleutelattributen (bv. postcode → gemeente)."}, {"term": "SQL uitvoeringsvolgorde", "cat": "SQL", "desc": "FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY."}, {"term": "IS NULL vs. = NULL", "cat": "SQL", "desc": "Gebruik ALTIJD IS NULL of IS NOT NULL (nooit = NULL!)."}, {"term": "LIKE wildcards", "cat": "SQL", "desc": "% = 0 of meer willekeurige tekens · _ = exact 1 willekeurig teken."}, {"term": "WHERE vs. HAVING", "cat": "SQL", "desc": "WHERE filtert losse rijen VÓÓR groeperen; HAVING filtert groepen NÁ GROUP BY (met COUNT/SUM/AVG)."}, {"term": "LEFT JOIN + COUNT(kolom)", "cat": "SQL", "desc": "Gebruik COUNT(rechter_pk) i.p.v. COUNT(*) zodat 0 matches ook echt 0 geeft!"}, {"term": "DDL vs. DML", "cat": "MySQL", "desc": "DDL = structuur (CREATE, ALTER, DROP) · DML = data (INSERT, UPDATE, DELETE)."}];
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function loadFontScale() {
+  try {
+    const v = parseFloat(localStorage.getItem(FONT_SCALE_KEY));
+    return (!isNaN(v) && v >= 0.85 && v <= 1.75) ? v : 1.0;
+  } catch { return 1.0; }
+}
+function applyFontScale(scale) {
+  const c = Math.round(Math.min(1.75, Math.max(0.85, scale)) * 100) / 100;
+  document.documentElement.style.fontSize = (16 * c) + "px";
+  const lbl = document.getElementById("fontScaleLabel");
+  if (lbl) lbl.textContent = Math.round(c * 100) + "%";
+  try { localStorage.setItem(FONT_SCALE_KEY, String(c)); } catch {}
+}
+function changeFontScale(delta) { applyFontScale(loadFontScale() + delta); }
+function resetFontScale() { applyFontScale(1.0); }
+
+const DEFAULT_STATE = {
+  view: "part",
+  activePartId: 1,
+  activeTab: "learn",
+  answers: {},
+  exam: null,
+  examBest: null,
+  cheatFilter: ""
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+  } catch { return structuredClone(DEFAULT_STATE); }
+}
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function getPart(id) { return COURSE_PARTS.find(p => p.id === id) || COURSE_PARTS[0]; }
+function getPartScore(partId) {
+  const p = getPart(partId);
+  let correct = 0, answered = 0;
+  for (const q of p.questions) {
+    const a = state.answers[q.id];
+    if (a && a.submitted) {
+      answered++;
+      if (a.correct) correct++;
+    }
+  }
+  return { correct, answered, total: p.questions.length };
+}
+function getGlobalScore() {
+  let correct = 0, total = 0;
+  for (const p of COURSE_PARTS) {
+    const s = getPartScore(p.id);
+    correct += s.correct;
+    total += s.total;
+  }
+  return { correct, total };
+}
+
+function normalizeShort(s) {
+  return String(s || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/,\s*/g, ",").replace(/;+$/g, "");
+}
+
+function evaluateQuestion(q, userInput) {
+  if (q.type === "mc") {
+    const ok = Number(userInput) === Number(q.answer);
+    return { correct: ok, checks: [] };
+  }
+  if (q.type === "short") {
+    const norm = normalizeShort(userInput);
+    const normNoSpace = norm.replace(/\s+/g, "");
+    const accepted = (q.accepted || []).map(a => normalizeShort(a));
+    const ok = accepted.some(a => norm === a || normNoSpace === a.replace(/\s+/g, ""));
+    return { correct: ok, checks: [] };
+  }
+  if (q.type === "match") {
+    const picks = userInput || {};
+    let allOk = true;
+    const checks = (q.pairs || []).map((pair, idx) => {
+      const chosen = picks[idx] || "";
+      const pass = chosen === pair.right;
+      if (!pass) allOk = false;
+      return { label: `${pair.left} → ${pair.right}`, pass };
+    });
+    return { correct: allOk, checks };
+  }
+  if (q.type === "code") {
+    const code = String(userInput || "");
+    const checks = (q.checks || []).map(c => {
+      let pass = false;
+      try {
+        const re = new RegExp(c.pattern, c.flags || "i");
+        pass = c.negate ? !re.test(code) : re.test(code);
+      } catch { pass = false; }
+      return { label: c.label, pass };
+    });
+    const allOk = checks.length > 0 && checks.every(c => c.pass);
+    return { correct: allOk, checks };
+  }
+  return { correct: false, checks: [] };
+}
+
+
+const DEMO_TABLES = {
+  planten: [
+    { artcode: 101, naam: "Zonnebloem", soort: "bloem", hoogte: 180, bl_b: 7, prijs: 4.50, levcode: "L1" },
+    { artcode: 102, naam: "Korenbloem", soort: "bloem", hoogte: 60,  bl_b: 4, prijs: 3.20, levcode: "L1" },
+    { artcode: 103, naam: "Rufa Bamboe", soort: "heester", hoogte: 250, bl_b: null, prijs: 22.90, levcode: "L2" },
+    { artcode: 104, naam: "Lavendel", soort: "kruid", hoogte: 50, bl_b: 6, prijs: 5.00, levcode: "L2" },
+    { artcode: 105, naam: "Boterbloem", soort: "bloem", hoogte: 35, bl_b: 4, prijs: 2.80, levcode: "L3" }
+  ],
+  leveranciers: [
+    { levcode: "L1", naam: "Flora Gent", woonplaats: "Gent" },
+    { levcode: "L2", naam: "Groen Aalst", woonplaats: "Aalst" },
+    { levcode: "L3", naam: "Antwerp Plants", woonplaats: "Antwerpen" }
+  ]
+};
+
+function runSqlPreview(qKey) {
+  const ta = document.getElementById("inp-" + qKey);
+  const out = document.getElementById("sqlOut-" + qKey);
+  if (!ta || !out) return;
+  const sql = (ta.value || "").trim();
+  out.classList.remove("hidden");
+  if (!sql) { out.innerHTML = "<span class='text-[var(--muted-foreground)]'>Typ eerst een SQL-query hierboven.</span>"; return; }
+  const low = sql.toLowerCase();
+  if (/^\s*(create|alter|drop|insert|update|delete)\b/i.test(sql)) {
+    out.innerHTML = "<div class='text-[var(--primary)] font-semibold'>DDL/DML syntax-preview klaar — klik op <strong>Controleer antwoord</strong> voor volledige HOGENT-validatie op elke clausule!</div>";
+    return;
+  }
+  const fromMatch = low.match(/from\s+([a-z_]+)/);
+  const tblName = fromMatch ? fromMatch[1] : "";
+  if (!DEMO_TABLES[tblName]) {
+    out.innerHTML = "<span class='text-[var(--warning)]'>Voorbeeldtabellen in deze sandbox: <code>planten</code> en <code>leveranciers</code>. Gebruik <code>FROM planten</code> of <code>FROM leveranciers</code>.</span>";
+    return;
+  }
+  let rows = DEMO_TABLES[tblName].map(r => Object.assign({}, r));
+  if (/where\s+naam\s+like\s+['"]%bloem['"]/i.test(sql)) rows = rows.filter(r => /bloem$/i.test(String(r.naam)));
+  else if (/where\s+bl_b\s*=\s*4/i.test(sql)) rows = rows.filter(r => r.bl_b === 4);
+  else if (/where\s+bl_b\s+is\s+null/i.test(sql)) rows = rows.filter(r => r.bl_b === null);
+  else if (/where\s+prijs\s*>\s*5/i.test(sql)) rows = rows.filter(r => r.prijs > 5);
+  else if (/where\s+woonplaats\s+in\s*\(/i.test(sql)) rows = rows.filter(r => ["antwerpen","heusden","leuven","gent"].some(c => low.includes(c) && String(r.woonplaats).toLowerCase() === c));
+
+  if (/order\s+by\s+([a-z_]+)\s+desc/i.test(sql)) {
+    const col = sql.match(/order\s+by\s+([a-z_]+)\s+desc/i)[1].toLowerCase();
+    rows.sort((a,b) => String(b[col] ?? "").localeCompare(String(a[col] ?? ""), undefined, {numeric:true}));
+  } else if (/order\s+by\s+([a-z_]+)/i.test(sql)) {
+    const col = sql.match(/order\s+by\s+([a-z_]+)/i)[1].toLowerCase();
+    rows.sort((a,b) => String(a[col] ?? "").localeCompare(String(b[col] ?? ""), undefined, {numeric:true}));
+  }
+
+  if (/group\s+by\s+soort/i.test(sql)) {
+    const groups = {};
+    for (const r of rows) {
+      groups[r.soort] = groups[r.soort] || [];
+      groups[r.soort].push(r);
+    }
+    rows = Object.entries(groups).map(([k, arr]) => ({
+      soort: k,
+      aantal: arr.length,
+      gem_prijs: (arr.reduce((s, x) => s + x.prijs, 0) / arr.length).toFixed(2)
+    }));
+    if (/having\s+count\(\*\)\s*(>=|>)\s*(\d+)/i.test(sql)) {
+      const m = sql.match(/having\s+count\(\*\)\s*(>=|>)\s*(\d+)/i);
+      const n = Number(m[2]);
+      rows = rows.filter(r => m[1] === ">" ? r.aantal > n : r.aantal >= n);
+    }
+  }
+
+  if (!rows.length) {
+    out.innerHTML = "<span class='text-[var(--muted-foreground)]'>0 rijen gevonden op de voorbeeldtabel.</span>";
+    return;
+  }
+  const cols = Object.keys(rows[0]);
+  out.innerHTML = `<div class='text-[var(--muted-foreground)] mb-1'>Voorbeeldresultaat (${rows.length} rijen):</div>
+    <table class='w-full text-left border-collapse font-mono text-xs'>
+      <thead><tr>${cols.map(c => `<th class='p-1 border-b border-[var(--border)] text-[var(--primary)]'>${escapeHtml(c)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(r => `<tr>${cols.map(c => `<td class='p-1 border-b border-[var(--border)]'>${escapeHtml(r[c] === null ? "NULL" : r[c])}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table>`;
+}
+
+
+function toggleSidebar(open) {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("mobileOverlay");
+  if (open) {
+    sb.classList.add("open");
+    ov.classList.remove("hidden");
+  } else {
+    sb.classList.remove("open");
+    ov.classList.add("hidden");
+  }
+}
+
+function openPart(partId, tab = "learn") {
+  state.view = "part";
+  state.activePartId = partId;
+  state.activeTab = tab;
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function openView(view) {
+  state.view = view;
+  saveState();
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function switchPartTab(tab) {
+  state.activeTab = tab;
+  saveState();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderSidebar() {
+  const nav = document.getElementById("sidebarNav");
+  const g = getGlobalScore();
+  document.getElementById("globalScoreText").textContent = `${g.correct} / ${g.total}`;
+  document.getElementById("globalProgressBar").style.width = `${Math.round((g.correct / Math.max(1, g.total)) * 100)}%`;
+  document.getElementById("examBestBadge").textContent = state.examBest !== null ? `${state.examBest}/20` : "—";
+
+  nav.innerHTML = COURSE_PARTS.map(p => {
+    const s = getPartScore(p.id);
+    const active = state.view === "part" && state.activePartId === p.id;
+    const done = s.correct === s.total && s.total > 0;
+    const badgeCls = done ? "text-[var(--success)] font-bold" : (s.answered > 0 ? "text-[var(--primary)] font-semibold" : "text-[var(--muted-foreground)]");
+    const hasNote = scopeHasNotes("part_" + p.id);
+    return `
+      <button onclick="openPart(${p.id}, 'learn')" class="nav-item ${active ? "active" : ""} w-full text-left px-3 py-2 rounded-md text-xs flex items-center justify-between gap-2 text-[var(--foreground)]">
+        <span class="truncate"><span class="text-[var(--muted-foreground)] mr-1">${p.id}.</span>${escapeHtml(p.shortTitle)}</span>
+        <span class="flex items-center gap-1.5 shrink-0">
+          ${hasNote ? '<span title="Heeft notities" class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>' : ''}
+          <span class="${badgeCls} tabular-nums">${s.correct}/${s.total}</span>
+        </span>
+      </button>`;
+  }).join("");
+
+  document.getElementById("nav-exam").classList.toggle("active", state.view === "exam");
+  document.getElementById("nav-cheatsheet").classList.toggle("active", state.view === "cheatsheet");
+}
+
+function renderHeader() {
+  const eyebrow = document.getElementById("headerEyebrow");
+  const title = document.getElementById("headerTitle");
+  const tabs = document.getElementById("headerModeTabs");
+
+  if (state.view === "part") {
+    const p = getPart(state.activePartId);
+    const s = getPartScore(p.id);
+    eyebrow.textContent = `Deel ${p.id} van ${COURSE_PARTS.length} · ${p.examWeight || COURSE_META.subtitle}`;
+    title.textContent = p.shortTitle;
+    tabs.innerHTML = `
+      <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-0.5 text-xs">
+        <button onclick="switchPartTab('learn')" class="px-3 py-1 rounded font-semibold ${state.activeTab === 'learn' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">Uitleg</button>
+        <button onclick="switchPartTab('quiz')" class="px-3 py-1 rounded font-semibold ${state.activeTab === 'quiz' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">Quiz (${s.correct}/${s.total})</button>
+      </div>`;
+  } else if (state.view === "exam") {
+    eyebrow.textContent = `${COURSE_META.shortTitle} · Cumulatieve simulatie`;
+    title.textContent = "Eindexamen Mix (10 vragen op 20)";
+    tabs.innerHTML = "";
+  } else {
+    eyebrow.textContent = `${COURSE_META.shortTitle} · Snel overzicht`;
+    title.textContent = "HOGENT Examen-Spiekbrief";
+    tabs.innerHTML = "";
+  }
+}
+
+function renderLearnView(part) {
+  const s = getPartScore(part.id);
+  const prevBtn = part.id > 1
+    ? `<button onclick="openPart(${part.id - 1}, 'learn')" class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">← Deel ${part.id - 1}</button>`
+    : `<span></span>`;
+
+  return `
+    <div class="space-y-5">
+      ${renderTeacherAudioCard(part)}
+      <section class="callout-tip rounded-lg p-4">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">In 30 seconden</div>
+          <button onclick="playTeacherSection(${part.id}, 'intro')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees voor</button>
+        </div>
+        <p class="text-sm text-[var(--foreground)] m-0">${part.summary30s}</p>
+      </section>
+
+      ${part.sections.map((sec, sIdx) => `
+        <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-[var(--foreground)] m-0">${sec.heading}</h2>
+            <button onclick="playTeacherSection(${part.id}, 'sec_${sIdx}')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees dit stuk voor</button>
+          </div>
+          <div class="text-sm text-[var(--foreground)] space-y-2 leading-relaxed">${sec.body}</div>
+          ${sec.table ? `
+            <div class="overflow-x-auto rounded-md border border-[var(--border)]">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead class="bg-[var(--sidebar)] text-[var(--foreground)]">
+                  <tr>${sec.table.headers.map(h => `<th class="p-2.5 border-b border-[var(--border)] font-semibold">${h}</th>`).join("")}</tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)] text-[var(--foreground)]">
+                  ${sec.table.rows.map(row => `<tr>${row.map((cell, ci) => `<td class="p-2.5 align-top ${ci === 0 ? "font-mono font-semibold text-[var(--primary)]" : ""}">${cell}</td>`).join("")}</tr>`).join("")}
+                </tbody>
+              </table>
+            </div>` : ""}
+          ${sec.code ? `<pre class="code-block rounded-md p-3.5 overflow-x-auto m-0"><code>${escapeHtml(sec.code)}</code></pre>` : ""}
+          ${sec.walkthrough ? `
+            <div class="rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-3.5 space-y-1.5 text-xs sm:text-sm text-[var(--foreground)]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Zo lees je dit stap voor stap</div>
+              <ul class="list-disc list-inside space-y-1 m-0">${sec.walkthrough.map(w => `<li>${w}</li>`).join("")}</ul>
+            </div>` : ""}
+        </section>
+      `).join("")}
+
+      <section class="callout-trap rounded-lg p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Examen-valkuilen (HOGENT tips)</div>
+          <button onclick="playTeacherSection(${part.id}, 'traps')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-semibold shrink-0">▶ Lees valkuilen voor</button>
+        </div>
+        <ul class="space-y-1.5 text-sm text-[var(--foreground)] list-disc list-inside m-0">
+          ${part.traps.map(t => `<li>${t}</li>`).join("")}
+        </ul>
+      </section>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        ${prevBtn}
+        <button onclick="switchPartTab('quiz')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">
+          ${s.answered > 0 ? `Verder met Quiz (${s.correct}/${s.total})` : `Start Quiz van Deel ${part.id} (5 vragen)`} →
+        </button>
+      </div>
+    </div>`;
+}
+
+function renderQuestionCard(q, context) {
+  const ans = context.ansObj || {};
+  const submitted = Boolean(ans.submitted);
+  const typeLabel = q.type === "code" ? (q.labType || "Praktijk-Lab") : q.type === "match" ? "Verbind-opdracht" : q.type === "short" ? "Kort antwoord / Rekenen" : "Meerkeuze";
+
+  let badges = `<span class="text-xs font-semibold px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${typeLabel}</span>`;
+  if (q.mixLabel) badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-mix">${q.mixLabel}</span>`;
+  if (q.type === "code" || q.type === "match") badges += `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-lab">Interactief Lab</span>`;
+  if (submitted) {
+    badges += ans.correct
+      ? `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-ok">Juist</span>`
+      : `<span class="text-xs font-semibold px-2 py-0.5 rounded badge-err">Nog niet juist</span>`;
+  }
+
+  const qKey = context.mode === "exam" ? `exam_${context.idx}` : q.id;
+  let bodyHtml = "";
+
+  if (q.type === "mc") {
+    bodyHtml = `<div class="space-y-2">` + q.options.map((opt, oi) => {
+      let cls = "option-card rounded-md p-3 text-sm flex items-start gap-2.5";
+      if (submitted) {
+        cls += " locked";
+        if (oi === q.answer) cls += " correct";
+        else if (ans.value === oi && oi !== q.answer) cls += " wrong";
+      } else if (ans.value === oi) {
+        cls += " selected";
+      }
+      const letter = String.fromCharCode(65 + oi);
+      return `
+        <div onclick="${submitted ? '' : `selectMc('${context.mode}', '${qKey}', ${oi})`}" class="${cls}">
+          <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--border)] shrink-0">${letter}</span>
+          <span class="text-[var(--foreground)]">${opt}</span>
+        </div>`;
+    }).join("") + `</div>`;
+  } else if (q.type === "short") {
+    const val = ans.value || "";
+    bodyHtml = `
+      <div class="space-y-2">
+        <input id="inp-${qKey}" type="text" value="${escapeHtml(val)}" ${submitted ? "disabled" : ""}
+          oninput="setDraftValue('${context.mode}', '${qKey}', this.value)"
+          onkeydown="if(event.key==='Enter') submitQuestion('${context.mode}', '${qKey}')"
+          placeholder="${escapeHtml(q.placeholder || 'Typ je antwoord...')}"
+          class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+      </div>`;
+  } else if (q.type === "match") {
+    const picks = (ans.value && typeof ans.value === "object") ? ans.value : {};
+    const rightChoices = q.choices || q.pairs.map(p => p.right);
+    bodyHtml = `<div class="space-y-2">` + q.pairs.map((pair, pi) => `
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)]">
+        <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">${pair.left}</span>
+        <select ${submitted ? "disabled" : ""} onchange="setMatchPick('${context.mode}', '${qKey}', ${pi}, this.value)"
+          class="rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs sm:text-sm">
+          <option value="">— Kies juiste match —</option>
+          ${rightChoices.map(rc => `<option value="${escapeHtml(rc)}" ${picks[pi] === rc ? "selected" : ""}>${escapeHtml(rc)}</option>`).join("")}
+        </select>
+      </div>`).join("") + `</div>`;
+  } else if (q.type === "code") {
+    const val = (ans.value !== undefined && ans.value !== null) ? ans.value : (q.starter || "");
+    const livePreview = q.liveHtml ? `
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Live browser-preview</span>
+          <button type="button" onclick="refreshLivePreview('${qKey}')" class="text-xs text-[var(--link)] hover:underline">Vernieuw preview</button>
+        </div>
+        <iframe id="prev-${qKey}" sandbox="allow-same-origin" class="w-full h-44 rounded-md border border-[var(--border)] bg-white" srcdoc="${escapeHtml(val)}"></iframe>
+      </div>` : "";
+    const liveSqlBtn = q.sqlDemo ? `
+      <button type="button" onclick="runSqlPreview('${qKey}')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">▶ Test query op voorbeeldtabel</button>` : "";
+    bodyHtml = `
+      <div class="space-y-2.5">
+        <textarea id="inp-${qKey}" rows="${q.rows || 6}" ${submitted ? "readonly" : ""}
+          oninput="setDraftValue('${context.mode}', '${qKey}', this.value)${q.liveHtml ? `; refreshLivePreview('${qKey}')` : ''}"
+          class="code-editor rounded-md p-3">${escapeHtml(val)}</textarea>
+        ${livePreview}
+        ${liveSqlBtn}
+        <div id="sqlOut-${qKey}" class="hidden text-xs rounded-md border border-[var(--border)] bg-[var(--sidebar)] p-2.5 overflow-x-auto"></div>
+      </div>`;
+  }
+
+  let feedbackHtml = "";
+  if (submitted) {
+    const checksHtml = (ans.checks && ans.checks.length)
+      ? `<ul class="space-y-1 text-xs mt-2 mb-2 list-none pl-0">${ans.checks.map(c => `<li class="${c.pass ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${c.pass ? '✓' : '✗'} ${escapeHtml(c.label)}</li>`).join("")}</ul>`
+      : "";
+    const solHtml = q.solution
+      ? `<details class="mt-2"><summary class="text-xs font-semibold text-[var(--link)] cursor-pointer">Toon modeloplossing</summary><pre class="code-block rounded-md p-3 mt-1.5 overflow-x-auto"><code>${escapeHtml(q.solution)}</code></pre></details>`
+      : "";
+    feedbackHtml = `
+      <div class="${ans.correct ? 'callout-ok' : 'callout-trap'} rounded-md p-3.5 text-sm space-y-1">
+        <div class="font-bold text-xs uppercase tracking-wider ${ans.correct ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${ans.correct ? 'Juist!' : 'Nog niet juist — bekijk de uitleg'}</div>
+        ${checksHtml}
+        <div class="text-[var(--foreground)] text-xs sm:text-sm leading-relaxed">${q.explanation}</div>
+        ${solHtml}
+      </div>`;
+  }
+
+  const actionBar = !submitted
+    ? `<div class="flex flex-wrap items-center gap-2 pt-1">
+         <button onclick="submitQuestion('${context.mode}', '${qKey}')" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90">Controleer antwoord</button>
+         ${q.hint ? `<button onclick="toggleHint('${qKey}')" class="px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Hint</button>` : ''}
+       </div>
+       ${q.hint ? `<div id="hint-${qKey}" class="hidden text-xs text-[var(--muted-foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-2.5">${q.hint}</div>` : ''}`
+    : `<div class="pt-1">
+         <button onclick="retryQuestion('${context.mode}', '${qKey}')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">Opnieuw proberen</button>
+       </div>`;
+
+  return `
+    <article class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-[var(--muted-foreground)]">Vraag ${context.idx + 1} van ${context.total}</div>
+        <div class="flex flex-wrap items-center gap-1.5">${badges}</div>
+      </div>
+      <div class="text-sm sm:text-base font-semibold text-[var(--foreground)] leading-snug">${q.prompt}</div>
+      ${q.snippet ? `<pre class="code-block rounded-md p-3 overflow-x-auto m-0"><code>${escapeHtml(q.snippet)}</code></pre>` : ""}
+      ${bodyHtml}
+      ${actionBar}
+      ${feedbackHtml}
+    </article>`;
+}
+
+function renderQuizView(part) {
+  const s = getPartScore(part.id);
+  const nextBtn = part.id < COURSE_PARTS.length
+    ? `<button onclick="openPart(${part.id + 1}, 'learn')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Volgende: Deel ${part.id + 1} →</button>`
+    : `<button onclick="openView('exam')" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Start Eindexamen Mix →</button>`;
+
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)] font-semibold">Deel ${part.id} Quiz (examenniveau${part.id > 1 ? ' + cumulatieve Mix-vragen' : ''})</div>
+          <div class="text-base font-bold text-[var(--foreground)]">Score: ${s.correct} / ${s.total} juist</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchPartTab('learn')" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-xs font-semibold text-[var(--foreground)]">← Terug naar uitleg</button>
+          <button onclick="resetPartQuiz(${part.id})" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--error)]">Reset quiz</button>
+        </div>
+      </div>
+
+      ${part.questions.map((q, idx) => renderQuestionCard(q, { mode: "part", idx, total: part.questions.length, ansObj: state.answers[q.id] })).join("")}
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button onclick="switchPartTab('learn')" class="px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--foreground)]">← Uitleg herbekijken</button>
+        ${nextBtn}
+      </div>
+    </div>`;
+}
+
+function startExamMix() {
+  const allQs = COURSE_PARTS.flatMap(p => p.questions.map(q => Object.assign({}, q, { _partId: p.id })));
+  const pool = [...allQs].sort(() => Math.random() - 0.5).slice(0, 10);
+  state.exam = { qIds: pool.map(q => q.id), answers: {} };
+  saveState();
+  renderAll();
+}
+
+function getQuestionById(qid) {
+  for (const p of COURSE_PARTS) {
+    const f = p.questions.find(q => q.id === qid);
+    if (f) return f;
+  }
+  return null;
+}
+
+function renderExamView() {
+  if (!state.exam || !state.exam.qIds || !state.exam.qIds.length) {
+    return `
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-6 space-y-4">
+        <h2 class="text-lg font-bold text-[var(--foreground)] m-0">Eindexamen Mix — 10 willekeurige vragen op 20</h2>
+        <p class="text-sm text-[var(--foreground)] m-0">Test jezelf over álle hoofdstukken door elkaar (2 punten per vraag). Ideaal als laatste check vóór het echte HOGENT-examen!</p>
+        ${state.examBest !== null ? `<div class="text-sm font-semibold text-[var(--success)]">Beste score tot nu toe: ${state.examBest} / 20</div>` : ""}
+        <button onclick="startExamMix()" class="px-5 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90">Start nieuwe Eindexamen Mix</button>
+      </div>`;
+  }
+
+  const qs = state.exam.qIds.map(getQuestionById).filter(Boolean);
+  let correct = 0, submittedCount = 0;
+  qs.forEach((_, idx) => {
+    const a = state.exam.answers[`exam_${idx}`];
+    if (a && a.submitted) {
+      submittedCount++;
+      if (a.correct) correct++;
+    }
+  });
+  const score20 = correct * 2;
+  if (submittedCount === qs.length && (state.examBest === null || score20 > state.examBest)) {
+    state.examBest = score20;
+    saveState();
+  }
+
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)] font-semibold">Beantwoord: ${submittedCount} / ${qs.length} · Beste: ${state.examBest !== null ? state.examBest + '/20' : '—'}</div>
+          <div class="text-base font-bold text-[var(--foreground)]">Huidige score: ${score20} / 20 (${correct}/${qs.length} juist)</div>
+        </div>
+        <button onclick="startExamMix()" class="px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)]">Nieuwe mix trekken</button>
+      </div>
+      ${qs.map((q, idx) => renderQuestionCard(q, { mode: "exam", idx, total: qs.length, ansObj: state.exam.answers[`exam_${idx}`] })).join("")}
+    </div>`;
+}
+
+function renderCheatsheetView() {
+  const f = (state.cheatFilter || "").trim().toLowerCase();
+  const filtered = CHEATSHEET_ITEMS.filter(item =>
+    !f || item.term.toLowerCase().includes(f) || item.desc.toLowerCase().includes(f) || (item.cat || "").toLowerCase().includes(f)
+  );
+  return `
+    <div class="space-y-4">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-[var(--foreground)] m-0">HOGENT Examen-Spiekbrief (${filtered.length} items)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] m-0">Alle formules, commando's, regels en examenvalkuilen doorzoekbaar op één plek.</p>
+        </div>
+        <input type="search" value="${escapeHtml(state.cheatFilter || '')}" oninput="state.cheatFilter=this.value; renderMain();"
+          placeholder="Zoek begrip, formule of commando..."
+          class="w-full sm:w-64 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${filtered.map(it => `
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs sm:text-sm font-bold text-[var(--primary)]">${escapeHtml(it.term)}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--border)] text-[var(--muted-foreground)]">${escapeHtml(it.cat || 'Ref')}</span>
+            </div>
+            <div class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${it.desc}</div>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function renderMain() {
+  const main = document.getElementById("mainContent");
+  if (state.view === "part") {
+    const part = getPart(state.activePartId);
+    main.innerHTML = state.activeTab === "quiz" ? renderQuizView(part) : renderLearnView(part);
+  } else if (state.view === "exam") {
+    main.innerHTML = renderExamView();
+  } else {
+    main.innerHTML = renderCheatsheetView();
+  }
+}
+
+function renderAll() {
+  renderSidebar();
+  renderHeader();
+  renderMain();
+  syncNotesScope(false);
+  updateTeacherAudioUI();
+}
+
+function getAnsStore(mode) { return mode === "exam" ? state.exam.answers : state.answers; }
+function getQuestionForKey(mode, qKey) {
+  if (mode === "exam") {
+    const idx = parseInt(qKey.replace("exam_", ""), 10);
+    return getQuestionById(state.exam.qIds[idx]);
+  }
+  return getQuestionById(qKey);
+}
+
+function selectMc(mode, qKey, optIdx) {
+  const store = getAnsStore(mode);
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: optIdx });
+  saveState();
+  renderMain();
+}
+function setDraftValue(mode, qKey, val) {
+  const store = getAnsStore(mode);
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: val });
+  saveState();
+}
+function setMatchPick(mode, qKey, pairIdx, val) {
+  const store = getAnsStore(mode);
+  const cur = (store[qKey] && typeof store[qKey].value === "object") ? Object.assign({}, store[qKey].value) : {};
+  cur[pairIdx] = val;
+  store[qKey] = Object.assign({}, store[qKey] || {}, { value: cur });
+  saveState();
+}
+function refreshLivePreview(qKey) {
+  const ta = document.getElementById("inp-" + qKey);
+  const iframe = document.getElementById("prev-" + qKey);
+  if (ta && iframe) iframe.srcdoc = ta.value;
+}
+function submitQuestion(mode, qKey) {
+  const q = getQuestionForKey(mode, qKey);
+  if (!q) return;
+  const store = getAnsStore(mode);
+  const cur = store[qKey] || {};
+  let val = cur.value;
+  if ((q.type === "short" || q.type === "code") && val === undefined) {
+    const el = document.getElementById("inp-" + qKey);
+    val = el ? el.value : (q.starter || "");
+  }
+  const res = evaluateQuestion(q, val);
+  store[qKey] = { value: val, submitted: true, correct: res.correct, checks: res.checks };
+  saveState();
+  renderAll();
+}
+function retryQuestion(mode, qKey) {
+  const store = getAnsStore(mode);
+  if (store[qKey]) {
+    store[qKey].submitted = false;
+    saveState();
+    renderAll();
+  }
+}
+function toggleHint(qKey) {
+  const el = document.getElementById("hint-" + qKey);
+  if (el) el.classList.toggle("hidden");
+}
+function resetPartQuiz(partId) {
+  const p = getPart(partId);
+  for (const q of p.questions) delete state.answers[q.id];
+  saveState();
+  renderAll();
+}
+function confirmReset() {
+  if (confirm("Alle voortgang en quizscores voor dit vak wissen? (Je notities blijven bewaard.)")) {
+    state = structuredClone(DEFAULT_STATE);
+    saveState();
+    renderAll();
+  }
+}
+
+/* ============================================================================
+   SPLIT-SCREEN NOTITIES & APPLE PENCIL PAPIER (50/50 + per hoofdstuk)
+   ============================================================================ */
+const NOTES_PREFS_KEY = "hogent_notes_prefs_v1";
+function loadNotesPrefs() {
+  try {
+    return Object.assign({ open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 },
+      JSON.parse(localStorage.getItem(NOTES_PREFS_KEY) || "{}"));
+  } catch {
+    return { open: false, wide: true, mode: "both", pencilOnly: false, paper: "lines", tool: "pen", color: "auto", size: 3.5 };
+  }
+}
+let notesPrefs = loadNotesPrefs();
+function saveNotesPrefs() { try { localStorage.setItem(NOTES_PREFS_KEY, JSON.stringify(notesPrefs)); } catch {} }
+
+function getCurrentNotesScope() {
+  if (state.view === "part") {
+    const p = getPart(state.activePartId);
+    return { key: "part_" + p.id, label: `Notities · Deel ${p.id}` };
+  }
+  if (state.view === "exam") return { key: "exam", label: "Notities · Eindexamen" };
+  return { key: "cheatsheet", label: "Notities · Spiekbrief" };
+}
+function notesTextKey(scopeKey) { return `hogent_nt_${NOTES_SUBJECT}_${scopeKey}`; }
+function notesDrawKey(scopeKey) { return `hogent_nd_${NOTES_SUBJECT}_${scopeKey}`; }
+function scopeHasNotes(scopeKey) {
+  try {
+    return ((localStorage.getItem(notesTextKey(scopeKey)) || "").trim().length > 0) || Boolean(localStorage.getItem(notesDrawKey(scopeKey)));
+  } catch { return false; }
+}
+
+let currentNotesScope = null;
+let notesCanvasReady = false;
+let isDrawing = false;
+let drawUndoStack = [];
+let notesSaveTimer = null;
+
+function updateNotesLayout() {
+  const pane = document.getElementById("notesPane");
+  const toggleBtn = document.getElementById("notesToggleBtn");
+  const widthBtn = document.getElementById("notesWidthBtn");
+  if (!pane) return;
+
+  pane.classList.toggle("hidden", !notesPrefs.open);
+  pane.classList.toggle("wide", notesPrefs.wide);
+  if (toggleBtn) {
+    toggleBtn.classList.toggle("bg-[var(--primary)]", notesPrefs.open);
+    toggleBtn.classList.toggle("text-[var(--primary-foreground)]", notesPrefs.open);
+  }
+  if (widthBtn) widthBtn.textContent = notesPrefs.wide ? "Smal" : "50/50";
+  if (typeof applySidebarLayout === "function") applySidebarLayout();
+
+  const txtSec = document.getElementById("notesTextSection");
+  const drwSec = document.getElementById("notesDrawSection");
+  if (txtSec) txtSec.classList.toggle("hidden", notesPrefs.mode === "draw");
+  if (drwSec) drwSec.classList.toggle("hidden", notesPrefs.mode === "text");
+  for (const m of ["text", "draw", "both"]) {
+    const b = document.getElementById("nMode-" + m);
+    if (!b) continue;
+    const active = notesPrefs.mode === m;
+    b.style.background = active ? "var(--primary)" : "transparent";
+    b.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+  }
+  updateDrawToolbarUI();
+}
+
+function toggleNotesPane(force) {
+  notesPrefs.open = typeof force === "boolean" ? force : !notesPrefs.open;
+  saveNotesPrefs();
+  updateNotesLayout();
+  if (notesPrefs.open) {
+    initNotesCanvasOnce();
+    syncNotesScope(true);
+  }
+}
+function toggleNotesWidth() { notesPrefs.wide = !notesPrefs.wide; saveNotesPrefs(); updateNotesLayout(); }
+function setNotesMode(m) { notesPrefs.mode = m; saveNotesPrefs(); updateNotesLayout(); if (m !== "text") initNotesCanvasOnce(); }
+
+function syncNotesScope(forceReload) {
+  const sc = getCurrentNotesScope();
+  const dot = document.getElementById("notesHasDataDot");
+  if (dot) dot.classList.toggle("hidden", !scopeHasNotes(sc.key));
+  const titleEl = document.getElementById("notesScopeTitle");
+  if (titleEl) titleEl.textContent = sc.label;
+  if (!forceReload && currentNotesScope === sc.key) return;
+  currentNotesScope = sc.key;
+
+  const ta = document.getElementById("notesTextarea");
+  if (ta) { try { ta.value = localStorage.getItem(notesTextKey(sc.key)) || ""; } catch { ta.value = ""; } }
+  if (notesCanvasReady) loadDrawFromStorage(sc.key);
+}
+
+function onNotesTextInput(val) {
+  if (!currentNotesScope) currentNotesScope = getCurrentNotesScope().key;
+  const st = document.getElementById("notesSaveStatus");
+  if (st) st.textContent = "Opslaan...";
+  clearTimeout(notesSaveTimer);
+  notesSaveTimer = setTimeout(() => {
+    try { localStorage.setItem(notesTextKey(currentNotesScope), val); } catch {}
+    if (st) st.textContent = "Opgeslagen";
+    renderSidebar();
+    syncNotesScope(false);
+  }, 220);
+}
+
+function updateDrawToolbarUI() {
+  for (const t of ["pen", "marker", "eraser"]) {
+    const b = document.getElementById("dTool-" + t);
+    if (!b) continue;
+    const act = notesPrefs.tool === t;
+    b.style.background = act ? "var(--primary)" : "var(--card)";
+    b.style.color = act ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const colMap = { auto: "dCol-auto", "#2563eb": "dCol-blue", "#dc2626": "dCol-red", "#16a34a": "dCol-green" };
+  for (const [val, id] of Object.entries(colMap)) {
+    const b = document.getElementById(id);
+    if (!b) continue;
+    b.style.outline = notesPrefs.color === val ? "2px solid var(--primary)" : "none";
+    b.style.outlineOffset = "2px";
+  }
+  const po = document.getElementById("dPencilOnly");
+  if (po) {
+    po.style.background = notesPrefs.pencilOnly ? "var(--primary)" : "var(--card)";
+    po.style.color = notesPrefs.pencilOnly ? "var(--primary-foreground)" : "var(--foreground)";
+  }
+  const wrap = document.getElementById("canvasWrap");
+  const pBtn = document.getElementById("dPaperBg");
+  if (wrap) {
+    wrap.classList.remove("canvas-paper-lines", "canvas-paper-grid", "canvas-paper-blank");
+    wrap.classList.add("canvas-paper-" + (notesPrefs.paper || "lines"));
+  }
+  if (pBtn) pBtn.textContent = notesPrefs.paper === "grid" ? "Ruitjes" : notesPrefs.paper === "blank" ? "Blanco" : "Lijntjes";
+}
+function setDrawTool(t) { notesPrefs.tool = t; saveNotesPrefs(); updateDrawToolbarUI(); }
+function setDrawColor(c) { notesPrefs.color = c; if (notesPrefs.tool === "eraser") notesPrefs.tool = "pen"; saveNotesPrefs(); updateDrawToolbarUI(); }
+function togglePencilOnly() { notesPrefs.pencilOnly = !notesPrefs.pencilOnly; saveNotesPrefs(); updateDrawToolbarUI(); }
+function cyclePaperBg() {
+  const order = ["lines", "grid", "blank"];
+  notesPrefs.paper = order[(order.indexOf(notesPrefs.paper) + 1) % order.length];
+  saveNotesPrefs();
+  updateDrawToolbarUI();
+}
+
+function resolveInkColor() {
+  if (notesPrefs.color === "auto") return getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim() || "#0f172a";
+  return notesPrefs.color;
+}
+
+function initNotesCanvasOnce() {
+  if (notesCanvasReady) return;
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  notesCanvasReady = true;
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+  }
+  canvas.addEventListener("pointerdown", e => {
+    if (notesPrefs.pencilOnly && e.pointerType !== "pen") return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    drawUndoStack.push(canvas.toDataURL("image/png"));
+    if (drawUndoStack.length > 15) drawUndoStack.shift();
+    isDrawing = true;
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (notesPrefs.tool === "eraser") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 24;
+      ctx.globalAlpha = 1;
+    } else if (notesPrefs.tool === "marker") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = resolveInkColor();
+      ctx.lineWidth = 18;
+      ctx.globalAlpha = 0.25;
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = resolveInkColor();
+      const pressure = (e.pointerType === "pen" && e.pressure > 0) ? (0.65 + e.pressure * 1.1) : 1;
+      ctx.lineWidth = 3.2 * pressure;
+      ctx.globalAlpha = 1;
+    }
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!isDrawing) return;
+    if (notesPrefs.pencilOnly && e.pointerType !== "pen") return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  });
+  function endStroke() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    saveDrawToStorage();
+  }
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+  loadDrawFromStorage(currentNotesScope || getCurrentNotesScope().key);
+}
+
+function saveDrawToStorage() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !currentNotesScope) return;
+  try {
+    localStorage.setItem(notesDrawKey(currentNotesScope), canvas.toDataURL("image/png"));
+    const st = document.getElementById("notesSaveStatus");
+    if (st) st.textContent = "Tekening opgeslagen";
+    renderSidebar();
+    syncNotesScope(false);
+  } catch {}
+}
+function loadDrawFromStorage(scopeKey) {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawUndoStack = [];
+  try {
+    const data = localStorage.getItem(notesDrawKey(scopeKey));
+    if (data) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0);
+      img.src = data;
+    }
+  } catch {}
+}
+function undoDraw() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas || !drawUndoStack.length) return;
+  const prev = drawUndoStack.pop();
+  const ctx = canvas.getContext("2d");
+  const img = new Image();
+  img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); saveDrawToStorage(); };
+  img.src = prev;
+}
+function clearDrawCanvas() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  if (!confirm("Tekening voor dit onderdeel wissen?")) return;
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  try { localStorage.removeItem(notesDrawKey(currentNotesScope)); } catch {}
+  renderSidebar();
+  syncNotesScope(false);
+}
+function downloadDrawPng() {
+  const canvas = document.getElementById("notesCanvas");
+  if (!canvas) return;
+  const tmp = document.createElement("canvas");
+  tmp.width = canvas.width; tmp.height = canvas.height;
+  const tctx = tmp.getContext("2d");
+  tctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#ffffff";
+  tctx.fillRect(0, 0, tmp.width, tmp.height);
+  tctx.drawImage(canvas, 0, 0);
+  const a = document.createElement("a");
+  a.download = `${NOTES_SUBJECT}_${currentNotesScope || "notitie"}.png`;
+  a.href = tmp.toDataURL("image/png");
+  a.click();
+}
+function exportSubjectNotes() {
+  let out = `=== Notities ${COURSE_META.shortTitle} (HOGENT 26/27) ===\n\n`;
+  for (const p of COURSE_PARTS) {
+    const txt = (localStorage.getItem(notesTextKey("part_" + p.id)) || "").trim();
+    if (txt) out += `--- Deel ${p.id}: ${p.shortTitle} ---\n${txt}\n\n`;
+  }
+  const ex = (localStorage.getItem(notesTextKey("exam")) || "").trim();
+  if (ex) out += `--- Eindexamen Mix ---\n${ex}\n\n`;
+  const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${NOTES_SUBJECT}_notities.txt`;
+  a.click();
+}
+
+// Zijmenu altijd sluitbaar op iPad (ook in split-screen & landscape)
+const SIDEBAR_COLLAPSED_KEY = "hogent_sidebar_collapsed_v1";
+let sidebarCollapsed = (() => {
+  try { return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1"; } catch { return false; }
+})();
+let sidebarDrawerOpen = false;
+
+function isSidebarDrawerMode() {
+  return (typeof window !== "undefined" && window.innerWidth <= 900) || (notesPrefs.open && notesPrefs.wide);
+}
+function applySidebarLayout() {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("mobileOverlay");
+  const menuBtn = document.getElementById("sidebarMenuBtn");
+  if (!sb) return;
+  const drawerMode = isSidebarDrawerMode();
+  if (drawerMode) {
+    sb.style.display = "";
+    sb.classList.toggle("collapsed", !sidebarDrawerOpen);
+    sb.classList.toggle("drawer-open", sidebarDrawerOpen);
+    sb.classList.toggle("open", sidebarDrawerOpen);
+    if (ov) ov.classList.toggle("hidden", !sidebarDrawerOpen);
+  } else {
+    sidebarDrawerOpen = false;
+    sb.classList.remove("drawer-open", "open");
+    sb.style.display = "";
+    sb.classList.toggle("collapsed", sidebarCollapsed);
+    if (ov) ov.classList.add("hidden");
+  }
+  if (menuBtn) {
+    const isVisible = drawerMode ? sidebarDrawerOpen : !sidebarCollapsed;
+    menuBtn.textContent = isVisible ? "✕ Menu" : "☰ Menu";
+    menuBtn.setAttribute("aria-expanded", String(isVisible));
+  }
+}
+function closeSidebarExplicit() {
+  if (isSidebarDrawerMode()) sidebarDrawerOpen = false;
+  else { sidebarCollapsed = true; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "1"); } catch {} }
+  applySidebarLayout();
+}
+function toggleSidebarExplicit() {
+  if (isSidebarDrawerMode()) sidebarDrawerOpen = !sidebarDrawerOpen;
+  else { sidebarCollapsed = !sidebarCollapsed; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, sidebarCollapsed ? "1" : "0"); } catch {} }
+  applySidebarLayout();
+}
+const _origToggleSidebar = toggleSidebar;
+toggleSidebar = function(open) {
+  if (typeof open === "undefined") { toggleSidebarExplicit(); return; }
+  if (open) {
+    if (isSidebarDrawerMode()) sidebarDrawerOpen = true;
+    else { sidebarCollapsed = false; try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "0"); } catch {} }
+  } else {
+    sidebarDrawerOpen = false;
+  }
+  applySidebarLayout();
+};
+window.addEventListener("resize", () => applySidebarLayout());
+
+/* ============================================================================
+   DOCENT-AUDIO SPELER (4 natuurlijke stemmen + volledige tekst & tabellen)
+   ============================================================================ */
+const AUDIO_VOICES = [
+  { id: "fenna", label: "Fenna · Nederlands (natuurlijk)" },
+  { id: "emma",  label: "Emma · Warm & zacht" },
+  { id: "brian", label: "Brian · Rustige mannenstem" },
+  { id: "dena",  label: "Dena · Vlaams (HOGENT)" }
+];
+const AUDIO_VOICE_KEY = "hogent_audio_voice_v2";
+const AUDIO_SPEED_KEY = "hogent_audio_speed_v1";
+const AUDIO_SPEEDS = [0.85, 1, 1.15, 1.25, 1.5];
+const AUDIO_REMOTE_BASE = "https://seppex05-afk.github.io/hogent-studieomgeving/audio";
+const AUDIO_CACHE_V = "v2";
+
+const AUDIO_TIMESTAMPS = {"fenna":{"1":{"intro":0.0,"sec_0":34.5,"sec_1":162.8,"traps":271.7},"2":{"intro":0.0,"sec_0":36.5,"sec_1":206.1,"traps":281.6},"3":{"intro":0.0,"sec_0":39.6,"traps":244.5},"4":{"intro":0.0,"sec_0":39.6,"traps":211.2},"5":{"intro":0.0,"sec_0":37.5,"traps":231.3},"6":{"intro":0.0,"sec_0":37.4,"sec_1":145.6,"traps":202.5},"7":{"intro":0.0,"sec_0":39.5,"traps":175.2}},"emma":{"1":{"intro":0.0,"sec_0":32.0,"sec_1":149.9,"traps":246.3},"2":{"intro":0.0,"sec_0":34.8,"sec_1":193.9,"traps":263.8},"3":{"intro":0.0,"sec_0":36.4,"traps":229.0},"4":{"intro":0.0,"sec_0":37.8,"traps":205.8},"5":{"intro":0.0,"sec_0":33.8,"traps":204.6},"6":{"intro":0.0,"sec_0":34.6,"sec_1":137.3,"traps":190.2},"7":{"intro":0.0,"sec_0":34.0,"traps":151.3}},"brian":{"1":{"intro":0.0,"sec_0":33.6,"sec_1":155.8,"traps":254.4},"2":{"intro":0.0,"sec_0":35.5,"sec_1":199.4,"traps":271.0},"3":{"intro":0.0,"sec_0":37.1,"traps":232.2},"4":{"intro":0.0,"sec_0":38.2,"traps":204.8},"5":{"intro":0.0,"sec_0":38.0,"traps":217.6},"6":{"intro":0.0,"sec_0":36.0,"sec_1":145.4,"traps":198.9},"7":{"intro":0.0,"sec_0":41.7,"traps":169.7}},"dena":{"1":{"intro":0.0,"sec_0":30.6,"sec_1":144.4,"traps":238.8},"2":{"intro":0.0,"sec_0":32.2,"sec_1":187.8,"traps":256.3},"3":{"intro":0.0,"sec_0":34.6,"traps":216.1},"4":{"intro":0.0,"sec_0":36.5,"traps":196.0},"5":{"intro":0.0,"sec_0":34.4,"traps":215.5},"6":{"intro":0.0,"sec_0":33.7,"sec_1":136.3,"traps":189.4},"7":{"intro":0.0,"sec_0":35.3,"traps":162.0}}};
+const TEACHER_SCRIPTS = {"1": "Welkom bij Deel 1: Inleiding Databanken, D-B-M-S en Verzamelingen/Relaties.\n\nEerst even het grote plaatje. Waarom bewaren bedrijven hun data in een D-B-M-S (zoals MySQL) in plaats van in losse Excel- of tekstbestanden? Omdat een D-B-M-S redundantie, inconsistentie en gelijktijdige toegang netjes oplost. Daarnaast leer je de wiskundige basis van relationele databanken: verzamelingen en relaties!\n\n1. Klassieke Bestanden versus D-B-M-S en Soorten Databanken.\n\nBij klassieke bestanden (bijvoorbeeld aparte CSV- of Excel-bestanden per afdeling) staat hetzelfde klantadres op 5 plaatsen. Verhuist de klant, dan krijg je data-inconsistentie (tegenstrijdige gegevens). Een D-B-M-S (Database Management System) beheert één centrale databank met strikte regels.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nVoordeel / Type: Minder redundantie en hogere integriteit. Uitleg in gewone taal: Elk gegeven wordt idealiter op één plek opgeslagen en bewaakt met sleutels en constraints (geen ongeldige data).\n\nVoordeel / Type: Data-onafhankelijkheid. Uitleg in gewone taal: Applicaties hoeven niet te weten hoe bytes fysiek op schijf staan. je kunt de structuur aanpassen zonder elk programma te herschrijven.\n\nVoordeel / Type: Gelijktijdigheid (Concurrency) en ACID. Uitleg in gewone taal: Honderden gebruikers lezen/schrijven tegelijk zonder elkaar te overschrijven (transacties zijn Atomair, Consistent, Geïsoleerd en Duurzaam).\n\nVoordeel / Type: Relationele D-B-M-S (R-D-B-M-S). Uitleg in gewone taal: Data in tabellen (rijen en kolommen) gekoppeld via sleutels (primaire sleutel/vreemde sleutel) + S-Q-L: bijvoorbeeld MySQL, PostgreSQL, Oracle, S-Q-L Server.\n\nVoordeel / Type: NoSQL-databanken. Uitleg in gewone taal: Voor ongestructureerde of enorme data: Document (MongoDB), Key-Value (Redis), Column-family (Cassandra), Graph (Neo4j).\n\n2. Verzamelingenleer en Eigenschappen van Relaties.\n\nEen relationele tabel is wiskundig een relatie: een deelverzameling van het cartesiaans product A maal B (alle mogelijke koppels (a, b)). Voor een relatie R op één verzameling A test HOGENT drie kerneigenschappen:.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nEigenschap van relatie R op A: Reflexief. Definitie: Elk element staat in relatie met zichzelf: ∀a behoort tot A: (a, a) behoort tot R. Eenvoudig voorbeeld: kleiner dan of gelijk aan is reflexief (5 kleiner dan of gelijk aan 5). < is NIET reflexief.\n\nEigenschap van relatie R op A: Symmetrisch. Definitie: Als a R b, dan altijd ook b R a. Eenvoudig voorbeeld: 'is buur van' is symmetrisch. 'is ouder van' NIET.\n\nEigenschap van relatie R op A: Antisymmetrisch. Definitie: Als a R b én b R a, dan MOET a = b. Eenvoudig voorbeeld: kleiner dan of gelijk aan is antisymmetrisch (als a kleiner dan of gelijk aan b en b kleiner dan of gelijk aan a, dan a = b).\n\nEigenschap van relatie R op A: Transitief. Definitie: Als a R b én b R c, dan ook a R c. Eenvoudig voorbeeld: < en kleiner dan of gelijk aan zijn transitief (2 < 5 en 5 < 9 ⇒ 2 < 9).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nAntisymmetrisch is NIET het tegenovergestelde van symmetrisch! De gelijkheidsrelatie = is bijvoorbeeld zowel symmetrisch als antisymmetrisch!\n\nCartesiaans product grootte: als |A| = 3 en |B| = 4, dan heeft A maal B exact 3 maal 4 = 12 koppels (NIET 3 + 4 = 7!).\n\nDatabase versus D-B-M-S: de database is de verzameling gegevens zelf. het D-B-M-S (bijvoorbeeld MySQL) is de software die de database beheert.\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "2": "Welkom bij Deel 2: Conceptueel Modelleren — (E)E-R-D, Cardinaliteiten en Subtypes.\n\nEerst even het grote plaatje. In een (E)E-R-D vertaal je een tekstuele beschrijving (zoals het HOGENT-examen Kinderdagverblijf!) naar entiteitstypes, attributen, relaties en exacte cardinaliteiten (min, max). Leer ook zwakke entiteiten en specialisatie/generalisatie (disjoint vs overlapping, total vs partial)!\n\n1. Bouwstenen van een E-R-D en Cardinaliteiten lezen.\n\nEen entiteitstype (rechthoek, enkelvoud, bijvoorbeeld Kind, Reservering, Dagverblijf) is iets waarover je data wilt bijhouden. Een relatie verbindt entiteitstypes en heeft aan beide kanten een cardinaliteit: minimaal (0 = optioneel, 1 = verplicht) en maximaal (1 of N / * = meerdere).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nE-R-D-begrip: Sleutelattribuut (onderstreept). Betekenis: Identificeert elke instantie uniek. Voorbeeld uit HOGENT Kinderdagverblijf: kindNr, reserveringId.\n\nE-R-D-begrip: Samengesteld attribuut. Betekenis: Bestaat uit deelattributen. Voorbeeld uit HOGENT Kinderdagverblijf: adres (straat, nummer, postcode, gemeente).\n\nE-R-D-begrip: Meerwaardig attribuut (dubbele ovaal). Betekenis: Kan meerdere waarden tegelijk hebben per entiteit. Voorbeeld uit HOGENT Kinderdagverblijf: telefoonnummers of allergieën van een kind.\n\nE-R-D-begrip: Afgeleid attribuut (stippelovaal). Betekenis: Wordt berekend uit andere attributen (niet opslaan!). Voorbeeld uit HOGENT Kinderdagverblijf: leeftijd (afgeleid uit geboortedatum).\n\nE-R-D-begrip: Zwakke entiteit (dubbele rechthoek). Betekenis: Heeft geen eigen volledige primaire sleutel en kan niet bestaan zonder eigenaar-entiteit. Voorbeeld uit HOGENT Kinderdagverblijf: Kamer (enkel uniek via hotelId + kamernr).\n\nLaten we dit rustig stap voor stap overlopen.\n\nLees HOGENT-examenopgaven zin voor zin! 'Een reservering is altijd gekoppeld aan één kind en kan slechts voor één dagverblijf tegelijk gelden. Per kind kunnen er meerdere reserveringen voorkomen.', wat geeft: Relatie Kind — Reservering is 1:N (één kind heeft 0.N of 1.N reserveringen. elke reservering hoort bij exact 1 kind!).\n\nRelatie-attribuut herkennen: hoort een gegeven zoals aantalUren of score niet bij Student alleen en niet bij Vak alleen, maar bij de combinatie (M:N)? Dan is het een attribuut op de relatie!\n\n2. Enhanced E-R-D (E-E-R-D): Specialisatie en Generalisatie.\n\nWanneer subtypes gemeenschappelijke attributen delen met een supertype (bijvoorbeeld Persoon, wat geeft: Student en Docent), gebruik je E-E-R-D-specialisatie met twee belangrijke constraints:.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nE-E-R-D-constraint: Disjointness (mag je meerdere subtypes tegelijk zijn?). Twee keuzes: d (disjoint) versus o (overlapping). Betekenis: Disjoint (d): hoogstens één subtype (bijvoorbeeld Hond OF Kat). Overlapping (o): mag meerdere tegelijk zijn (bijvoorbeeld Student én Medewerker).\n\nE-E-R-D-constraint: Completeness (moet elk supertype een subtype zijn?). Twee keuzes: Total (dubbele lijn) versus Partial (enkele lijn). Betekenis: Total: elk supertype MOET tot minstens één subtype behoren. Partial: mag ook enkel supertype zijn.\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nAfgeleide attributen gewoon opslaan: leeftijd of totaalprijs zijn afgeleide attributen — ze verouderen zodra de tijd of een regel verandert!\n\nOptioneel (0) versus Verplicht (1) verkeerd lezen: lees zorgvuldig of een tekst zegt 'kan hebben' (min = 0) of 'moet altijd hebben' (min = 1)!\n\nDisjoint versus Total verwarren: Disjoint/Overlapping gaat over 'mag je er 2 tegelijk zijn?'. Total/Partial gaat over 'moet je er minstens 1 zijn?'.\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "3": "Welkom bij Deel 3: Omzetten van (E)E-R-D naar Relationeel Datamodel (primaire sleutel en vreemde sleutel).\n\nEerst even het grote plaatje. Zodra je (E)E-R-D klaar is, zet je het via 6 vaste, mechanische regels om naar tabellen met primaire sleutels (primaire sleutel) en vreemde sleutels (vreemde sleutel / VS). Onthoud de twee gouden regels: bij 1:N komt de vreemde sleutel ALTIJD aan de N-kant, en bij M:N maak je ALTIJD een aparte koppeltabel!\n\n1. De 6 gouden omzettingsregels van (E)E-R-D, wat geeft: Tabellen.\n\nOp het HOGENT-examen schrijf je een relationeel model als Tabelnaam(pk, kolom1, fk*) met eronder de Integriteitsregels (IR) die zeggen naar welke tabel elke vreemde sleutel (VS/vreemde sleutel) verwijst.\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nConstructie in (E)E-R-D: Gewone sterke entiteit. Exacte vertaling naar Relationeel Model: Wordt 1 tabel. enkelvoudige attributen worden kolommen. sleutelattribuut wordt primaire sleutel. (Samengesteld attribuut, wat geeft: splits in losse kolommen!).\n\nConstructie in (E)E-R-D: 1: N relatie. Exacte vertaling naar Relationeel Model: vreemde sleutel komt aan de N-kant! (Bv. 1 Kind: N Reserveringen, wat geeft: Reservering krijgt vreemde sleutel kindNr).\n\nConstructie in (E)E-R-D: M: N relatie. Exacte vertaling naar Relationeel Model: Maak een aparte koppeltabel met de primaire sleutel's van beide kanten als vreemde sleutel's (samen vormen ze meestal de samengestelde primaire sleutel) + eventuele relatie-attributen!\n\nConstructie in (E)E-R-D: 1: 1 relatie. Exacte vertaling naar Relationeel Model: Zet vreemde sleutel liefst aan de kant met verplichte deelname (min=1) (voorkomt veel NULL-waarden!) en maak de vreemde sleutel UNIQUE.\n\nConstructie in (E)E-R-D: Meerwaardig attribuut. Exacte vertaling naar Relationeel Model: Wordt een aparte tabel met (vreemde sleutel naar eigenaar + het attribuut) samen als samengestelde primaire sleutel!\n\nConstructie in (E)E-R-D: Zwakke entiteit. Exacte vertaling naar Relationeel Model: Krijgt de primaire sleutel van de eigenaar als vreemde sleutel mee, en vormt samen met haar eigen partiële sleutel de samengestelde primaire sleutel.\n\nLaten we dit rustig stap voor stap overlopen.\n\nReferentiële integriteit (Foreign Key constraint): een vreemde sleutel-waarde moet altijd óf bestaan als primaire sleutel in de tabel waarnaar verwezen wordt, óf NULL zijn (als de relatie optioneel is). Je kunt dus geen Reservering aanmaken voor een onbestaand kindNr = 999!\n\nSupertype/Subtype (E-E-R-D) omzetten — 3 opties: (A) 1 tabel voor supertype + 1 tabel per subtype (elk met dezelfde primaire sleutel als vreemde sleutel naar supertype — werkt altijd!), (B) enkel subtypetabellen (enkel bij Disjoint + Total!), (C) 1 grote tabel met type-kolom (veel NULLs, enkel bij kleine disjoint subtypes).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nvreemde sleutel aan de 1-kant zetten bij 1:N: GROOTSTE FOUT op het examen! Als je reserveringId in tabel Kind zet, kan een kind maar één reservering hebben. De vreemde sleutel staat ALTIJD aan de N-kant (Reservering.kindNr)!\n\nM:N zonder koppeltabel oplossen: onmogelijk in een relationele databank! Maak altijd een derde tabel (bijvoorbeeld BestelRegel(bestelNr, artCode, aantal)).\n\nMeerwaardig attribuut als komma-tekst opslaan (bijvoorbeeld 'pinda, melk'): verboden! Dat schendt meteen de 1e normaalvorm. maak een aparte tabel.\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "4": "Welkom bij Deel 4: Normalisatie (nulde normaalvorm, wat geeft: eerste normaalvorm, wat geeft: tweede normaalvorm, wat geeft: derde normaalvorm) stap voor stap.\n\nEerst even het grote plaatje. Normalisatie elimineert redundantie en update-/insert-/delete-anomalieën in 3 glasheldere stappen. Onthoud de beroemde spreuk: 'Elk niet-sleutelattribuut hangt af van de sleutel (eerste normaalvorm), de HELE sleutel (tweede normaalvorm), en NIETS ANDERS DAN de sleutel (derde normaalvorm)!'.\n\n1. De 3 Normaalvormen (eerste normaalvorm, tweede normaalvorm, derde normaalvorm) helder uitgelegd.\n\nEen functionele afhankelijkheid A, wat geeft: B betekent: als ik waarde A ken, ligt waarde B uniek vast (bijvoorbeeld postcode, wat geeft: gemeente, kamernr, wat geeft: aantalBedden).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nNormaalvorm: eerste normaalvorm (Eerste Normaalvorm). Voorwaarde (wat moet weg?): Alle waarden zijn atomair: géén herhalende groepen en géén meerdere waarden in één cel. Hoe herken en los je het op?: Zie je herhalende groepen (bijvoorbeeld meerdere gasten of maaltijden per boeking)? Splits ze af naar een eigen tabel en neem de primaire sleutel van de hoofdtabel mee!\n\nNormaalvorm: tweede normaalvorm (Tweede Normaalvorm). Voorwaarde (wat moet weg?): In eerste normaalvorm + géén partiële afhankelijkheden (een niet-sleutelattribuut mag NIET afhangen van slechts een deel van een samengestelde primaire sleutel!). Hoe herken en los je het op?: Enkel mogelijk bij een samengestelde primaire sleutel (bijvoorbeeld (dag, kamernr))! Hangt uitzicht enkel af van kamernr en niet van dag? Splits af naar Kamer(kamernr, aantalBedden, uitzicht)!\n\nNormaalvorm: derde normaalvorm (Derde Normaalvorm). Voorwaarde (wat moet weg?): In tweede normaalvorm + géén transitieve afhankelijkheden (een niet-sleutelattribuut mag NIET afhangen van een ander niet-sleutelattribuut!). Hoe herken en los je het op?: Voorbeeld: in Klant(klantNr, naam, postcode, gemeente) geldt klantNr, wat geeft: postcode, wat geeft: gemeente! Splits af naar Gemeente(postcode, gemeente)!\n\nLaten we dit rustig stap voor stap overlopen.\n\nSnelle examencheck op tweede normaalvorm: heeft een tabel een enkelvoudige primaire sleutel (slechts 1 kolom onderstreept)? Dan is ze vanuit eerste normaalvorm automatisch al in tweede normaalvorm (er kan geen deel van 1 kolom zijn!). Controleer dan meteen op derde normaalvorm!\n\nWaarom doen we dit? Zonder normalisatie krijg je 3 anomalieën: Update-anomalie (gemeente op 100 rijen moeten aanpassen), Insert-anomalie (geen nieuwe kamer kunnen toevoegen zonder boeking) en Delete-anomalie (laatste boeking verwijderen wist meteen de kamerinfo!).\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\ntweede normaalvorm en derde normaalvorm door elkaar halen: afhankelijk van een deel van de samengestelde primaire sleutel = schending tweede normaalvorm. Afhankelijk van een niet-sleutelattribuut = schending derde normaalvorm!\n\nVergeten de vreemde sleutel achter te laten bij derde normaalvorm-afsplitsing: als je postcode, wat geeft: gemeente afsplitst uit Klant, MOET postcode als vreemde sleutel in Klant blijven staan (anders weet je niet meer waar de klant woont!).\n\nderde normaalvorm zeggen als er nog herhalende groepen zijn: derde normaalvorm vereist dat eerste normaalvorm én tweede normaalvorm óók vervuld zijn!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "5": "Welkom bij Deel 5: Basis S-Q-L Querying in MySQL (SELECT, FROM, WHERE, ORDER BY).\n\nEerst even het grote plaatje. In S-Q-L schrijf je vragen (queries) altijd in vaste volgorde: SELECT, wat geeft: FROM, wat geeft: WHERE, wat geeft: ORDER BY. Let op echte HOGENT-klassiekers uit de Planten-workshop: DISTINCT, LIKE '%bloem', IN (.), IS NULL (nooit = NULL!) en sorteren op meerdere kolommen!\n\n1. De essentiële S-Q-L-clausules en operatoren (HOGENT Planten).\n\nOnthoud de vaste schrijfvolgorde van een basisquery: SELECT. FROM. WHERE. ORDER BY. (Intern voert MySQL eerst FROM uit, dan WHERE, dan SELECT en als laatste ORDER BY!).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nClausule / Operator: SELECT DISTINCT. Wat doet het?: Verwijdert dubbele rijen uit het resultaat. Voorbeeld uit HOGENT Workshop Planten: SELECT DISTINCT levCode FROM bestellingen.\n\nClausule / Operator: WHERE. LIKE. Wat doet het?: Tekstpatroon: % = 0 of meer tekens, _ = exact 1 teken. Voorbeeld uit HOGENT Workshop Planten: WHERE naam LIKE '%bloem' (eindigt op bloem!).\n\nClausule / Operator: WHERE. IN (.). Wat doet het?: Korte notatie voor meerdere OR-waarden. Voorbeeld uit HOGENT Workshop Planten: WHERE woonplaats IN ('Antwerpen', 'Heusden', 'Leuven').\n\nClausule / Operator: WHERE. BETWEEN a AND b. Wat doet het?: Grenzen inclusief (a kleiner dan of gelijk aan x kleiner dan of gelijk aan b). Voorbeeld uit HOGENT Workshop Planten: WHERE prijs BETWEEN 5 AND 15.\n\nClausule / Operator: IS NULL / IS NOT NULL. Wat doet het?: Test of een cel leeg (onbekend) is. Voorbeeld uit HOGENT Workshop Planten: WHERE bl_b IS NULL (NOOIT = NULL!).\n\nClausule / Operator: ORDER BY k1 DESC, k2 ASC. Wat doet het?: Sorteer dalend op k1. bij gelijkheid stijgend op k2. Voorbeeld uit HOGENT Workshop Planten: ORDER BY woonplaats DESC, naam.\n\nLaten we dit rustig stap voor stap overlopen.\n\nWaarom faalt WHERE bl_b = NULL altijd? In S-Q-L betekent NULL 'onbekend'. Is 'onbekend = onbekend'? Het antwoord in 3-waardige logica is UNKNOWN (niet TRUE!), dus je krijgt 0 rijen! Gebruik ALTIJD IS NULL of IS NOT NULL.\n\nHaakjes bij AND en OR! AND heeft voorrang op OR! Schrijf bij combinaties zoals '(bloei in april OF mei) EN prijs < 10' altijd haakjes: WHERE (bl_b = 4 OR bl_b = 5) AND prijs < 10.\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\n= NULL schrijven in plaats van IS NULL: geeft stilzwijgend 0 rijen terug zonder syntaxfout — beruchte examenvall!\n\nAND voorrang op OR vergeten: zonder haakjes leest S-Q-L A OR B AND C als A OR (B AND C)!\n\nLIKE wildcards verwarren met Linux: in S-Q-L is '0 of meer tekens' % (niet *) en 'exact 1 teken' _ (niet?)!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "6": "Welkom bij Deel 6: Aggregatiefuncties, GROUP BY, HAVING en Tabellen Koppelen (JOIN).\n\nEerst even het grote plaatje. Wil je per plantensoort het aantal planten en de gemiddelde prijs berekenen? Dan gebruik je GROUP BY en aggregatiefuncties (COUNT, SUM, AVG, MIN, MAX). Ken het levensbelangrijke verschil tussen WHERE (filtert rijen vóór groeperen) en HAVING (filtert groepen ná groeperen!), plus INNER vs LEFT JOIN!\n\n1. Aggregatiefuncties, GROUP BY en HAVING versus WHERE.\n\nDe volledige S-Q-L-volgorde is: SELECT, wat geeft: FROM, wat geeft: JOIN, wat geeft: WHERE, wat geeft: GROUP BY, wat geeft: HAVING, wat geeft: ORDER BY. Onthoud de keiharde S-Q-L-regel: elke gewone kolom in SELECT (buiten COUNT/SUM/AVG/MIN/MAX) MOET ook in GROUP BY staan!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nClausule / Functie: COUNT(*) versus COUNT(kolom). Wat doet het?: Telt alle rijen versus telt enkel rijen waar kolom IS NOT NULL. Let op!: COUNT(bl_b) slaat planten met NULL over. COUNT(*) telt élke rij!\n\nClausule / Functie: SUM / AVG / MIN / MAX. Wat doet het?: Som, gemiddelde, minimum, maximum over een groep. Let op!: AVG(kolom) negeert NULL-waarden (telt ze niet mee in de noemer!).\n\nClausule / Functie: WHERE. Wat doet het?: Filtert individuele rijen VÓÓR GROUP BY. Let op!: Mag NOOIT een aggregatiefunctie zoals COUNT(*) bevatten!\n\nClausule / Functie: HAVING. Wat doet het?: Filtert samengevoegde groepen NÁ GROUP BY. Let op!: Gebruik voor voorwaarden op groepen zoals HAVING COUNT(*) groter dan of gelijk aan 2!\n\n2. Tabellen combineren met INNER JOIN versus LEFT OUTER JOIN.\n\nOm kolommen uit twee tabellen samen te tonen (bijvoorbeeld plantnaam + naam van de leverancier), koppel je ze via de vreemde sleutel en primaire sleutel met JOIN. ON!\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nJoin-type: INNER JOIN (of kortweg JOIN). Welke rijen krijg je terug?: Enkel de rijen die een match hebben in beide tabellen (bijvoorbeeld leveranciers mét planten).\n\nJoin-type: LEFT JOIN (Left Outer Join). Welke rijen krijg je terug?: ALLE rijen van de linker tabel, ook als er geen match is rechts (kolommen van rechts worden dan NULL!). Ideaal om bijvoorbeeld leveranciers zonder planten te vinden via WHERE p.artcode IS NULL!\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nWHERE COUNT(*) > 2 schrijven: CRASH / S-Q-L-fout! Voorwaarden op aggregatiefuncties horen ALTIJD in HAVING!\n\nCOUNT(*) versus COUNT(kolom) verwarren: bij een LEFT JOIN om 'aantal bestellingen per klant' te tellen, geeft COUNT(*) foutief 1 voor een klant zonder bestellingen! Gebruik daar COUNT(b.bestelNr) zodat het netjes 0 wordt!\n\nJoin-voorwaarde (ON) vergeten: zonder ON krijg je een cartesiaans product (elke plant gecombineerd met elke leverancier!).\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!", "7": "Welkom bij Deel 7: Databankstructuur (D-D-L) en Data Bijwerken (D-M-L) in MySQL.\n\nEerst even het grote plaatje. D-D-L (Data Definition Language: CREATE, ALTER, DROP) beheert de structuur van tabellen en hun constraints (PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, AUTO_INCREMENT). D-M-L (Data Manipulation Language: INSERT, UPDATE, DELETE) bewerkt de rijen — vergeet NOOIT je WHERE-clausule bij UPDATE of DELETE!\n\n1. D-D-L: CREATE TABLE, Constraints en ALTER/DROP (HOGENT WorkshopDDL).\n\nBij HOGENT schrijf je constraints proper met een naam volgens het patroon CONSTRAINT PK_Tabel PRIMARY KEY(.) en CONSTRAINT FK_Tabel_Doel FOREIGN KEY(.) REFERENCES Doel(.).\n\nLaten we dit overzicht rustig rij per rij doornemen.\n\nD-D-L / D-M-L commando: CREATE TABLE. Wat doet het?: Maakt een nieuwe tabel met datatypes en constraints. Syntaxisvoorbeeld: INT, VARCHAR(50), DECIMAL(8,2), DATE.\n\nD-D-L / D-M-L commando: ALTER TABLE. Wat doet het?: Voegt kolom/constraint toe of wijzigt tabel. Syntaxisvoorbeeld: ALTER TABLE Speler ADD COLUMN Email VARCHAR(120) UNIQUE.\n\nD-D-L / D-M-L commando: DROP TABLE. Wat doet het?: Verwijdert volledige tabel inclusief data! Syntaxisvoorbeeld: DROP TABLE IF EXISTS Speler. (eerst kindtabel met vreemde sleutel droppen!).\n\nD-D-L / D-M-L commando: INSERT INTO. Wat doet het?: Voegt één of meer nieuwe rijen toe. Syntaxisvoorbeeld: INSERT INTO Spel (Naam) VALUES ('Catan').\n\nD-D-L / D-M-L commando: UPDATE. SET. WHERE. Wat doet het?: Wijzigt bestaande rijen. Syntaxisvoorbeeld: UPDATE planten SET prijs = prijs * 1.10 WHERE soort = 'bloem'.\n\nD-D-L / D-M-L commando: DELETE FROM. WHERE. Wat doet het?: Verwijdert specifieke rijen (structuur blijft bestaan!). Syntaxisvoorbeeld: DELETE FROM planten WHERE artcode = 105.\n\nTot slot, let extra goed op deze typische HOGENT examenvalkuilen.\n\nUPDATE of DELETE ZONDER WHERE: past álle rijen in de tabel aan of wist de hele tabel leeg! Controleer je WHERE altijd eerst met een SELECT.\n\nDROP TABLE versus DELETE FROM: DELETE wist enkel de rijen (tabel blijft bestaan). DROP TABLE verwijdert de hele tabeldefinitie!\n\nVolgorde bij CREATE TABLE en DROP TABLE met vreemde sleutel's: maak altijd eerst de ouder-tabel (waarnaar verwezen wordt) aan vóór de kind-tabel. bij DROP TABLE net omgekeerd (eerst kind-tabel, dan ouder-tabel)!\n\nZo, je hebt nu heel dit hoofdstuk rustig doorgenomen. Veel succes met de quizvragen!"};
+
+let audioPartLoaded = null;
+let audioVoiceLoaded = null;
+let audioShowTranscript = false;
+let audioLoading = false;
+let audioErrorMsg = "";
+let audioPendingSeek = null;
+let audioPendingRatio = null;
+
+function getAudioVoice() {
+  try {
+    const v = localStorage.getItem(AUDIO_VOICE_KEY);
+    if (AUDIO_VOICES.some(x => x.id === v)) return v;
+  } catch {}
+  return "fenna";
+}
+function getAudioSpeed() {
+  try {
+    const v = parseFloat(localStorage.getItem(AUDIO_SPEED_KEY));
+    return AUDIO_SPEEDS.includes(v) ? v : 1;
+  } catch { return 1; }
+}
+function getAudioUrl(partId, voiceId) {
+  const rel = `audio/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+  const onPages = (typeof location !== "undefined") && (location.hostname === "seppex05-afk.github.io");
+  return onPages ? rel : `${AUDIO_REMOTE_BASE}/${NOTES_SUBJECT}/${voiceId}/deel${partId}.mp3?v=${AUDIO_CACHE_V}`;
+}
+function applyPendingSeek(el) {
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+  if (audioPendingSeek !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingSeek));
+    audioPendingSeek = null;
+    try { el.currentTime = target; } catch {}
+  } else if (audioPendingRatio !== null) {
+    const target = Math.max(0, Math.min(el.duration - 0.1, audioPendingRatio * el.duration));
+    audioPendingRatio = null;
+    try { el.currentTime = target; } catch {}
+  }
+}
+function getTeacherAudioEl() {
+  let el = document.getElementById("teacherAudio");
+  if (!el) {
+    el = document.createElement("audio");
+    el.id = "teacherAudio";
+    el.preload = "metadata";
+    document.body.appendChild(el);
+    el.addEventListener("timeupdate", updateTeacherAudioUI);
+    el.addEventListener("loadedmetadata", () => { applyPendingSeek(el); updateTeacherAudioUI(); });
+    el.addEventListener("canplay", () => { applyPendingSeek(el); audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("waiting", () => { audioLoading = true; updateTeacherAudioUI(); });
+    el.addEventListener("playing", () => { audioLoading = false; audioErrorMsg = ""; updateTeacherAudioUI(); });
+    el.addEventListener("play", () => { audioErrorMsg = ""; updateTeacherAudioUI(); });
+    el.addEventListener("pause", () => { audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("ended", () => { audioLoading = false; updateTeacherAudioUI(); });
+    el.addEventListener("error", () => {
+      audioLoading = false;
+      if (audioPartLoaded !== null) {
+        audioErrorMsg = "Audio kon niet laden. Controleer je internetverbinding en tik opnieuw op Afspelen.";
+        updateTeacherAudioUI();
+      }
+    });
+  }
+  return el;
+}
+function fmtAudioTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function getActiveAudioSectionLabel(partId) {
+  const el = document.getElementById("teacherAudio");
+  const voice = audioVoiceLoaded || getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || null;
+  if (!el || !offsets || audioPartLoaded !== partId || !isFinite(el.currentTime)) return "";
+  const t = el.currentTime + 0.35;
+  const part = COURSE_PARTS.find(p => p.id === partId);
+  if (!part) return "";
+  const entries = [{ key: "intro", label: "Inleiding & In 30 seconden", t: offsets.intro || 0 }];
+  part.sections.forEach((sec, i) => { const k = "sec_" + i; if (offsets[k] !== undefined) entries.push({ key: k, label: sec.heading, t: offsets[k] }); });
+  if (offsets.traps !== undefined) entries.push({ key: "traps", label: "Examen-valkuilen", t: offsets.traps });
+  let current = entries[0];
+  for (const e of entries) { if (t >= e.t) current = e; }
+  return current ? current.label : "";
+}
+function renderTeacherAudioCard(part) {
+  const el = document.getElementById("teacherAudio");
+  const voice = getAudioVoice();
+  const samePart = audioPartLoaded === part.id && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
+  const speed = getAudioSpeed();
+  const cur = (samePart && el && isFinite(el.currentTime)) ? el.currentTime : 0;
+  const dur = (samePart && el && isFinite(el.duration) && el.duration > 0) ? el.duration : 0;
+  const pct = dur > 0 ? Math.round((cur / dur) * 100) : 0;
+  const script = TEACHER_SCRIPTS[part.id] || "";
+  const activeSec = samePart ? getActiveAudioSectionLabel(part.id) : "";
+  return `
+    <section class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="audioPlayBtn" onclick="toggleTeacherAudio(${part.id})"
+            class="px-3.5 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90 flex items-center gap-1.5">
+            <span>${audioLoading && samePart ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor")}</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <label for="audioVoiceSelect" class="text-xs text-[var(--muted-foreground)] font-medium">Stem:</label>
+            <select id="audioVoiceSelect" onchange="selectAudioVoice(this.value)"
+              class="text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--sidebar)] text-[var(--foreground)] px-2 py-1.5 cursor-pointer">
+              ${AUDIO_VOICES.map(v => `<option value="${v.id}" ${v.id === voice ? "selected" : ""}>${v.label}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button onclick="skipTeacherAudio(-15)" title="15 seconden terug" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">-15s</button>
+          <button onclick="skipTeacherAudio(15)" title="15 seconden vooruit" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold">+15s</button>
+          <button id="audioSpeedBtn" onclick="cycleAudioSpeed()" title="Afspeelsnelheid" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold tabular-nums">${speed}×</button>
+          <button onclick="toggleTeacherTranscript()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${audioShowTranscript ? "Verberg tekst" : "Tekst"}</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <input id="audioSeekBar" type="range" min="0" max="100" value="${pct}" oninput="seekTeacherAudio(this.value)"
+          class="flex-1 accent-[var(--primary)] cursor-pointer" aria-label="Voortgang audio" />
+        <span id="audioTimeText" class="text-xs text-[var(--muted-foreground)] tabular-nums shrink-0">${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}</span>
+      </div>
+      <div id="audioNowPlaying" class="text-xs text-[var(--muted-foreground)]">
+        <span>${activeSec ? `Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(activeSec)}</strong>` : "Volledige uitleg inclusief alle tabellen & stappen — of tik bij een onderdeel op <strong>Lees voor</strong>."}</span>
+      </div>
+      <div id="audioErrorNote" class="${audioErrorMsg ? "" : "hidden"} text-xs text-[var(--error)] font-medium">${escapeHtml(audioErrorMsg)}</div>
+      ${audioShowTranscript && script ? `<div class="text-xs sm:text-sm text-[var(--foreground)] bg-[var(--sidebar)] border border-[var(--border)] rounded-md p-3 leading-relaxed whitespace-pre-line max-h-64 overflow-y-auto">${escapeHtml(script)}</div>` : ""}
+    </section>`;
+}
+function updateTeacherAudioUI() {
+  const el = document.getElementById("teacherAudio");
+  const playBtn = document.getElementById("audioPlayBtn");
+  const seek = document.getElementById("audioSeekBar");
+  const timeEl = document.getElementById("audioTimeText");
+  const speedBtn = document.getElementById("audioSpeedBtn");
+  const nowEl = document.getElementById("audioNowPlaying");
+  const errEl = document.getElementById("audioErrorNote");
+  const voice = getAudioVoice();
+  const samePart = state.view === "part" && audioPartLoaded === state.activePartId && audioVoiceLoaded === voice;
+  const isPlaying = samePart && el && !el.paused;
+  if (playBtn) playBtn.innerHTML = `<span>${(audioLoading && samePart) ? "Laden..." : (isPlaying ? "⏸ Pauzeer" : "▶ Lees hele hoofdstuk voor")}</span>`;
+  if (speedBtn) speedBtn.textContent = getAudioSpeed() + "×";
+  if (errEl) { errEl.textContent = audioErrorMsg || ""; errEl.classList.toggle("hidden", !audioErrorMsg); }
+  if (el && samePart) {
+    const cur = isFinite(el.currentTime) ? el.currentTime : 0;
+    const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 100));
+    if (timeEl) timeEl.textContent = `${fmtAudioTime(cur)} / ${dur > 0 ? fmtAudioTime(dur) : "--:--"}`;
+    if (nowEl) {
+      const secLbl = getActiveAudioSectionLabel(state.activePartId);
+      if (secLbl) nowEl.innerHTML = `<span>Nu aan het voorlezen: <strong class="text-[var(--foreground)]">${escapeHtml(secLbl)}</strong></span>`;
+    }
+  }
+}
+function loadAndPlayTeacherAudio(partId, voiceId, seekSec, ratio) {
+  const el = getTeacherAudioEl();
+  audioErrorMsg = ""; audioLoading = true; audioPartLoaded = partId; audioVoiceLoaded = voiceId;
+  audioPendingSeek = (typeof seekSec === "number") ? seekSec : null;
+  audioPendingRatio = (typeof ratio === "number") ? ratio : null;
+  el.src = getAudioUrl(partId, voiceId);
+  el.load();
+  el.playbackRate = getAudioSpeed();
+  const p = el.play();
+  if (p && p.catch) p.catch(() => { audioLoading = false; updateTeacherAudioUI(); });
+  updateTeacherAudioUI();
+}
+function toggleTeacherAudio(partId) {
+  const el = getTeacherAudioEl();
+  const voice = getAudioVoice();
+  if (audioPartLoaded !== partId || audioVoiceLoaded !== voice || audioErrorMsg) {
+    loadAndPlayTeacherAudio(partId, voice, 0, null);
+    return;
+  }
+  if (el.paused) {
+    audioErrorMsg = ""; el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) p.catch(() => { audioErrorMsg = "Tik nog een keer om af te spelen."; updateTeacherAudioUI(); });
+  } else el.pause();
+  updateTeacherAudioUI();
+}
+function playTeacherSection(partId, secKey) {
+  const el = getTeacherAudioEl();
+  const voice = getAudioVoice();
+  const offsets = (AUDIO_TIMESTAMPS[voice] && AUDIO_TIMESTAMPS[voice][String(partId)]) || {};
+  const targetSec = typeof offsets[secKey] === "number" ? offsets[secKey] : 0;
+  if (audioPartLoaded === partId && audioVoiceLoaded === voice && !audioErrorMsg && el.readyState >= 1) {
+    try { el.currentTime = targetSec; } catch { audioPendingSeek = targetSec; }
+    el.playbackRate = getAudioSpeed();
+    const p = el.play();
+    if (p && p.catch) p.catch(() => {});
+    updateTeacherAudioUI();
+    return;
+  }
+  loadAndPlayTeacherAudio(partId, voice, targetSec, null);
+}
+function selectAudioVoice(newVoiceId) {
+  if (!AUDIO_VOICES.some(v => v.id === newVoiceId)) return;
+  try { localStorage.setItem(AUDIO_VOICE_KEY, newVoiceId); } catch {}
+  const el = document.getElementById("teacherAudio");
+  const wasLoaded = (state.view === "part" && audioPartLoaded === state.activePartId);
+  const wasPlaying = Boolean(wasLoaded && el && !el.paused);
+  const ratio = (wasLoaded && el && isFinite(el.duration) && el.duration > 0) ? (el.currentTime / el.duration) : 0;
+  if (wasPlaying) loadAndPlayTeacherAudio(state.activePartId, newVoiceId, null, ratio);
+  else if (wasLoaded && el) {
+    el.pause(); audioVoiceLoaded = newVoiceId; audioPendingRatio = ratio;
+    el.src = getAudioUrl(state.activePartId, newVoiceId); el.load(); updateTeacherAudioUI();
+  } else updateTeacherAudioUI();
+}
+function skipTeacherAudio(deltaSec) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || !isFinite(el.duration)) return;
+  el.currentTime = Math.max(0, Math.min(el.duration, el.currentTime + deltaSec));
+  updateTeacherAudioUI();
+}
+function seekTeacherAudio(pct) {
+  const el = document.getElementById("teacherAudio");
+  if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+  el.currentTime = (Number(pct) / 100) * el.duration;
+  updateTeacherAudioUI();
+}
+function cycleAudioSpeed() {
+  const cur = getAudioSpeed();
+  const next = AUDIO_SPEEDS[(AUDIO_SPEEDS.indexOf(cur) + 1) % AUDIO_SPEEDS.length];
+  try { localStorage.setItem(AUDIO_SPEED_KEY, String(next)); } catch {}
+  const el = document.getElementById("teacherAudio");
+  if (el) el.playbackRate = next;
+  updateTeacherAudioUI();
+}
+function toggleTeacherTranscript() { audioShowTranscript = !audioShowTranscript; renderAll(); }
+const _origOpenPartAudio = openPart;
+openPart = function(partId, tab) {
+  if (audioPartLoaded !== null && audioPartLoaded !== partId) {
+    const el = document.getElementById("teacherAudio");
+    if (el && !el.paused) el.pause();
+  }
+  _origOpenPartAudio(partId, tab);
+};
+
+const THEME_KEY = "hogent_study_theme";
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.textContent = t === "dark" ? "Licht" : "Donker";
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+}
+applyTheme(getInitialTheme());
+
+applyFontScale(loadFontScale());
+updateNotesLayout();
+renderAll();
+</script>
+</body>
+</html>
